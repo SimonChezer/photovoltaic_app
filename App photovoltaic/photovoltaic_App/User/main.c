@@ -92,14 +92,14 @@ void Task_PVStart_Func(void *pvParameters)
 {
   ( void ) pvParameters;
   const char* pTaskName = "\0";
-  Os_Task_t TaskNorth;
-  Os_Task_t TaskPV;
-  Os_Task_t TaskSouth;
+  Os_Task_t TaskNorth = 0;
+  Os_Task_t TaskPV = 0;
+  Os_Task_t TaskSouth = 0;
   
   Inos_Print("PV_App：Task_PVStart APP起始任务运行成功");
   
   //创建北向通信任务
-  TaskNorth = init_Task_Photovoltaic();
+  TaskNorth = init_Task_NCommu();
   Inos_Print("PV_App：创建北向通信任务 %X",TaskNorth);
   
   //创建光伏功能任务

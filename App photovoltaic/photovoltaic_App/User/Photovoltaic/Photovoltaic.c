@@ -2,16 +2,16 @@
 #include "Photovoltaic.h"
 
 
-/* Task_Photovoltaic å…‰ä¼åŠŸèƒ½ä»»åŠ¡ é…ç½®
- * åŒ…æ‹¬: ä»»åŠ¡ä¼˜å…ˆçº§ å †æ ˆå¤§å° ä»»åŠ¡å‡½æ•°ä½“
+/* Task_Photovoltaic ¹â·ü¹¦ÄÜÈÎÎñ ÅäÖÃ
+ * °üÀ¨: ÈÎÎñÓÅÏÈ¼¶ ¶ÑÕ»´óĞ¡ ÈÎÎñº¯ÊıÌå
  */
-Os_Task_t PhotovoltaicHandle;                                        ///ä»»åŠ¡å¥æŸ„
-#define TASK_PHOTOVOLTAIC_STK_DEPTH  (2*1024)                               ///< ä»»åŠ¡å †æ ˆå¤§å°
-void Task_Photovoltaic_Func( void * pvParameters );                      ///< å‡½æ•°ä½“ç”³æ˜
+Os_Task_t PhotovoltaicHandle;                                        ///ÈÎÎñ¾ä±ú
+#define TASK_PHOTOVOLTAIC_STK_DEPTH  (2*1024)                               ///< ÈÎÎñ¶ÑÕ»´óĞ¡
+void Task_Photovoltaic_Func( void * pvParameters );                      ///< º¯ÊıÌåÉêÃ÷
 DEF_ONE_TASK(Task_Photovoltaic,Task_Photovoltaic_Func,TASK_PHOTOVOLTAIC_STK_DEPTH,INOS_MIN_PRIO,0);   
-                                                                ///< Task_Photovoltaicï¼šä»»åŠ¡åç§°
-                                                                ///< Task_Photovoltaic_Funcï¼šä»»åŠ¡çš„å‡½æ•°ä½“ æŒ‡é’ˆ
-                                                                ///< 0x400ï¼šä»»åŠ¡æ ˆæ·±åº¦
+                                                                ///< Task_Photovoltaic£ºÈÎÎñÃû³Æ
+                                                                ///< Task_Photovoltaic_Func£ºÈÎÎñµÄº¯ÊıÌå Ö¸Õë
+                                                                ///< 0x400£ºÈÎÎñÕ»Éî¶È
 
 Os_Task_t init_Task_Photovoltaic(void)
 {
@@ -21,7 +21,7 @@ Os_Task_t init_Task_Photovoltaic(void)
 
 
 /** 
-  * @brief å…‰ä¼åŠŸèƒ½ä»»åŠ¡
+  * @brief ¹â·ü¹¦ÄÜÈÎÎñ
   * @param[in] 
   * @param[out] 
   * @return
@@ -38,13 +38,13 @@ void Task_Photovoltaic_Func(void *pvParameters)
   
   while(1)
   {
-    
-    //æ‰“å°ä»»åŠ¡è¿è¡Œä¿¡æ¯
+    Inos_Task_DelayMs(1000);
+    //´òÓ¡ÈÎÎñÔËĞĞĞÅÏ¢
     pTaskName = Inos_Task_Name_Get();
-    Inos_Print("PV_Appï¼šTask_Photovoltaic è¿è¡Œä¸­........^_^........pTaskNameï¼š%s", pTaskName); 
+    Inos_Print("PV_App£ºTask_Photovoltaic ÔËĞĞÖĞ........^_^........pTaskName£º%s", pTaskName); 
     
     Inos_Comp_TaskWdt_Reset();
-    Inos_App_Event_Proc(&App_Event_Proc); ///<APPäº‹ä»¶å¤„ç†ï¼Œæ¯ä¸ªtaskéƒ½è¦åœ¨ä»»åŠ¡å¾ªç¯ä¸­è°ƒç”¨ï¼ŒApp_Event_Procç”±ç”¨æˆ·APPè‡ªå·±å®ç°å¯¹EventBitsçš„å¤„ç†
+    Inos_App_Event_Proc(&App_Event_Proc); ///<APPÊÂ¼ş´¦Àí£¬Ã¿¸ötask¶¼ÒªÔÚÈÎÎñÑ­»·ÖĞµ÷ÓÃ£¬App_Event_ProcÓÉÓÃ»§APP×Ô¼ºÊµÏÖ¶ÔEventBitsµÄ´¦Àí
   }
   
 }

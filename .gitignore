@@ -1,0 +1,11 @@
+**/Debug
+**/Release
+**/settings
+/App下载安装工具
+/开发环境插件
+*.rar
+*.dep
+*.lst
+*.map
+*.wsdt
+*.o

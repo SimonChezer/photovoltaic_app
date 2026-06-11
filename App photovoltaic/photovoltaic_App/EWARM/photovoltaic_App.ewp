@@ -364,6 +364,9 @@
                     <state>$PROJ_DIR$\..\Test\Api_Test\Comp</state>
                     <state>$PROJ_DIR$\..\Test\Api_Test\App</state>
                     <state>$PROJ_DIR$\..\Test\Api_Test\FileSystem\LittleFS</state>
+                    <state>$PROJ_DIR$\..\User\NorthCommu</state>
+                    <state>$PROJ_DIR$\..\User\Photovoltaic</state>
+                    <state>$PROJ_DIR$\..\User\SouthManage</state>
                 </option>
                 <option>
                     <name>CCStdIncCheck</name>

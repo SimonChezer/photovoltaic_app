@@ -2,16 +2,16 @@
 #include "SouthManage.h"
 
 
-/* TASK_SDEVICE å—å‘è®¾å¤‡ç®¡ç†ä»»åŠ¡ é…ç½®
- * åŒ…æ‹¬: ä»»åŠ¡ä¼˜å…ˆçº§ å †æ ˆå¤§å° ä»»åŠ¡å‡½æ•°ä½“
+/* TASK_SDEVICE ÄÏÏòÉè±¸¹ÜÀíÈÎÎñ ÅäÖÃ
+ * °üÀ¨: ÈÎÎñÓÅÏÈ¼¶ ¶ÑÕ»´óÐ¡ ÈÎÎñº¯ÊýÌå
  */
-Os_Task_t SouthDeviceHandle;                                        ///< ä»»åŠ¡å¥æŸ„
-#define TASK_SDEVICE_STK_DEPTH  (2*1024)                               ///< ä»»åŠ¡å †æ ˆå¤§å°
-void Task_SDevice_Func( void * pvParameters );                      ///< å‡½æ•°ä½“ç”³æ˜Ž
+Os_Task_t SouthDeviceHandle;                                        ///< ÈÎÎñ¾ä±ú
+#define TASK_SDEVICE_STK_DEPTH  (2*1024)                               ///< ÈÎÎñ¶ÑÕ»´óÐ¡
+void Task_SDevice_Func( void * pvParameters );                      ///< º¯ÊýÌåÉêÃ÷
 DEF_ONE_TASK(Task_SDevice,Task_SDevice_Func,TASK_SDEVICE_STK_DEPTH,INOS_MIN_PRIO,0);   
-                                                                ///< Task_SDeviceï¼šä»»åŠ¡åç§°
-                                                                ///< Task_SDevice_Funcï¼šä»»åŠ¡çš„å‡½æ•°ä½“ æŒ‡é’ˆ
-                                                                ///< 0x400ï¼šä»»åŠ¡æ ˆæ·±åº¦
+                                                                ///< Task_SDevice£ºÈÎÎñÃû³Æ
+                                                                ///< Task_SDevice_Func£ºÈÎÎñµÄº¯ÊýÌå Ö¸Õë
+                                                                ///< 0x400£ºÈÎÎñÕ»Éî¶È
 
 Os_Task_t init_Task_SDevice(void)
 {
@@ -21,7 +21,7 @@ Os_Task_t init_Task_SDevice(void)
 
 
 /** 
-  * @brief å—å‘è®¾å¤‡ç®¡ç†ä»»åŠ¡
+  * @brief ÄÏÏòÉè±¸¹ÜÀíÈÎÎñ
   * @param[in] 
   * @param[out] 
   * @return
@@ -38,13 +38,14 @@ void Task_SDevice_Func(void *pvParameters)
   
   while(1)
   {
+    Inos_Task_DelayMs(1000);
      
-    //æ‰“å°ä»»åŠ¡è¿è¡Œä¿¡æ¯
+    //´òÓ¡ÈÎÎñÔËÐÐÐÅÏ¢
     pTaskName = Inos_Task_Name_Get();
-    Inos_Print("PV_Appï¼šTask_SDevice è¿è¡Œä¸­........^_^........pTaskNameï¼š%s", pTaskName); 
+    Inos_Print("PV_App£ºTask_SDevice ÔËÐÐÖÐ........^_^........pTaskName£º%s", pTaskName); 
     
     Inos_Comp_TaskWdt_Reset();
-    Inos_App_Event_Proc(&App_Event_Proc); ///<APPäº‹ä»¶å¤„ç†ï¼Œæ¯ä¸ªtaskéƒ½è¦åœ¨ä»»åŠ¡å¾ªçŽ¯ä¸­è°ƒç”¨ï¼ŒApp_Event_Procç”±ç”¨æˆ·APPè‡ªå·±å®žçŽ°å¯¹EventBitsçš„å¤„ç†
+    Inos_App_Event_Proc(&App_Event_Proc); ///<APPÊÂ¼þ´¦Àí£¬Ã¿¸ötask¶¼ÒªÔÚÈÎÎñÑ­»·ÖÐµ÷ÓÃ£¬App_Event_ProcÓÉÓÃ»§APP×Ô¼ºÊµÏÖ¶ÔEventBitsµÄ´¦Àí
 
   }
   
