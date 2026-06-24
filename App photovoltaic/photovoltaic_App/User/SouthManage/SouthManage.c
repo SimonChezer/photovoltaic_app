@@ -42,7 +42,7 @@ void Task_SDevice_Func(void *pvParameters)
      
     //打印任务运行信息
     pTaskName = Inos_Task_Name_Get();
-    Inos_Print("PV_App：Task_SDevice 运行中........^_^........pTaskName：%s", pTaskName); 
+    // Inos_Print("PV_App：Task_SDevice 运行中........^_^........pTaskName：%s", pTaskName); 
     
     Inos_Comp_TaskWdt_Reset();
     Inos_App_Event_Proc(&App_Event_Proc); ///<APP事件处理，每个task都要在任务循环中调用，App_Event_Proc由用户APP自己实现对EventBits的处理

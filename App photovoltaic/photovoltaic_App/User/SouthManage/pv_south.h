@@ -7,6 +7,7 @@
 #define PV_SOUTH_ID_INVALID   0       ///< 无效ID
 #define PV_SOUTH_ID_JINLANG   1       ///< 锦浪
 #define PV_SOUTH_ID_HUAWEI    2       ///< 华为
+#define PV_SOUTH_ID_SUNGROW   3       ///< 阳光电源
 #define PV_SOUTH_ID_MAX       8       ///< 最大支持厂家数(按需扩展)
 
 /** @brief Modbus接收缓冲区大小 */
@@ -20,11 +21,11 @@
  *============================================================================*/
 /** @brief 状态机轮询间隔(ms) */
 #ifndef PV_SOUTH_POLL_INTERVAL_MS
-#define PV_SOUTH_POLL_INTERVAL_MS       500u
+#define PV_SOUTH_POLL_INTERVAL_MS       300u
 #endif
 /** @brief 应答超时时间(ms) */
 #ifndef PV_SOUTH_RX_TIMEOUT_MS
-#define PV_SOUTH_RX_TIMEOUT_MS          3000u
+#define PV_SOUTH_RX_TIMEOUT_MS          2000u
 #endif
 /** @brief 命令间隔(ms),等待设备处理 */
 #ifndef PV_SOUTH_CMD_GAP_MS
@@ -32,7 +33,7 @@
 #endif
 /** @brief 抄读周期间隔(ms),一轮抄完后等待下一轮 */
 #ifndef PV_SOUTH_CYCLE_INTERVAL_MS
-#define PV_SOUTH_CYCLE_INTERVAL_MS      2000u
+#define PV_SOUTH_CYCLE_INTERVAL_MS      1000u
 #endif
 /** @brief 单条命令最大重试次数(含首次) */
 #ifndef PV_SOUTH_MAX_RETRY
@@ -46,6 +47,20 @@
 #ifndef PV_SOUTH_SET_MAX_RETRY
 #define PV_SOUTH_SET_MAX_RETRY          3u
 #endif
+
+#define POW10_1  10LL
+#define POW10_2  100LL
+#define POW10_3  1000LL
+#define POW10_4  10000LL
+#define POW10_5  100000LL
+
+// 有符号版本（返回 int16 / int32）
+#define SCALE_I16(val, exp)  ((int16)(((int64)(val)) * POW10_##exp))
+#define SCALE_I32(val, exp)  ((int32)(((int64)(val)) * POW10_##exp))
+
+// 无符号版本（返回 uint16 / uint32）
+#define SCALE_U16(val, exp)  ((uint16)(((uint32)(val)) * POW10_##exp))
+#define SCALE_U32(val, exp)  ((uint32)(((uint64)(val)) * POW10_##exp))
 
 /*============================================================================
  *  逆变器数据结构 (存放解析后的数据)
@@ -64,23 +79,27 @@ typedef struct {
   uint16 iPhaseC;                     ///< 光伏逆变器1的C相电流
 
   /* 有功功率 */
-  uint16 totalActivePower;            ///< 光伏逆变器1的瞬时总有功功率
-  uint16 activePowerA;                ///< 光伏逆变器1的瞬时A有功功率
-  uint16 activePowerB;                ///< 光伏逆变器1的瞬时B有功功率
-  uint16 activePowerC;                ///< 光伏逆变器1的瞬时C有功功率
+  int32 totalActivePower;             ///< 光伏逆变器1的瞬时总有功功率
+  int32 activePowerA;                 ///< 光伏逆变器1的瞬时A有功功率
+  int32 activePowerB;                 ///< 光伏逆变器1的瞬时B有功功率
+  int32 activePowerC;                 ///< 光伏逆变器1的瞬时C有功功率
 
   /* 无功功率 */
-  uint16 totalReactivePower;          ///< 光伏逆变器1的瞬时总无功功率
-  uint16 reactivePowerA;              ///< 光伏逆变器1的瞬时A无功功率
-  uint16 reactivePowerB;              ///< 光伏逆变器1的瞬时B无功功率
-  uint16 reactivePowerC;              ///< 光伏逆变器1的瞬时C无功功率
+  int32 totalReactivePower;           ///< 光伏逆变器1的瞬时总无功功率
+  int32 reactivePowerA;               ///< 光伏逆变器1的瞬时A无功功率
+  int32 reactivePowerB;               ///< 光伏逆变器1的瞬时B无功功率
+  int32 reactivePowerC;               ///< 光伏逆变器1的瞬时C无功功率
 
   /* 功率因数 */
-  uint16 totalPowerFactor;            ///< 光伏逆变器1的总功率因数
-  uint16 powerFactorA;                ///< 光伏逆变器1的A功率因数
-  uint16 powerFactorB;                ///< 光伏逆变器1的B功率因数
-  uint16 powerFactorC;                ///< 光伏逆变器1的C功率因数
+  int16 totalPowerFactor;             ///< 光伏逆变器1的总功率因数
+  int16 powerFactorA;                 ///< 光伏逆变器1的A功率因数
+  int16 powerFactorB;                 ///< 光伏逆变器1的B功率因数
+  int16 powerFactorC;                 ///< 光伏逆变器1的C功率因数
 
+  /* 发电量 */
+  uint16 todayEnergy;                  ///< 光伏逆变器1的日发电量
+  uint32 totalEnergy;                  ///< 光伏逆变器1的总发电量
+  
   /* 保留字段,后期按需扩展 */
   uint16 reserved[8];                 ///< 预留扩展
 } PvInverterData_t;
@@ -96,6 +115,9 @@ typedef enum {
   PV_PARSE_TYPE_UINT32_H,             ///< uint32高位(配合下一条)
   PV_PARSE_TYPE_UINT32_L,             ///< uint32低位
   PV_PARSE_TYPE_UINT16_N,             ///< 连续N个uint16(按byteCount自动填充)
+  PV_PARSE_TYPE_S16,                  ///< 有符号16位(高字节在前)
+  PV_PARSE_TYPE_S32,                  ///< 有符号32位(低字在前,高字在后,每字内高字节在前)
+  PV_PARSE_TYPE_U32,                  ///< 无符号32位(低字在前,高字在后,每字内高字节在前)
 } PvParseType_e;
 
 /** @brief Modbus抄读命令表条目 */

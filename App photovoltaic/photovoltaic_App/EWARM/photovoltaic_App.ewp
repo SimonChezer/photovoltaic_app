@@ -2293,6 +2293,9 @@
             <file>
                 <name>$PROJ_DIR$\..\User\NorthCommu\NorthCommu.h</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Types.h</name>
+            </file>
         </group>
         <group>
             <name>Photovoltaic</name>
@@ -2302,9 +2305,15 @@
             <file>
                 <name>$PROJ_DIR$\..\User\Photovoltaic\Photovoltaic.h</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\..\User\Photovoltaic\Photovoltaic_DataDef.h</name>
+            </file>
         </group>
         <group>
             <name>SouthManage</name>
+            <file>
+                <name>$PROJ_DIR$\..\User\SouthManage\pv_south.h</name>
+            </file>
             <file>
                 <name>$PROJ_DIR$\..\User\SouthManage\SouthManage.c</name>
             </file>
