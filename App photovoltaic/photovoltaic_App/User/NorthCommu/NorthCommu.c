@@ -1,19 +1,26 @@
 #include "main.h"
 #include "NorthCommu.h"
+#include "Pv_North3_Biz.h"
 
 
 
-/* TASK_NCOMMU ±±ÏòÍ¨ĞÅÈÎÎñ ÅäÖÃ
- * °üÀ¨: ÈÎÎñÓÅÏÈ¼¶ ¶ÑÕ»´óĞ¡ ÈÎÎñº¯ÊıÌå
+
+Os_Task_t NorthCommuHandle;
+#define TASK_NCOMMU_STK_DEPTH (16 * 1024)
+#define NORTHCOMMU_APP_WAIT_MS ((Os_Ums_t)500)
+#define NORTHCOMMU_BIZ_WAIT_MS ((Os_Ums_t)1000)
+void Task_NCommu_Func(void *pvParameters);
+DEF_ONE_TASK(Task_NCommu, Task_NCommu_Func, TASK_NCOMMU_STK_DEPTH, INOS_MIN_PRIO, 0);
+
+
+/**
+ * @brief  åˆ›å»ºåŒ—å‘é€šä¿¡ä»»åŠ¡ (ç”± Task_PVStart è°ƒç”¨)
+ *
+ * DEF_ONE_TASK å®å®šä¹‰äº†ä»»åŠ¡çš„é™æ€å±æ€§ (åç§°/å‡½æ•°/æ ˆæ·±/ä¼˜å…ˆçº§/æ—¶é—´ç‰‡),
+ * CREATE_ONE_TASK å®åœ¨è¿è¡Œæ—¶åˆ›å»ºä»»åŠ¡å®ä¾‹å¹¶å¯åŠ¨è°ƒåº¦.
+ *
+ * @return ä»»åŠ¡å¥æŸ„, ç”¨äºåç»­å¯èƒ½çš„ä»»åŠ¡ç®¡ç† (åˆ é™¤/æŒ‚èµ·ç­‰)
  */
-Os_Task_t NorthCommuHandle;                                        ///< ÈÎÎñ¾ä±ú
-#define TASK_NCOMMU_STK_DEPTH  (2*1024)                               ///< ÈÎÎñ¶ÑÕ»´óĞ¡
-void Task_NCommu_Func( void * pvParameters );                      ///< º¯ÊıÌåÉêÃ÷
-DEF_ONE_TASK(Task_NCommu,Task_NCommu_Func,TASK_NCOMMU_STK_DEPTH,INOS_MIN_PRIO,0);   
-                                                                ///< Task_NCommu£ºÈÎÎñÃû³Æ
-                                                                ///< Task_NCommu_Func£ºÈÎÎñµÄº¯ÊıÌå Ö¸Õë
-                                                                ///< 0x400£ºÈÎÎñÕ»Éî¶È
-
 Os_Task_t init_Task_NCommu(void)
 {
     NorthCommuHandle = CREATE_ONE_TASK(Task_NCommu);
@@ -21,32 +28,32 @@ Os_Task_t init_Task_NCommu(void)
 }
 
 
-/** 
-  * @brief ±±ÏòÍ¨ĞÅÈÎÎñ
-  * @param[in] 
-  * @param[out] 
-  * @return
-  * @note
-  * @see
-  * @par
-  * @code
-  * @endcode 
-  */
+/**
+ * @brief  åŒ—å‘é€šä¿¡ä»»åŠ¡ä¸»å‡½æ•°
+ *
+ * Demoæ¨¡å¼: æ¯3ç§’ä»æµ‹è¯•æ•°ç»„ä¸­å–ä¸€ä¸ªDI, æ„é€ æ¶ˆæ¯å‘é€åˆ°å…‰ä¼ä»»åŠ¡.
+ *
+ * çœŸå®æ¨¡å¼æ›¿æ¢æ­¥éª¤:
+ *   1. ç”¨ Inos_App_Message_Rec æ¥æ”¶APPå±‚æ¶ˆæ¯ (æ¥è‡ªè½½æ³¢é€šé“æˆ–è®¡é‡å•å…ƒ)
+ *   2. è§£ææ¶ˆæ¯ä¸­çš„645å¸§: è°ƒç”¨ Get_DLT645_Addr_PID_Ctrl_Proc æå–åœ°å€/DI/æ§åˆ¶ç 
+ *   3. å¡«å…¥åŒ—å‘ä¸šåŠ¡æ¶ˆæ¯, é€šè¿‡ Common_MsgList é€šé“å‘é€
+ *   4. ç­‰å¾… Photovoltaic çš„åº”ç­”, å°è£…645åº”ç­”å¸§, ç”¨ Inos_App_Message_Send è¿”å›
+ *
+ * @param pvParameters ç³»ç»Ÿä¼ å…¥å‚æ•° (æœªä½¿ç”¨)
+ */
 void Task_NCommu_Func(void *pvParameters)
 {
-  ( void ) pvParameters;
-  const char* pTaskName = "\0";
+    (void)pvParameters;
 
-  while(1)
-  {
-    Inos_Task_DelayMs(1000);
-    
-    //´òÓ¡ÈÎÎñÔËĞĞĞÅÏ¢
-    pTaskName = Inos_Task_Name_Get();
-    // Inos_Print("PV_App£ºTask_NCommu ÔËĞĞÖĞ........^_^........pTaskName£º%s", pTaskName); 
-    
-    Inos_Comp_TaskWdt_Reset();
-    Inos_App_Event_Proc(&App_Event_Proc); ///<APPÊÂ¼ş´¦Àí£¬Ã¿¸ötask¶¼ÒªÔÚÈÎÎñÑ­»·ÖĞµ÷ÓÃ£¬App_Event_ProcÓÉÓÃ»§APP×Ô¼ºÊµÏÖ¶ÔEventBitsµÄ´¦Àí
-  }
-  
+    Inos_Task_DelayMs(500);
+
+    Inos_Print("PV_App: NorthCommu task started, will send test DIs...");
+
+    while (1)
+    {
+        Pv_North3_Biz_Main_Proc(NORTHCOMMU_APP_WAIT_MS,
+                                NORTHCOMMU_BIZ_WAIT_MS);
+        Inos_Comp_TaskWdt_Reset();
+        Inos_App_Event_Proc(&App_Event_Proc);
+    }
 }

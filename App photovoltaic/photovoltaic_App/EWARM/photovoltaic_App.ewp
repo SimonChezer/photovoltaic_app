@@ -367,6 +367,7 @@
                     <state>$PROJ_DIR$\..\User\NorthCommu</state>
                     <state>$PROJ_DIR$\..\User\Photovoltaic</state>
                     <state>$PROJ_DIR$\..\User\SouthManage</state>
+                    <state>$PROJ_DIR$\..\User\CommonUnits</state>
                 </option>
                 <option>
                     <name>CCStdIncCheck</name>
@@ -2286,15 +2287,27 @@
     <group>
         <name>User</name>
         <group>
+            <name>CommonUnits</name>
+            <file>
+                <name>$PROJ_DIR$\..\User\CommonUnits\Com_MsgList.c</name>
+            </file>
+        </group>
+        <group>
             <name>NorthCommu</name>
             <file>
                 <name>$PROJ_DIR$\..\User\NorthCommu\NorthCommu.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\User\NorthCommu\NorthCommu.h</name>
+                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Biz.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Types.h</name>
+                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Channel.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_DiTable.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Frame.c</name>
             </file>
         </group>
         <group>
@@ -2302,23 +2315,11 @@
             <file>
                 <name>$PROJ_DIR$\..\User\Photovoltaic\Photovoltaic.c</name>
             </file>
-            <file>
-                <name>$PROJ_DIR$\..\User\Photovoltaic\Photovoltaic.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\..\User\Photovoltaic\Photovoltaic_DataDef.h</name>
-            </file>
         </group>
         <group>
             <name>SouthManage</name>
             <file>
-                <name>$PROJ_DIR$\..\User\SouthManage\pv_south.h</name>
-            </file>
-            <file>
                 <name>$PROJ_DIR$\..\User\SouthManage\SouthManage.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\..\User\SouthManage\SouthManage.h</name>
             </file>
         </group>
         <file>

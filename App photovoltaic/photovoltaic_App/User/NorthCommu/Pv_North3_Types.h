@@ -20,11 +20,12 @@
 #define PV_NORTH3_PROTOCOL_698          2u
 
 #define PV_NORTH3_MAX_PAYLOAD_LEN       256u
+#define PV_NORTH3_BIZ_MSG_SEQ_REPORT    0u
 
-#define PV_NORTH3_WRITE_PASSWORD_DEFAULT    0x00000000u
-#define PV_NORTH3_WRITE_PASSWORD_LEN    4u
-#define PV_NORTH3_WRITE_OPERATOR_LEN    0u
-#define PV_NORTH3_WRITE_AUTH_LEN        (PV_NORTH3_WRITE_PASSWORD_LEN + PV_NORTH3_WRITE_OPERATOR_LEN)
+#define PV_NORTH3_WRITE_PASSWORD_OPERATOR_DEFAULT    0x0000000000000000u
+#define PV_NORTH3_WRITE_PASSWORD_LEN    4u       //密码长度
+#define PV_NORTH3_WRITE_OPERATOR_LEN    4u       //操作者代码长度
+#define PV_NORTH3_WRITE_AUTH_LEN        (PV_NORTH3_WRITE_PASSWORD_LEN + PV_NORTH3_WRITE_OPERATOR_LEN)//写密码长度
 
 #define PV_NORTH3_APP_MSG_HEAD_LEN      4u
 #define PV_NORTH3_MAX_APP_DATA_LEN      512u
@@ -42,14 +43,25 @@
 
 typedef enum
 {
-    PV_NORTH3_OK = 0,
-    PV_NORTH3_ERR_PARAM = 1,
-    PV_NORTH3_ERR_FRAME = 2,
-    PV_NORTH3_ERR_NOT_SUPPORT = 3,
-    PV_NORTH3_ERR_QUEUE = 4,
-    PV_NORTH3_ERR_TIMEOUT = 5,
-    PV_NORTH3_ERR_BUF = 6
+    PV_NORTH3_OK = 0,                    // 处理成功
+    PV_NORTH3_ERR_PARAM = 1,             // 入参错误
+    PV_NORTH3_ERR_FRAME = 2,             // 协议帧格式错误、校验错误、长度错误等
+    PV_NORTH3_ERR_NOT_SUPPORT = 3,       // 不支持的 DI、控制码、协议类型或业务命令
+    PV_NORTH3_ERR_QUEUE = 4,             // 消息队列发送/接收失败
+    PV_NORTH3_ERR_TIMEOUT = 5,           // 等待超时
+    PV_NORTH3_ERR_BUF = 6,               // 缓冲区不足或数据长度超过上限
+    PV_NORTH3_ERR_PASSWORD = 7,          // 密码错误或未授权
+    PV_NORTH3_ERR_NO_DATA = 8            // 无请求数据
 } PV_NORTH3_RESULT_E;
+
+//645异常应答错误字
+#define PV_NORTH3_645_ERR_OTHER       0x01u  // Bit0：其他错误
+#define PV_NORTH3_645_ERR_NO_DATA     0x02u  // Bit1：无请求数据
+#define PV_NORTH3_645_ERR_PASSWORD    0x04u  // Bit2：密码错/未授权
+#define PV_NORTH3_645_ERR_BAUD        0x08u  // Bit3：通信速率不能更改
+#define PV_NORTH3_645_ERR_YEAR_ZONE   0x10u  // Bit4：年时区数超限
+#define PV_NORTH3_645_ERR_DAY_PERIOD  0x20u  // Bit5：日时段数超限
+#define PV_NORTH3_645_ERR_RATE        0x40u  // Bit6：费率数超限
 
 typedef enum
 {
@@ -100,6 +112,7 @@ typedef enum
     PV_BIZ_CMD_GET_VOL_LIMIT_EVENT_RECORD,       // 读取电压越限事件记录数据块
     PV_BIZ_CMD_GET_COMM_ABNORMAL_EVENT_COUNT,    // 读取通信异常事件总次数
     PV_BIZ_CMD_GET_COMM_ABNORMAL_EVENT_RECORD    // 读取通信异常事件记录数据块
+
 } PV_NORTH3_BIZ_CMD_E;
 
 typedef struct
@@ -113,7 +126,9 @@ typedef struct
     uint32 data_id;                // 主站请求的原始 DI，例如 0x02E60101
     uint32 data_id_mask;           // DI 基地址，例如 0x02E60100
     uint16 payload_len;            // DI 后面的原始数据长度
-    uint8 payload[PV_NORTH3_MAX_PAYLOAD_LEN]; // DI 后面的原始数据；写命令中包含密码和写入数据
+    uint8 password[PV_NORTH3_WRITE_PASSWORD_LEN]; // 写命令密码；读命令无效
+    uint8 operator[PV_NORTH3_WRITE_OPERATOR_LEN]; // 写命令操作者代码；读命令无效
+    uint8 payload[PV_NORTH3_MAX_PAYLOAD_LEN]; // DI 后面的业务数据；写命令不包含密码
 } PV_NORTH3_MASTER_REQ_MSG;
 
 typedef struct
@@ -121,6 +136,8 @@ typedef struct
     uint16 msg_seq;                // 消息序号，业务层响应时原样带回
     uint8 dev_no;                  // 目标设备号：01~0C 表示单台设备，FF 表示所有设备
     PV_NORTH3_BIZ_CMD_E biz_cmd;   // 发给业务层的业务命令
+    uint8 result;                  // 业务处理结果：1 成功， 0 失败
+    uint8 err_code;                // 失败时的 645 ERR 字，如无请求数据/其他错误
     uint16 data_len;               // 业务数据长度；读请求通常为 0，写请求/读响应为实际数据长度
     uint8 data[PV_NORTH3_MAX_PAYLOAD_LEN]; // 业务数据；写请求已剥离密码和操作者代码
 } PV_NORTH3_BIZ_MSG;
@@ -145,7 +162,7 @@ typedef struct PV_NORTH3_DI_ITEM_S PV_NORTH3_DI_ITEM;
 
 typedef uint16 (*pv_north3_handler_t)(const PV_NORTH3_DI_ITEM *item,
                                       const PV_NORTH3_MASTER_REQ_MSG *req,
-                                      Os_Message_t biz_req_queue,
+                                      PV_NORTH3_BIZ_RESP_MSG *resp,
                                       Os_Ums_t wait_ms);
 
 struct PV_NORTH3_DI_ITEM_S
