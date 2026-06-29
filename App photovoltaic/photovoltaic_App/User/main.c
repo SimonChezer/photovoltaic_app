@@ -16,10 +16,9 @@
  *          └─ Task_SDevice   (南向管理: 通过RS485/CAN采集逆变器数据)
  *
  * 消息队列:
- *   g_msg_north_to_pv — [旧] NorthCommu → Photovoltaic (PvMsg_NorthToPv_t, 同事维护)
- *   g_msg_north_req   — [新] North → PV 请求 (PV_NORTH3_MASTER_REQ_MSG)
- *   g_msg_north_resp  — [新] PV → North 应答 (PV_NORTH3_BIZ_RESP_MSG)
- *   (后续扩展: g_msg_pv_to_south, g_msg_south_to_pv)
+ *   双向通信统一使用 Common_MsgList 封装 (CommonUnits/Com_MsgList.h),
+ *   按 COM_ID_NORTH / COM_ID_PVFUN / COM_ID_SOUTH 三元组自动路由.
+ *   (后续扩展: pv_to_south / south_to_pv 两条南向链路)
  ******************************************************************************
  */
 
@@ -27,18 +26,21 @@
 #include "NorthCommu/NorthCommu.h"
 #include "Photovoltaic/Photovoltaic.h"
 #include "SouthManage/SouthManage.h"
+#include "CommonUnits/Com_MsgList.h"
 
 /* 等待超时(ms), 用于非关键等待场景 */
 #define MODULE_TASK_WAIT_MS  ((Os_Ums_t)200)
 
 /* ============================================================================
- *  消息队列 (全局变量)
- *  由 Task_PVStart 初始化, NorthCommu/Photovoltaic 任务使用.
- *  初始值 INOS_HANDLE_ERR 表示未创建.
+ *  消息队列
+ *
+ *  双向通信已统一使用 Common_MsgList 封装接口 (位于 CommonUnits/Com_MsgList.h):
+ *    - Common_MsgList_Receive: 北向→PV（接收 biz_cmd）
+ *    - Common_MsgList_Send:    PV→北向（应答处理结果）
+ *
+ *  Common_MsgList 底层在 Com_MsgList_Init() 中自动创建 4 个消息队列,
+ *  按 COM_ID_NORTH / COM_ID_PVFUN / COM_ID_SOUTH 三元组路由.
  * ============================================================================ */
-Os_Message_t g_msg_north_to_pv = INOS_HANDLE_ERR;  /* [旧] 同事的 NorthCommu 使用 */
-Os_Message_t g_msg_north_req  = INOS_HANDLE_ERR;  /* [新] North3 请求队列 */
-Os_Message_t g_msg_north_resp = INOS_HANDLE_ERR;  /* [新] North3 应答队列 */
 
 /* ============================================================================
  *  Task_PVStart 任务定义
@@ -164,42 +166,13 @@ void Task_PVStart_Func(void *pvParameters)
     /*
      * ===== 第1步: 创建消息队列 =====
      *
-     * 创建三个消息队列:
-     *   g_msg_north_to_pv — [旧] 同事的 NorthCommu 使用, 承载 PvMsg_NorthToPv_t
-     *   g_msg_north_req   — [新] North3 请求队列, 承载 PV_NORTH3_MASTER_REQ_MSG
-     *   g_msg_north_resp  — [新] North3 应答队列, 承载 PV_NORTH3_BIZ_RESP_MSG
-     *
-     * 队列必须在子任务启动前创建, 否则子任务访问时句柄还是 -1.
+     * 消息队列通过 Common_MsgList 封装 (CommonUnits/Com_MsgList.h),
+     * Com_MsgList_Init() 内部创建 4 个消息队列:
+     *   N->PV / PV->N / S->PV / PV->S
+     * 队列必须在子任务启动前创建，否则子任务访问时句柄无效.
      */
-    g_msg_north_to_pv = Inos_Task_Message_Create(PV_MSG_QUEUE_SIZE);
-    if (g_msg_north_to_pv == INOS_HANDLE_ERR)
-    {
-        Inos_Print("PV_App: ERROR! north_to_pv queue create failed!");
-    }
-    else
-    {
-        Inos_Print("PV_App: north_to_pv queue created OK, handle=%d", g_msg_north_to_pv);
-    }
 
-    g_msg_north_req = Inos_Task_Message_Create(PV_MSG_QUEUE_SIZE);
-    if (g_msg_north_req == INOS_HANDLE_ERR)
-    {
-        Inos_Print("PV_App: ERROR! north_req queue create failed!");
-    }
-    else
-    {
-        Inos_Print("PV_App: north_req queue created OK, handle=%d", g_msg_north_req);
-    }
-
-    g_msg_north_resp = Inos_Task_Message_Create(PV_MSG_QUEUE_SIZE);
-    if (g_msg_north_resp == INOS_HANDLE_ERR)
-    {
-        Inos_Print("PV_App: ERROR! north_resp queue create failed!");
-    }
-    else
-    {
-        Inos_Print("PV_App: north_resp queue created OK, handle=%d", g_msg_north_resp);
-    }
+    Com_MsgList_Init();
 
     /*
      * ===== 第2步: 按顺序启动三个子任务 =====

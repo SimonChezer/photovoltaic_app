@@ -5,21 +5,21 @@
  *
  * @details
  * ## 消息队列
- *   双向均使用 PV_NORTH3_BIZ_MSG:
- *   - g_msg_north_req:  北向→PV，biz_cmd 已由北向设置
- *   - g_msg_north_resp: PV→北向，业务处理完后 data_len/data[] 被更新回传
+ *   双向均使用 Common_MsgList 封装接口：
+ *   - Common_MsgList_Receive: 北向→PV，biz_cmd 已由北向设置
+ *   - Common_MsgList_Send:    PV→北向，业务处理完后 data_len/data[] 被更新回传
  *
  * ## 结构
  *   1. 任务定义
- *   2. 模拟逆变器数据 (g_inv_data)
+ *   2. 逆变器数据缓存 (g_inv_data)
  *   3. Biz 指令分发 (pv_north3_biz_dispatch)
- *   4. Demo 自发自收
+ *   4. Demo 自发自收 (由 PV_DEMO_ENABLE 宏控制)
  *   5. 任务主循环
  *
  * ## Demo 自发自收
- *   超时 3 秒无消息 → pv_demo_send_request() 构造 PV_NORTH3_BIZ_REQ_MSG
- *   发到 g_msg_north_req → 下一轮 Recv 取出 → pv_north3_biz_dispatch()
- *   → pv_print_resp_summary() → 应答到 g_msg_north_resp
+ *   #define PV_DEMO_ENABLE  1 开启, 0 关闭.
+ *   开启后: 超时 3 秒无真实消息 → pv_demo_send_request() 构造请求
+ *   → pv_north3_biz_dispatch() 分发 → 打印 → Common_MsgList_Send 应答.
  ******************************************************************************
  */
 
@@ -27,6 +27,15 @@
 #include "Photovoltaic.h"
 #include "Photovoltaic_DataDef.h"
 #include "SouthManage/pv_south.h"
+#include "CommonUnits/Com_MsgList.h"
+
+/* ============================================================================
+ *  Demo 自发自收开关
+ *
+ *  1 → 启用 Demo（上电无真实消息时自动触发自发自收闭环验证）
+ *  0 → 关闭 Demo（正式测试 / 部署时使用）
+ * ============================================================================ */
+#define PV_DEMO_ENABLE  0
 
 /* ============================================================================
  *  任务定义
@@ -66,12 +75,14 @@ Os_Task_t init_Task_Photovoltaic(void)
 static PvInverterData_t g_inv_data[PV_INV_MAX];
 
 /**
- * @brief  初始化模拟逆变器数据
+ * @brief  初始化逆变器数据（Demo 模拟值）
  *
- * 为 12 台逆变器填充差异化模拟值：电压 220.0~231.0V，电流 5.00~1.70A，
- * 有功 3.3~0.55kW，功率因数 0.950~0.730。
+ * 无论 Demo 开关状态，始终为 12 台逆变器填充差异化模拟值：
+ * 电压 220.0~231.0V，电流 5.00~1.70A，有功 3.3~0.55kW，功率因数 0.950~0.730。
+ *
+ * 实际部署后由 SouthManage 通过 RS485/CAN 采集更新 g_inv_data。
  */
-static void pv_demo_init_inv_data(void)
+static void pv_inv_data_init(void)
 {
     uint8_t i;
     for (i = 0; i < PV_INV_MAX; i++)
@@ -609,11 +620,13 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
 }
 
 
+#if PV_DEMO_ENABLE
 /* ============================================================================
  *  Demo 自发自收
  *
- *  构造 PV_NORTH3_BIZ_REQ_MSG (biz_cmd 直接设置) → 发到 g_msg_north_req
- *  → 下一轮 Recv 取出 → dispatch → 打印 → 应答到 g_msg_north_resp
+ *  构造 PV_NORTH3_BIZ_REQ_MSG (biz_cmd 直接设置)
+ *  → 直接调用 pv_north3_biz_dispatch() 分发处理
+ *  → 打印 → Common_MsgList_Send 应答到北向
  * ============================================================================ */
 
 /** Demo 测试条目：biz_cmd + dev_no */
@@ -641,9 +654,10 @@ static demo_test_item_t demo_test_list[] = {
 #define DEMO_TEST_CNT  (sizeof(demo_test_list) / sizeof(demo_test_list[0]))
 
 /**
- * @brief  Demo：构造 PV_NORTH3_BIZ_REQ_MSG 并发送到 g_msg_north_req
+ * @brief  Demo：构造 PV_NORTH3_BIZ_REQ_MSG 并直接分发处理
  *
  * 当任务主循环超时无真实消息时调用，形成自发自收闭环。
+ * 构造请求 → 业务分发 → 打印应答 → Common_MsgList_Send 发送应答到北向。
  * 同事的 NorthCommu 部署后真实消息持续到达，超时不再触发，自动退出 Demo。
  *
  * @param p_test_idx  当前测试索引（输入输出）
@@ -652,8 +666,9 @@ static demo_test_item_t demo_test_list[] = {
 static void pv_demo_send_request(uint8_t *p_test_idx, uint8_t *p_seq)
 {
     const demo_test_item_t *item = &demo_test_list[*p_test_idx];
-    PV_NORTH3_BIZ_REQ_MSG req;
-    uint16_t ret;
+    PV_NORTH3_BIZ_REQ_MSG  req;
+    PV_NORTH3_BIZ_RESP_MSG resp;
+    uint8_t ret;
 
     memset(&req, 0, sizeof(req));
     req.msg_seq  = ++(*p_seq);
@@ -661,20 +676,34 @@ static void pv_demo_send_request(uint8_t *p_test_idx, uint8_t *p_seq)
     req.biz_cmd  = item->cmd;
     req.data_len = 0;
 
-    ret = Inos_Task_Message_Send(g_msg_north_req,
-                                 (void *)&req,
-                                 sizeof(PV_NORTH3_BIZ_REQ_MSG),
-                                 100);
-    if (ret != INOS_FALSE)
+    Inos_Print("PV: >>> DEMO [%s] cmd=%s(%d) dev=%d seq=%d",
+               item->desc, biz_cmd_name(item->cmd), item->cmd,
+               item->dev_no, req.msg_seq);
+
+    /* 直接业务分发（Demo 无需通过消息队列自发自收） */
+    pv_north3_biz_dispatch(&req, &resp);
+    pv_dump_biz_msg("RESP", (const PV_NORTH3_BIZ_MSG *)&resp);
+
+    if (resp.biz_cmd != PV_BIZ_CMD_NONE && resp.data_len > 0)
     {
-        Inos_Print("PV: >>> SEND [%s] cmd=%s(%d) dev=%d seq=%d (ret=%d)",
-                   item->desc, biz_cmd_name(item->cmd), item->cmd,
-                   item->dev_no, req.msg_seq, ret);
+        pv_print_resp_summary(&resp);
     }
     else
     {
-        Inos_Print("PV: >>> SEND [%s] FAIL (queue full, ret=%d)",
-                   item->desc, ret);
+        Inos_Print("PV: --- NACK (cmd not supported)");
+    }
+
+    /* 通过 Common_MsgList 发送应答到北向 */
+    ret = Common_MsgList_Send(COM_ID_NORTH,
+                              (void *)&resp,
+                              sizeof(PV_NORTH3_BIZ_RESP_MSG));
+    if (ret == COM_MSG_SUCCESS)
+    {
+        Inos_Print("PV: >>> DEMO RESP to north OK");
+    }
+    else
+    {
+        Inos_Print("PV: >>> DEMO RESP FAIL (status=0x%02X)", ret);
     }
 
     (*p_test_idx)++;
@@ -684,12 +713,14 @@ static void pv_demo_send_request(uint8_t *p_test_idx, uint8_t *p_seq)
         Inos_Print("PV: === Demo cycle complete, restarting... ===");
     }
 }
+#endif /* PV_DEMO_ENABLE */
 
 
 /* ============================================================================
  *  任务主循环
  *
- *  Recv(3000ms 超时) → 收到则 dispatch+打印+应答 → 超时则 Demo 自发 → 喂狗
+ *  Common_MsgList_Receive 非阻塞轮询 → 收到则 dispatch+打印+应答
+ *  → 超时 3 秒则 Demo 自发 → 喂狗 → Inos_Task_DelayMs(100) 防忙等待
  *
  *  同事对接前：超时触发 Demo，自发自收闭环验证框架
  *  同事对接后：真实消息持续到达，超时不再发生，无缝切换
@@ -701,26 +732,40 @@ void Task_Photovoltaic_Func(void *pvParameters)
 
     PV_NORTH3_BIZ_REQ_MSG  req;
     PV_NORTH3_BIZ_RESP_MSG resp;
-    int16_t rec_len;
-    uint16_t ret;
+    uint8_t  status;
+    uint16_t source_id;
+    uint16_t recv_len;
+#if PV_DEMO_ENABLE
     uint8_t  demo_idx     = 0;
     uint8_t  seq          = 0;
     uint8_t  demo_printed = 0;
+    uint64_t last_demo_ms;
+#endif
 
-    pv_demo_init_inv_data();
+    pv_inv_data_init();
 
     Inos_Print("PV_App: Photovoltaic task started (North3 framework)");
 
+#if PV_DEMO_ENABLE
+    last_demo_ms = Inos_MsCount_Get();
+#endif
+
     while (1)
     {
-        rec_len = Inos_Task_Message_Rec(g_msg_north_req,
-                                        (void *)&req,
-                                        sizeof(PV_NORTH3_BIZ_REQ_MSG),
-                                        3000);
+        source_id = 0;
+        recv_len  = 0;
+        memset(&req, 0, sizeof(req));
 
-        if (rec_len == sizeof(PV_NORTH3_BIZ_REQ_MSG))
+        status = Common_MsgList_Receive(&source_id,
+                                        (void *)&req,
+                                        &recv_len,
+                                        sizeof(PV_NORTH3_BIZ_REQ_MSG));
+
+        if (status == COM_MSG_SUCCESS &&
+            recv_len == sizeof(PV_NORTH3_BIZ_REQ_MSG))
         {
-            Inos_Print("PV: <<< RECV cmd=%s(%d) dev=%d seq=%d",
+            Inos_Print("PV: <<< RECV from 0x%04X cmd=%s(%d) dev=%d seq=%d",
+                       source_id,
                        biz_cmd_name(req.biz_cmd), req.biz_cmd,
                        req.dev_no, req.msg_seq);
             pv_dump_biz_msg("REQ", (const PV_NORTH3_BIZ_MSG *)&req);
@@ -738,38 +783,48 @@ void Task_Photovoltaic_Func(void *pvParameters)
                 Inos_Print("PV: --- NACK (cmd not supported)");
             }
 
-            ret = Inos_Task_Message_Send(g_msg_north_resp,
+            /* 通过 Common_MsgList 发送应答到北向 */
+            status = Common_MsgList_Send(source_id,
                                          (void *)&resp,
-                                         sizeof(PV_NORTH3_BIZ_RESP_MSG),
-                                         100);
-            if (ret != INOS_FALSE)
-                Inos_Print("PV: >>> RESP to north (ret=%d)", ret);
-            else
-                Inos_Print("PV: >>> RESP FAIL (queue full)");
-        }
-        else if (rec_len == 0)
-        {
-            if (!demo_printed)
+                                         sizeof(PV_NORTH3_BIZ_RESP_MSG));
+            if (status == COM_MSG_SUCCESS)
             {
-                Inos_Print("PV: [DEMO] No real messages, "
-                           "starting self-send/recv loop...");
-                Inos_Print("PV: [DEMO] %d test DIs in rotation, interval=3s",
-                           DEMO_TEST_CNT);
-                demo_printed = 1;
+                Inos_Print("PV: >>> RESP to 0x%04X OK", source_id);
             }
-            pv_demo_send_request(&demo_idx, &seq);
+            else
+            {
+                Inos_Print("PV: >>> RESP FAIL (status=0x%02X)", status);
+            }
+
+#if PV_DEMO_ENABLE
+            /* 收到真实消息，重置 Demo 计时器 */
+            last_demo_ms = Inos_MsCount_Get();
+#endif
         }
-        else if (rec_len > 0)
-        {
-            Inos_Print("PV: <<< RECV bad size=%d (expected %d)",
-                       rec_len, sizeof(PV_NORTH3_BIZ_REQ_MSG));
-        }
+#if PV_DEMO_ENABLE
         else
         {
-            Inos_Print("PV: <<< RECV error=%d", rec_len);
+            /* 超时 3 秒无真实消息 → 触发 Demo 自发自收 */
+            uint64_t now = Inos_MsCount_Get();
+            if ((now - last_demo_ms) >= 3000)
+            {
+                if (!demo_printed)
+                {
+                    Inos_Print("PV: [DEMO] No real messages, "
+                               "starting self-send/recv loop...");
+                    Inos_Print("PV: [DEMO] %d test items in rotation, "
+                               "interval=3s",
+                               DEMO_TEST_CNT);
+                    demo_printed = 1;
+                }
+                pv_demo_send_request(&demo_idx, &seq);
+                last_demo_ms = now;
+            }
         }
+#endif
 
         Inos_Comp_TaskWdt_Reset();
         Inos_App_Event_Proc(&App_Event_Proc);
+        Inos_Task_DelayMs(100);   /* 防止忙等待，100ms 轮询间隔 */
     }
 }
