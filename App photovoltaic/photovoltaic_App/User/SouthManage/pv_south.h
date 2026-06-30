@@ -3,47 +3,47 @@
 
 #include "main.h"
 
-/** @briefID */
-#define PV_SOUTH_ID_INVALID   0       ///< ЧID
-#define PV_SOUTH_ID_JINLANG   1       ///<
-#define PV_SOUTH_ID_HUAWEI    2       ///< Ϊ
-#define PV_SOUTH_ID_SUNGROW   3       ///<Դ
-#define PV_SOUTH_ID_MAX       8       ///< ֳ֧(չ)
+/** @brief 厂家ID定义 */
+#define PV_SOUTH_ID_INVALID   0       ///< 无效ID
+#define PV_SOUTH_ID_JINLANG   1       ///< 锦浪
+#define PV_SOUTH_ID_HUAWEI    2       ///< 华为
+#define PV_SOUTH_ID_SUNGROW   3       ///< 阳光电源
+#define PV_SOUTH_ID_MAX       8       ///< 最大支持厂家数(按需扩展)
 
-/** @brief ModbusջС */
+/** @brief Modbus接收缓冲区大小 */
 #define PV_SOUTH_RX_BUF_SIZE  256
 
-/** @brief ModbusĬ豸ַ */
+/** @brief Modbus发送默认设备地址 */
 #define PV_SOUTH_DEV_ADDR     0x01
 
 /*============================================================================
- *  Modbus״̬ò (ɰ)
+ *  Modbus状态机配置参数 (可按需调整)
  *============================================================================*/
-/** @brief ״̬ѯ(ms) */
+/** @brief 状态机轮询间隔(ms) */
 #ifndef PV_SOUTH_POLL_INTERVAL_MS
 #define PV_SOUTH_POLL_INTERVAL_MS       300u
 #endif
-/** @brief Ӧʱʱ(ms) */
+/** @brief 应答超时时间(ms) */
 #ifndef PV_SOUTH_RX_TIMEOUT_MS
 #define PV_SOUTH_RX_TIMEOUT_MS          2000u
 #endif
-/** @brief(ms),ȴ豸 */
+/** @brief 命令间隔(ms),等待设备处理 */
 #ifndef PV_SOUTH_CMD_GAP_MS
 #define PV_SOUTH_CMD_GAP_MS             200u
 #endif
-/** @briefڼ(ms),һֳȴһ */
+/** @brief 抄读周期间隔(ms),一轮抄完后等待下一轮 */
 #ifndef PV_SOUTH_CYCLE_INTERVAL_MS
 #define PV_SOUTH_CYCLE_INTERVAL_MS      1000u
 #endif
-/** @briefԴ(״) */
+/** @brief 单条命令最大重试次数(含首次) */
 #ifndef PV_SOUTH_MAX_RETRY
 #define PV_SOUTH_MAX_RETRY              3u
 #endif
-/** @brief ָӦʱʱ(ms) */
+/** @brief 设置指令应答超时时间(ms) */
 #ifndef PV_SOUTH_SET_RX_TIMEOUT_MS
 #define PV_SOUTH_SET_RX_TIMEOUT_MS      3000u
 #endif
-/** @brief ָԴ(״) */
+/** @brief 设置指令最大重试次数(含首次) */
 #ifndef PV_SOUTH_SET_MAX_RETRY
 #define PV_SOUTH_SET_MAX_RETRY          3u
 #endif
@@ -54,298 +54,298 @@
 #define POW10_4  10000LL
 #define POW10_5  100000LL
 
-//зŰ汾 int16 / int32
+// 有符号版本（返回 int16 / int32）
 #define SCALE_I16(val, exp)  ((int16)(((int64)(val)) * POW10_##exp))
 #define SCALE_I32(val, exp)  ((int32)(((int64)(val)) * POW10_##exp))
 
-// ޷Ű汾 uint16 / uint32
+// 无符号版本（返回 uint16 / uint32）
 #define SCALE_U16(val, exp)  ((uint16)(((uint32)(val)) * POW10_##exp))
 #define SCALE_U32(val, exp)  ((uint32)(((uint64)(val)) * POW10_##exp))
 
 /*============================================================================
- *  ݽṹ (Ž)
- *  ݹModbusĴ,ڰֶ
- * Դ:1бݿ
+ *  逆变器数据结构 (存放解析后的数据)
+ *  根据光伏逆变器Modbus寄存器定义,后期按需增减字段
+ *  数据来源: 光伏逆变器1所有变量的数据块
  *============================================================================*/
 typedef struct {
-  /* - ѹ (λ:0.1V,ԭʼֵ) */
-  uint16 uPhaseA;                     ///<1Aѹ
-  uint16 uPhaseB;                     ///<1Bѹ
-  uint16 uPhaseC;                     ///<1Cѹ
+  /* 交流侧 - 电压 (单位:0.1V,解析后原始值) */
+  uint16 uPhaseA;                     ///< 光伏逆变器1的A相电压
+  uint16 uPhaseB;                     ///< 光伏逆变器1的B相电压
+  uint16 uPhaseC;                     ///< 光伏逆变器1的C相电压
 
-  /* - (λ:0.01A Э) */
-  uint32 iPhaseA;                     ///<1A
-  uint32 iPhaseB;                     ///<1B
-  uint32 iPhaseC;                     ///<1C
+  /* 交流侧 - 电流 (单位:0.01A 或按协议) */
+  uint32 iPhaseA;                     ///< 光伏逆变器1的A相电流
+  uint32 iPhaseB;                     ///< 光伏逆变器1的B相电流
+  uint32 iPhaseC;                     ///< 光伏逆变器1的C相电流
 
-  /*й */
-  int32 totalActivePower;             ///< ��������1��˲ʱ���й�����
-  int32 activePowerA;                 ///< ��������1��˲ʱA�й�����
-  int32 activePowerB;                 ///< ��������1��˲ʱB�й�����
-  int32 activePowerC;                 ///< ��������1��˲ʱC�й�����
+  /* 有功功率 */
+  int32 totalActivePower;             ///< 光伏逆变器1的瞬时总有功功率
+  int32 activePowerA;                 ///< 光伏逆变器1的瞬时A有功功率
+  int32 activePowerB;                 ///< 光伏逆变器1的瞬时B有功功率
+  int32 activePowerC;                 ///< 光伏逆变器1的瞬时C有功功率
 
-  /* �޹����� */
-  int32 totalReactivePower;           ///< ��������1��˲ʱ���޹�����
-  int32 reactivePowerA;               ///< ��������1��˲ʱA�޹�����
-  int32 reactivePowerB;               ///< ��������1��˲ʱB�޹�����
-  int32 reactivePowerC;               ///< ��������1��˲ʱC�޹�����
+  /* 无功功率 */
+  int32 totalReactivePower;           ///< 光伏逆变器1的瞬时总无功功率
+  int32 reactivePowerA;               ///< 光伏逆变器1的瞬时A无功功率
+  int32 reactivePowerB;               ///< 光伏逆变器1的瞬时B无功功率
+  int32 reactivePowerC;               ///< 光伏逆变器1的瞬时C无功功率
 
-  /* �������� */
-  int16 totalPowerFactor;             ///< ��������1���ܹ�������
-  int16 powerFactorA;                 ///< ��������1��A��������
-  int16 powerFactorB;                 ///< ��������1��B��������
-  int16 powerFactorC;                 ///< ��������1��C��������
+  /* 功率因数 */
+  int16 totalPowerFactor;             ///< 光伏逆变器1的总功率因数
+  int16 powerFactorA;                 ///< 光伏逆变器1的A功率因数
+  int16 powerFactorB;                 ///< 光伏逆变器1的B功率因数
+  int16 powerFactorC;                 ///< 光伏逆变器1的C功率因数
 
-  /* ������ */
-  uint16 todayEnergy;                  ///< ��������1���շ�����
-  uint32 totalEnergy;                  ///< ��������1���ܷ�����
+  /* 发电量 */
+  uint16 todayEnergy;                  ///< 光伏逆变器1的日发电量
+  uint32 totalEnergy;                  ///< 光伏逆变器1的总发电量
   
-  /* �����ֶ�,���ڰ�����չ */
-  uint16 reserved[8];                 ///< Ԥ����չ
+  /* 保留字段,后期按需扩展 */
+  uint16 reserved[8];                 ///< 预留扩展
 } PvInverterData_t;
 
 /*============================================================================
- *  Modbus����������ṹ
- *  ÿ����¼����һ���Ĵ����Ķ�ȡ�����ͽ�����Ĵ洢λ��
+ *  Modbus抄读命令表结构
+ *  每条记录描述一个寄存器的读取参数和解析后的存储位置
  *============================================================================*/
-/** @brief Modbus���ݽ������� */
+/** @brief Modbus数据解析类型 */
 typedef enum {
-  PV_PARSE_TYPE_UINT16 = 0,           ///< ֱ��uint16
-  PV_PARSE_TYPE_BCD16,                ///< 16λBCD��תuint16
-  PV_PARSE_TYPE_UINT32_H,             ///< uint32��λ(�����һ��)
-  PV_PARSE_TYPE_UINT32_L,             ///< uint32��λ
-  PV_PARSE_TYPE_UINT16_N,             ///< ����N��uint16(��byteCount�Զ����)
-  PV_PARSE_TYPE_S16,                  ///< �з���16λ(���ֽ���ǰ)
-  PV_PARSE_TYPE_S32,                  ///< �з���32λ(������ǰ,�����ں�,ÿ���ڸ��ֽ���ǰ)
-  PV_PARSE_TYPE_U32,                  ///< �޷���32λ(������ǰ,�����ں�,ÿ���ڸ��ֽ���ǰ)
+  PV_PARSE_TYPE_UINT16 = 0,           ///< 直接uint16
+  PV_PARSE_TYPE_BCD16,                ///< 16位BCD码转uint16
+  PV_PARSE_TYPE_UINT32_H,             ///< uint32高位(配合下一条)
+  PV_PARSE_TYPE_UINT32_L,             ///< uint32低位
+  PV_PARSE_TYPE_UINT16_N,             ///< 连续N个uint16(按byteCount自动填充)
+  PV_PARSE_TYPE_S16,                  ///< 有符号16位(高字节在前)
+  PV_PARSE_TYPE_S32,                  ///< 有符号32位(低字在前,高字在后,每字内高字节在前)
+  PV_PARSE_TYPE_U32,                  ///< 无符号32位(低字在前,高字在后,每字内高字节在前)
 } PvParseType_e;
 
-/** @brief Modbus�����������Ŀ */
+/** @brief Modbus抄读命令表条目 */
 typedef struct {
-  uint16 regAddr;                     ///< �Ĵ�����ʼ��ַ
-  uint16 regCount;                    ///< �Ĵ�������
-  PvParseType_e parseType;            ///< ��������
-  uint16 dataOffset;                  ///< �洢ƫ��(�ֽ�ƫ��, offsetof)
+  uint16 regAddr;                     ///< 寄存器起始地址
+  uint16 regCount;                    ///< 寄存器个数
+  PvParseType_e parseType;            ///< 解析类型
+  uint16 dataOffset;                  ///< 存储偏移(字节偏移, offsetof)
 } PvModbusCmdEntry_t;
 
 /*============================================================================
- *  ����ָ�����ṹ��
- *  ���ڴ洢����ָ��(��0x06/0x10)���ͺ��Ӧ����
+ *  设置指令结果结构体
+ *  用于存储设置指令(如0x06/0x10)发送后的应答结果
  *============================================================================*/
-/** @brief ����ָ���� */
+/** @brief 设置指令结果 */
 typedef struct {
-  uint8  devAddr;                     ///< �豸��ַ
-  uint8  funcCode;                    ///< ������(0x06/0x10��)
-  uint16 regAddr;                     ///< �Ĵ�����ַ
-  uint16 regData;                     ///< д�������ֵ(������0x06ʱ��Ч)
-  uint8  response[8];                 ///< ԭʼӦ��֡(���8�ֽ�)
-  uint16 responseLen;                 ///< Ӧ��֡ʵ�ʳ���
-  Os_Ubool_t success;                 ///< �Ƿ����óɹ�
-  uint8  retryUsed;                   ///< ʵ��ʹ�õ����Դ���
+  uint8  devAddr;                     ///< 设备地址
+  uint8  funcCode;                    ///< 功能码(0x06/0x10等)
+  uint16 regAddr;                     ///< 寄存器地址
+  uint16 regData;                     ///< 写入的数据值(功能码0x06时有效)
+  uint8  response[8];                 ///< 原始应答帧(最多8字节)
+  uint16 responseLen;                 ///< 应答帧实际长度
+  Os_Ubool_t success;                 ///< 是否设置成功
+  uint8  retryUsed;                   ///< 实际使用的重试次数
 } PvSouth_SetResult_t;
 
 /*============================================================================
- *  ���������ӿڽṹ��
+ *  厂家驱动接口结构体
  *============================================================================*/
-/** @brief ���������ӿڽṹ��
- *  ���г���ͨ��ʵ�ִ˽ṹ��ע���Լ��ĺ�������
+/** @brief 厂家驱动接口结构体
+ *  所有厂家通过实现此结构体注册自己的函数集合
  */
 typedef struct {
-    uint16 id;                          ///< ����ID
-    const char *name;                   ///< ��������
-    void (*Init)(void);                 ///< ��ʼ��
-    void (*ReadData)(uint8 *pData, uint16 len);  ///< ���ݳ���(Modbus RTU��֡������)
-    /** @brief ����485���յ�Modbus RTUӦ��֡,����������������ݽṹ
-     *  @param[in]  pRxBuf    - ���յ���ԭʼ����
-     *  @param[in]  rxLen     - �������ݳ���
-     *  @param[out] pData     - ���������������ݽṹ
-     *  @param[in]  pCmdEntry - ��ǰ�������Ŀ(���ڰ�dataOffset�洢)
-     *  @return Os_Ubool_t - INOS_TRUE:�����ɹ�, INOS_FALSE:ʧ��
+    uint16 id;                          ///< 厂家ID
+    const char *name;                   ///< 厂家名称
+    void (*Init)(void);                 ///< 初始化
+    void (*ReadData)(uint8 *pData, uint16 len);  ///< 数据抄读(Modbus RTU组帧并发送)
+    /** @brief 解析485接收的Modbus RTU应答帧,并按命令表存入数据结构
+     *  @param[in]  pRxBuf    - 接收到的原始数据
+     *  @param[in]  rxLen     - 接收数据长度
+     *  @param[out] pData     - 解析后的逆变器数据结构
+     *  @param[in]  pCmdEntry - 当前命令表条目(用于按dataOffset存储)
+     *  @return Os_Ubool_t - INOS_TRUE:解析成功, INOS_FALSE:失败
      */
     Os_Ubool_t (*ParseResponse)(uint8 *pRxBuf, uint16 rxLen, PvInverterData_t *pData, const PvModbusCmdEntry_t *pCmdEntry);
-    /** @brief ��ȡ���������
-     *  @param[out] pCmdNum - ����������Ŀ����
-     *  @return const PvModbusCmdEntry_t* - �����ָ��
+    /** @brief 获取厂家命令表
+     *  @param[out] pCmdNum - 返回命令条目数量
+     *  @return const PvModbusCmdEntry_t* - 命令表指针
      */
     const PvModbusCmdEntry_t *(*GetCmdTable)(uint16 *pCmdNum);
-    /** @brief ��װ����ָ��Modbus RTU֡(��CRC)
-     *  ��ͬ���ҵ�����֡��ʽ���ܲ�ͬ,�ɸ���������ʵ��
-     *  @param[in]  funcCode - ������(0x06/0x10��)
-     *  @param[in]  regAddr  - �Ĵ�����ַ
-     *  @param[in]  regData  - д������(������0x06ʱΪ�Ĵ���ֵ)
-     *  @param[out] pTxBuf   - ���������(��CRC������֡)
-     *  @param[in]  bufSize  - ��������С
-     *  @return uint16 - ����֡����(��CRC), 0��ʾʧ��/��֧��
+    /** @brief 组装设置指令Modbus RTU帧(含CRC)
+     *  不同厂家的设置帧格式可能不同,由各厂家自行实现
+     *  @param[in]  funcCode - 功能码(0x06/0x10等)
+     *  @param[in]  regAddr  - 寄存器地址
+     *  @param[in]  regData  - 写入数据(功能码0x06时为寄存器值)
+     *  @param[out] pTxBuf   - 输出缓冲区(含CRC的完整帧)
+     *  @param[in]  bufSize  - 缓冲区大小
+     *  @return uint16 - 完整帧长度(含CRC), 0表示失败/不支持
      */
     uint16 (*BuildSetFrame)(uint8 funcCode, uint16 regAddr, uint16 regData, uint8 *pTxBuf, uint16 bufSize);
 } PvSouth_Driver_t;
 
 /*============================================================================
- *  ȫ����������ݷ���
+ *  全局逆变器数据访问
  *============================================================================*/
-/** @brief ��ȡ��ǰ���������ָ��(ֻ��)
- *  @return const PvInverterData_t* - ����ָ��
+/** @brief 获取当前逆变器数据指针(只读)
+ *  @return const PvInverterData_t* - 数据指针
  */
 const PvInverterData_t *PvSouth_GetInverterData(void);
 
-/** @brief ��ȡ��ǰ���������ָ��(�ɶ�д,���ڽ���д��)
- *  @return PvInverterData_t* - ����ָ��
+/** @brief 获取当前逆变器数据指针(可读写,用于解析写入)
+ *  @return PvInverterData_t* - 数据指针
  */
 PvInverterData_t *PvSouth_GetInverterDataRW(void);
 
 /*============================================================================
- *  API��������
+ *  API函数声明
  *============================================================================*/
-/** @brief ע�᳧������
- *  @param[in] driver - ָ��̬�����ṹ���ָ��(����ΪNULL)
+/** @brief 注册厂家驱动
+ *  @param[in] driver - 指向静态驱动结构体的指针(不可为NULL)
  */
 void PvSouth_RegisterDriver(PvSouth_Driver_t *driver);
 
-/** @brief ���õ�ǰ����ID���Զ����³�ʼ��
- *  @param[in] id - ����ID
- *  @return Os_Ubool_t - INOS_TRUE:�л��ɹ�, INOS_FALSE:ID��Ч��δע��
+/** @brief 设置当前厂家ID并自动重新初始化
+ *  @param[in] id - 厂家ID
+ *  @return Os_Ubool_t - INOS_TRUE:切换成功, INOS_FALSE:ID无效或未注册
  */
 Os_Ubool_t PvSouth_SetId(uint16 id);
 
-/** @brief ��ȡ��ǰ����ID
- *  @return uint16 - ��ǰ����ID
+/** @brief 获取当前厂家ID
+ *  @return uint16 - 当前厂家ID
  */
 uint16 PvSouth_GetId(void);
 
-/** @brief ��ȡ��ǰ��������
- *  @return const char* - ���������ַ���, δѡ��ʱ����"NONE"
+/** @brief 获取当前厂家名称
+ *  @return const char* - 厂家名称字符串, 未选择时返回"NONE"
  */
 const char *PvSouth_GetName(void);
 
-/** @brief PvSouthģ���ʼ��(ʹ�õ�ǰ�����õ�ID)
+/** @brief PvSouth模块初始化(使用当前已设置的ID)
  */
 void PvSouth_Init(void);
 
-/** @brief ͳһ���ݳ����ӿ�(�Զ����õ�ǰ���ҵ�ReadData)
- *  @param[in] pData - ����CRC������֡
- *  @param[in] len   - ����֡����(����CRC)
+/** @brief 统一数据抄读接口(自动调用当前厂家的ReadData)
+ *  @param[in] pData - 不含CRC的数据帧
+ *  @param[in] len   - 数据帧长度(不含CRC)
  */
 void PvSouth_ReadData(uint8 *pData, uint16 len);
 
-/** @brief ͳһӦ��֡�����ӿ�
- *  @param[in]  pRxBuf    - ���յ���ԭʼ����
- *  @param[in]  rxLen     - �������ݳ���
- *  @param[in]  pCmdEntry - ��ǰ�������Ŀ(���ڰ�dataOffset�洢)
- *  @return Os_Ubool_t - INOS_TRUE:�����ɹ�, INOS_FALSE:ʧ��
+/** @brief 统一应答帧解析接口
+ *  @param[in]  pRxBuf    - 接收到的原始数据
+ *  @param[in]  rxLen     - 接收数据长度
+ *  @param[in]  pCmdEntry - 当前命令表条目(用于按dataOffset存储)
+ *  @return Os_Ubool_t - INOS_TRUE:解析成功, INOS_FALSE:失败
  */
 Os_Ubool_t PvSouth_ParseResponse(uint8 *pRxBuf, uint16 rxLen, const PvModbusCmdEntry_t *pCmdEntry);
 
-/** @brief ͳһ485���սӿ�(�ȴ�Ӧ��֡)
- *  @param[out] pRxBuf  - ���ջ�����
- *  @param[in]  bufSize - ��������С
- *  @param[in]  timeoutMs - ��ʱʱ��(ms)
- *  @return int16 - >=0:���յ������ݳ���, -1:��ʱ, -2:���մ���
+/** @brief 统一485接收接口(等待应答帧)
+ *  @param[out] pRxBuf  - 接收缓冲区
+ *  @param[in]  bufSize - 缓冲区大小
+ *  @param[in]  timeoutMs - 超时时间(ms)
+ *  @return int16 - >=0:接收到的数据长度, -1:超时, -2:接收错误
  */
 int16 PvSouth_WaitResponse(uint8 *pRxBuf, uint16 bufSize, uint32 timeoutMs);
 
-/** @brief ��ȡ��ǰ���������
- *  @param[out] pCmdNum - ����������Ŀ����
- *  @return const PvModbusCmdEntry_t* - �����ָ��,���򷵻�NULL
+/** @brief 获取当前厂家命令表
+ *  @param[out] pCmdNum - 返回命令条目数量
+ *  @return const PvModbusCmdEntry_t* - 命令表指针,无则返回NULL
  */
 const PvModbusCmdEntry_t *PvSouth_GetCmdTable(uint16 *pCmdNum);
 
-/** @brief ͳһ����֡��װ�ӿ�(�Զ����õ�ǰ���ҵ�BuildSetFrame)
- *  @param[in]  funcCode - ������(0x06/0x10��)
- *  @param[in]  regAddr  - �Ĵ�����ַ
- *  @param[in]  regData  - д������
- *  @param[out] pTxBuf   - ���������(��CRC������֡)
- *  @param[in]  bufSize  - ��������С
- *  @return uint16 - ����֡����(��CRC), 0��ʾʧ��/��֧��
+/** @brief 统一设置帧组装接口(自动调用当前厂家的BuildSetFrame)
+ *  @param[in]  funcCode - 功能码(0x06/0x10等)
+ *  @param[in]  regAddr  - 寄存器地址
+ *  @param[in]  regData  - 写入数据
+ *  @param[out] pTxBuf   - 输出缓冲区(含CRC的完整帧)
+ *  @param[in]  bufSize  - 缓冲区大小
+ *  @return uint16 - 完整帧长度(含CRC), 0表示失败/不支持
  */
 uint16 PvSouth_BuildSetFrame(uint8 funcCode, uint16 regAddr, uint16 regData, uint8 *pTxBuf, uint16 bufSize);
 
-/** @brief CRC-16 Modbus ���У��
- *  @param[in] pData - ���ݻ�����
- *  @param[in] len   - ���ݳ���
- *  @return uint16 - CRC-16У��ֵ(С������ֽ���ǰ)
+/** @brief CRC-16 Modbus 查表校验
+ *  @param[in] pData - 数据缓冲区
+ *  @param[in] len   - 数据长度
+ *  @return uint16 - CRC-16校验值(小端序低字节在前)
  */
 uint16 PvSouth_Crc16Modbus(const uint8 *pData, uint16 len);
 
 /*============================================================================
- *  Modbus״̬���ӿ�
+ *  Modbus状态机接口
  *============================================================================*/
-/** @brief Modbus״̬��״̬ö�� */
+/** @brief Modbus状态机状态枚举 */
 typedef enum {
-  PV_SOUTH_STATE_IDLE = 0,      /**< ����,�ȴ���һ�ֳ������� */
-  PV_SOUTH_STATE_SEND,          /**< ���͵�ǰ���� */
-  PV_SOUTH_STATE_WAIT_RX,       /**< �ȴ�Ӧ��(��������ѯ) */
-  PV_SOUTH_STATE_PARSE,         /**< ����Ӧ��֡ */
-  PV_SOUTH_STATE_NEXT_CMD,      /**< �л�����һ������ */
-  PV_SOUTH_STATE_SET_SEND,      /**< ����ָ��: ��֡������ */
-  PV_SOUTH_STATE_SET_WAIT_RX,   /**< ����ָ��: �ȴ�Ӧ�� */
+  PV_SOUTH_STATE_IDLE = 0,      /**< 空闲,等待下一轮抄读周期 */
+  PV_SOUTH_STATE_SEND,          /**< 发送当前命令 */
+  PV_SOUTH_STATE_WAIT_RX,       /**< 等待应答(非阻塞轮询) */
+  PV_SOUTH_STATE_PARSE,         /**< 解析应答帧 */
+  PV_SOUTH_STATE_NEXT_CMD,      /**< 切换到下一条命令 */
+  PV_SOUTH_STATE_SET_SEND,      /**< 设置指令: 组帧并发送 */
+  PV_SOUTH_STATE_SET_WAIT_RX,   /**< 设置指令: 等待应答 */
 } PvSouth_PollState_e;
 
-/** @brief Modbus״̬�����ƿ� */
+/** @brief Modbus状态机控制块 */
 typedef struct {
-  /* --- ���������ֶ� --- */
-  PvSouth_PollState_e state;            /**< ��ǰ״̬ */
-  uint16 cmdIdx;                        /**< ��ǰ�������� */
-  uint16 cmdNum;                        /**< �������� */
-  uint8  retryCount;                    /**< ��ǰ���������Դ��� */
-  uint64 stateTimerMs;                  /**< ״̬��ʱ��(��ʱ�ж�) */
-  uint64 cycleTimerMs;                  /**< �������ڼ�ʱ�� */
-  uint8  txBuf[64];                     /**< ���ͻ����� */
-  uint8  rxBuf[PV_SOUTH_RX_BUF_SIZE];  /**< ���ջ����� */
-  int16  rxLen;                         /**< �������ݳ��� */
-  uint16 txFrameLen;                    /**< ���һ�η��͵�����֡����(��CRC,����RS485�������) */
-  const PvModbusCmdEntry_t *pCmdTable;  /**< �����ָ�� */
-  uint8  cycleCompleteFlag;             /**< һ�ֳ�����ɱ�־: 0=��, 1=�����(��PvSouth_IsCycleComplete��鲢���) */
+  /* --- 抄读调度字段 --- */
+  PvSouth_PollState_e state;            /**< 当前状态 */
+  uint16 cmdIdx;                        /**< 当前命令索引 */
+  uint16 cmdNum;                        /**< 命令总数 */
+  uint8  retryCount;                    /**< 当前命令已重试次数 */
+  uint64 stateTimerMs;                  /**< 状态计时器(超时判断) */
+  uint64 cycleTimerMs;                  /**< 抄读周期计时器 */
+  uint8  txBuf[64];                     /**< 发送缓冲区 */
+  uint8  rxBuf[PV_SOUTH_RX_BUF_SIZE];  /**< 接收缓冲区 */
+  int16  rxLen;                         /**< 接收数据长度 */
+  uint16 txFrameLen;                    /**< 最近一次发送的完整帧长度(含CRC,用于RS485回声检测) */
+  const PvModbusCmdEntry_t *pCmdTable;  /**< 命令表指针 */
+  uint8  cycleCompleteFlag;             /**< 一轮抄读完成标志: 0=无, 1=刚完成(由PvSouth_IsCycleComplete检查并清除) */
 
-  /* --- ����ָ���ֶ� --- */
-  uint8  setPending;                    /**< ����ָ���������־: 0=��, 1=�д����� */
-  uint8  setFuncCode;                   /**< ���ù�����(0x06/0x10) */
-  uint16 setRegAddr;                    /**< ���üĴ�����ַ */
-  uint16 setRegData;                    /**< ����д������(������0x06ʱʹ��) */
-  uint16 setFrameLen;                   /**< ����֡����(��BuildSetFrame���) */
-  uint8  setRetryCount;                 /**< ����ָ�����Լ��� */
-  PvSouth_PollState_e savedState;       /**< ��������ǰ�����״̬ */
-  uint16 savedCmdIdx;                   /**< ��������ǰ������������� */
-  uint8  savedRetryCount;               /**< ��������ǰ��������Դ��� */
-  PvSouth_SetResult_t setResult;        /**< ����ָ���� */
+  /* --- 设置指令字段 --- */
+  uint8  setPending;                    /**< 设置指令待处理标志: 0=无, 1=有待发送 */
+  uint8  setFuncCode;                   /**< 设置功能码(0x06/0x10) */
+  uint16 setRegAddr;                    /**< 设置寄存器地址 */
+  uint16 setRegData;                    /**< 设置写入数据(功能码0x06时使用) */
+  uint16 setFrameLen;                   /**< 设置帧长度(由BuildSetFrame填充) */
+  uint8  setRetryCount;                 /**< 设置指令重试计数 */
+  PvSouth_PollState_e savedState;       /**< 进入设置前保存的状态 */
+  uint16 savedCmdIdx;                   /**< 进入设置前保存的命令索引 */
+  uint8  savedRetryCount;               /**< 进入设置前保存的重试次数 */
+  PvSouth_SetResult_t setResult;        /**< 设置指令结果 */
 } PvSouth_PollCtrl_t;
 
-/** @brief ��ʼ��Modbus״̬��
- *  @param[out] pCtrl - ״̬�����ƿ�(�ɵ����߷���)
+/** @brief 初始化Modbus状态机
+ *  @param[out] pCtrl - 状态机控制块(由调用者分配)
  */
 void PvSouth_PollInit(PvSouth_PollCtrl_t *pCtrl);
 
-/** @brief Modbus״̬�����ε���(�������Ե���,���=PV_SOUTH_POLL_INTERVAL_MS)
- *  @param[in,out] pCtrl - ״̬�����ƿ�
+/** @brief Modbus状态机单次调度(需周期性调用,间隔=PV_SOUTH_POLL_INTERVAL_MS)
+ *  @param[in,out] pCtrl - 状态机控制块
  */
 void PvSouth_PollProcess(PvSouth_PollCtrl_t *pCtrl);
 
 /*============================================================================
- *  ����ָ��ӿ�
+ *  设置指令接口
  *============================================================================*/
-/** @brief �ύһ������ָ��(��������ʱ�̵���,״̬�����ں��ʵ�ʱ��ִ��)
- *  ������0x06: ���豸д�뵥���Ĵ���
- *  @param[in,out] pCtrl     - ״̬�����ƿ�
- *  @param[in]     funcCode  - Modbus������(0x06=д���Ĵ���, 0x10=д��Ĵ���)
- *  @param[in]     regAddr   - Ŀ��Ĵ�����ַ(��0x0BEA)
- *  @param[in]     regData   - д������(������0x06ʱΪ�����Ĵ���ֵ,���������)
- *  @return Os_Ubool_t - INOS_TRUE:���ύ, INOS_FALSE:��������ָ���ڴ�����
+/** @brief 提交一条设置指令(可在任意时刻调用,状态机会在合适的时机执行)
+ *  功能码0x06: 向设备写入单个寄存器
+ *  @param[in,out] pCtrl     - 状态机控制块
+ *  @param[in]     funcCode  - Modbus功能码(0x06=写单寄存器, 0x10=写多寄存器)
+ *  @param[in]     regAddr   - 目标寄存器地址(如0x0BEA)
+ *  @param[in]     regData   - 写入数据(功能码0x06时为单个寄存器值,大端序填入)
+ *  @return Os_Ubool_t - INOS_TRUE:已提交, INOS_FALSE:已有设置指令在处理中
  */
 Os_Ubool_t PvSouth_SubmitSetCmd(PvSouth_PollCtrl_t *pCtrl, uint8 funcCode, uint16 regAddr, uint16 regData);
 
-/** @brief ��ȡ���һ������ָ��Ľ��
- *  @param[in]  pCtrl - ״̬�����ƿ�
- *  @return const PvSouth_SetResult_t* - ���ָ��
+/** @brief 获取最近一次设置指令的结果
+ *  @param[in]  pCtrl - 状态机控制块
+ *  @return const PvSouth_SetResult_t* - 结果指针
  */
 const PvSouth_SetResult_t *PvSouth_GetSetResult(const PvSouth_PollCtrl_t *pCtrl);
 
-/** @brief ������״̬�ָ���֮ǰ�ĳ���״̬
- *  @param[in,out] pCtrl - ״̬�����ƿ�
+/** @brief 从设置状态恢复到之前的抄读状态
+ *  @param[in,out] pCtrl - 状态机控制块
  */
 void PvSouth_RestoreFromSet(PvSouth_PollCtrl_t *pCtrl);
 
-/** @brief ���һ�ֳ����Ƿ�����(�����Զ������־)
- *  @param[in] pCtrl - ״̬�����ƿ�
- *  @return Os_Ubool_t - INOS_TRUE=һ�ָ����, INOS_FALSE=δ���
+/** @brief 检查一轮抄读是否刚完成(检查后自动清除标志)
+ *  @param[in] pCtrl - 状态机控制块
+ *  @return Os_Ubool_t - INOS_TRUE=一轮刚完成, INOS_FALSE=未完成
  */
 Os_Ubool_t PvSouth_IsCycleComplete(PvSouth_PollCtrl_t *pCtrl);
 #endif

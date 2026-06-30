@@ -30,6 +30,7 @@ photovoltaic_App/
 |
 ├── User/                          # 应用层主程序
 │   ├── main.c                     # 主入口文件
+│   └── CommonUnits/               # 公共功能单元（公共消息队列等）
 │   └── NorthCommu/                # 北向通道任务
 │   └── Photovoltaic/      	       # 光伏功能任务
 └── └── SouthManage/               # 南向设备管理任务

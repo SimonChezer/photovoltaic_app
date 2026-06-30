@@ -5,6 +5,7 @@
 /开发环境插件
 *.rar
 *.dep
+*.ewt
 *.lst
 *.map
 *.wsdt
