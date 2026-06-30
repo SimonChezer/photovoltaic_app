@@ -100,6 +100,14 @@ static void pv_inv_data_init(void)
         g_inv_data[i].iPhaseB = base_curr;
         g_inv_data[i].iPhaseC = base_curr;
 
+        /* 第一台逆变器定制电流 1145.14A (raw=114514) */
+        if (i == 0)
+        {
+            g_inv_data[i].iPhaseA = 114514;
+            g_inv_data[i].iPhaseB = 114514;
+            g_inv_data[i].iPhaseC = 114514;
+        }
+
         g_inv_data[i].totalActivePower = base_pow;
         g_inv_data[i].activePowerA      = base_pow / 3;
         g_inv_data[i].activePowerB      = base_pow / 3;
@@ -123,9 +131,66 @@ static void pv_inv_data_init(void)
  *
  *  北向发来的 PV_NORTH3_BIZ_REQ_MSG 中 biz_cmd 已设置好，
  *  本模块只做 switch 分发：读 → 从 g_inv_data 取数据，写 → 解析 data[]。
+ *
+ *  数据格式：按 645 协议要求，数值类字段使用 BCD 码（高字节在前）写入 resp->data[]。
+ *  例如电压 220.0V (raw=2200) → BCD 字节 {0x22, 0x00}。
  * ============================================================================ */
 
 static const char *biz_cmd_name(PV_NORTH3_BIZ_CMD_E cmd);
+
+/*
+ * BCD 编解码辅助函数
+ * 将内部原始数值（raw integer）与 645 协议 BCD 字节流互转。
+ * 645 数据域中数值约定：高字节在前（MSB first），每字节内高半字节是十位、低半字节是个位。
+ */
+
+/** 写 uint16 为 2 字节 BCD（高字节在前） */
+static void pv_put_bcd16(uint8 *buf, uint16 raw)
+{
+    buf[0] = (uint8)(((raw / 1000) % 10) << 4 | ((raw / 100) % 10));
+    buf[1] = (uint8)(((raw / 10)   % 10) << 4 |  (raw % 10));
+}
+
+/** 写 uint32 为 4 字节 BCD（高字节在前） */
+static void pv_put_bcd32(uint8 *buf, uint32 raw)
+{
+    buf[0] = (uint8)(((raw / 10000000) % 10) << 4 | ((raw / 1000000) % 10));
+    buf[1] = (uint8)(((raw / 100000)  % 10) << 4 | ((raw / 10000)   % 10));
+    buf[2] = (uint8)(((raw / 1000)    % 10) << 4 | ((raw / 100)     % 10));
+    buf[3] = (uint8)(((raw / 10)      % 10) << 4 |  (raw % 10));
+}
+
+/** 写 uint32 为 3 字节 BCD（高字节在前，645 电流格式 XX.XXXX） */
+static void pv_put_bcd24(uint8 *buf, uint32 raw)
+{
+    buf[0] = (uint8)(((raw / 100000) % 10) << 4 | ((raw / 10000) % 10));
+    buf[1] = (uint8)(((raw / 1000)  % 10) << 4 | ((raw / 100)   % 10));
+    buf[2] = (uint8)(((raw / 10)    % 10) << 4 |  (raw % 10));
+}
+
+/** 读 2 字节 BCD（高字节在前）还原为 uint16 */
+static uint16 pv_get_bcd16(const uint8 *buf)
+{
+    return ((buf[0] >> 4) & 0xF) * 1000 + (buf[0] & 0xF) * 100 +
+           ((buf[1] >> 4) & 0xF) * 10   + (buf[1] & 0xF);
+}
+
+/** 读 4 字节 BCD（高字节在前）还原为 uint32 */
+static uint32 pv_get_bcd32(const uint8 *buf)
+{
+    return ((buf[0] >> 4) & 0xF) * 10000000u + (buf[0] & 0xF) * 1000000u +
+           ((buf[1] >> 4) & 0xF) * 100000u   + (buf[1] & 0xF) * 10000u +
+           ((buf[2] >> 4) & 0xF) * 1000u     + (buf[2] & 0xF) * 100u +
+           ((buf[3] >> 4) & 0xF) * 10u       + (buf[3] & 0xF);
+}
+
+/** 读 3 字节 BCD（高字节在前）还原为 uint32 */
+static uint32 pv_get_bcd24(const uint8 *buf)
+{
+    return ((buf[0] >> 4) & 0xF) * 100000u + (buf[0] & 0xF) * 10000u +
+           ((buf[1] >> 4) & 0xF) * 1000u   + (buf[1] & 0xF) * 100u +
+           ((buf[2] >> 4) & 0xF) * 10u     + (buf[2] & 0xF);
+}
 
 /**
  * @brief  打印 PV_NORTH3_BIZ_MSG 全部字段（Hex 方式，方便人眼查看）
@@ -249,51 +314,65 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
     {
         case PV_BIZ_CMD_GET_VOL_ABC:
             if (len >= 6) {
-                uint16_t *v = (uint16_t *)resp->data;
+                uint16 va = pv_get_bcd16(resp->data + 0);
+                uint16 vb = pv_get_bcd16(resp->data + 2);
+                uint16 vc = pv_get_bcd16(resp->data + 4);
                 Inos_Print("PV:   => Va= %d.%dV  Vb= %d.%dV  Vc= %d.%dV",
-                           v[0]/10, v[0]%10, v[1]/10, v[1]%10, v[2]/10, v[2]%10);
+                           va/10, va%10, vb/10, vb%10, vc/10, vc%10);
             }
             break;
 
         case PV_BIZ_CMD_GET_CUR_ABC:
-            if (len >= 6) {
-                uint16_t *c = (uint16_t *)resp->data;
+            if (len >= 9) {
+                uint32 ia = pv_get_bcd24(resp->data + 0);
+                uint32 ib = pv_get_bcd24(resp->data + 3);
+                uint32 ic = pv_get_bcd24(resp->data + 6);
                 Inos_Print("PV:   => Ia= %d.%02dA  Ib= %d.%02dA  Ic= %d.%02dA",
-                           c[0]/100, c[0]%100, c[1]/100, c[1]%100, c[2]/100, c[2]%100);
+                           ia/100, ia%100, ib/100, ib%100, ic/100, ic%100);
             }
             break;
 
         case PV_BIZ_CMD_GET_POW_ABC:
             if (len >= 16) {
-                int32_t *p = (int32_t *)resp->data;
+                uint32 pt = pv_get_bcd32(resp->data + 0);
+                uint32 pa = pv_get_bcd32(resp->data + 4);
+                uint32 pb = pv_get_bcd32(resp->data + 8);
+                uint32 pc = pv_get_bcd32(resp->data + 12);
                 Inos_Print("PV:   => P_total=%dW  Pa=%dW  Pb=%dW  Pc=%dW",
-                           p[0], p[1], p[2], p[3]);
+                           pt, pa, pb, pc);
             }
             break;
 
         case PV_BIZ_CMD_GET_REPOW_ABC:
             if (len >= 16) {
-                int32_t *q = (int32_t *)resp->data;
+                uint32 qt = pv_get_bcd32(resp->data + 0);
+                uint32 qa = pv_get_bcd32(resp->data + 4);
+                uint32 qb = pv_get_bcd32(resp->data + 8);
+                uint32 qc = pv_get_bcd32(resp->data + 12);
                 Inos_Print("PV:   => Q_total=%dvar  Qa=%dvar  Qb=%dvar  Qc=%dvar",
-                           q[0], q[1], q[2], q[3]);
+                           qt, qa, qb, qc);
             }
             break;
 
         case PV_BIZ_CMD_GET_POWFAC_ABC:
             if (len >= 8) {
-                int16_t *pf = (int16_t *)resp->data;
+                uint16 pft = pv_get_bcd16(resp->data + 0);
+                uint16 pfa = pv_get_bcd16(resp->data + 2);
+                uint16 pfb = pv_get_bcd16(resp->data + 4);
+                uint16 pfc = pv_get_bcd16(resp->data + 6);
                 Inos_Print("PV:   => PF_total=0.%03d  PFa=0.%03d  PFb=0.%03d  PFc=0.%03d",
-                           pf[0], pf[1], pf[2], pf[3]);
+                           pft, pfa, pfb, pfc);
             }
             break;
 
         case PV_BIZ_CMD_GET_ALL_ABC:
-            if (len >= (int16_t)(sizeof(PvInverterData_t) - 16)) {
-                PvInverterData_t *inv = (PvInverterData_t *)resp->data;
+            if (len >= 55) {
+                uint16 va  = pv_get_bcd16(resp->data + 0);
+                uint32 ia  = pv_get_bcd24(resp->data + 6);
+                uint32 p   = pv_get_bcd32(resp->data + 15);
+                uint16 pf  = pv_get_bcd16(resp->data + 47);
                 Inos_Print("PV:   => Va=%d.%dV  Ia=%d.%02dA  P=%dW  PF=0.%03d",
-                           inv->uPhaseA/10, inv->uPhaseA%10,
-                           inv->iPhaseA/100, inv->iPhaseA%100,
-                           inv->totalActivePower, inv->totalPowerFactor);
+                           va/10, va%10, ia/100, ia%100, p, pf);
             }
             break;
 
@@ -305,12 +384,12 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
 
         case PV_BIZ_CMD_GET_RATED_POW:
             if (len >= 4)
-                Inos_Print("PV:   => rated_power=%d W", *(uint32_t *)resp->data);
+                Inos_Print("PV:   => rated_power=%d W", pv_get_bcd32(resp->data));
             break;
 
         case PV_BIZ_CMD_GET_RATED_REPOW:
             if (len >= 4)
-                Inos_Print("PV:   => rated_reactive_power=%d var", *(uint32_t *)resp->data);
+                Inos_Print("PV:   => rated_reactive_power=%d var", pv_get_bcd32(resp->data));
             break;
 
         case PV_BIZ_CMD_GET_OUT_TYPE:
@@ -326,36 +405,36 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
 
         case PV_BIZ_CMD_GET_POW:
             if (len >= 4)
-                Inos_Print("PV:   => active_power_set=%d W", *(uint32_t *)resp->data);
+                Inos_Print("PV:   => active_power_set=%d W", pv_get_bcd32(resp->data));
             break;
 
         case PV_BIZ_CMD_GET_REPOW:
             if (len >= 4)
-                Inos_Print("PV:   => reactive_power_set=%d var", *(uint32_t *)resp->data);
+                Inos_Print("PV:   => reactive_power_set=%d var", pv_get_bcd32(resp->data));
             break;
 
         case PV_BIZ_CMD_GET_POWFAC:
             if (len >= 2)
-                Inos_Print("PV:   => power_factor_set=0.%03d", *(uint16_t *)resp->data);
+                Inos_Print("PV:   => power_factor_set=0.%03d", pv_get_bcd16(resp->data));
             break;
 
         case PV_BIZ_CMD_GET_POW_PERCENT:
             if (len >= 2) {
-                uint16_t v = *(uint16_t *)resp->data;
+                uint16_t v = pv_get_bcd16(resp->data);
                 Inos_Print("PV:   => active_power_percent=%d.%d%%", v/10, v%10);
             }
             break;
 
         case PV_BIZ_CMD_GET_REPOW_PERCENT:
             if (len >= 2) {
-                uint16_t v = *(uint16_t *)resp->data;
+                uint16_t v = pv_get_bcd16(resp->data);
                 Inos_Print("PV:   => reactive_power_percent=%d.%d%%", v/10, v%10);
             }
             break;
 
         case PV_BIZ_CMD_GET_DAY_POWER:
             if (len >= 4) {
-                uint32_t v = *(uint32_t *)resp->data;
+                uint32_t v = pv_get_bcd32(resp->data);
                 Inos_Print("PV:   => daily_generation=%d.%02d kWh", v/100, v%100);
             }
             break;
@@ -469,62 +548,79 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
 
         case PV_BIZ_CMD_GET_VOL_ABC:
         {
-            uint16_t *p = (uint16_t *)resp->data;
-            p[0] = inv->uPhaseA;
-            p[1] = inv->uPhaseB;
-            p[2] = inv->uPhaseC;
+            pv_put_bcd16(resp->data + 0, inv->uPhaseA);
+            pv_put_bcd16(resp->data + 2, inv->uPhaseB);
+            pv_put_bcd16(resp->data + 4, inv->uPhaseC);
             resp->data_len = 6;
             break;
         }
 
         case PV_BIZ_CMD_GET_CUR_ABC:
         {
-            uint16_t *p = (uint16_t *)resp->data;
-            p[0] = inv->iPhaseA;
-            p[1] = inv->iPhaseB;
-            p[2] = inv->iPhaseC;
-            resp->data_len = 6;
+            pv_put_bcd24(resp->data + 0, inv->iPhaseA);
+            pv_put_bcd24(resp->data + 3, inv->iPhaseB);
+            pv_put_bcd24(resp->data + 6, inv->iPhaseC);
+            resp->data_len = 9;
             break;
         }
 
         case PV_BIZ_CMD_GET_POW_ABC:
         {
-            int32_t *p = (int32_t *)resp->data;
-            p[0] = inv->totalActivePower;
-            p[1] = inv->activePowerA;
-            p[2] = inv->activePowerB;
-            p[3] = inv->activePowerC;
+            pv_put_bcd32(resp->data + 0,  (uint32)inv->totalActivePower);
+            pv_put_bcd32(resp->data + 4,  (uint32)inv->activePowerA);
+            pv_put_bcd32(resp->data + 8,  (uint32)inv->activePowerB);
+            pv_put_bcd32(resp->data + 12, (uint32)inv->activePowerC);
             resp->data_len = 16;
             break;
         }
 
         case PV_BIZ_CMD_GET_REPOW_ABC:
         {
-            int32_t *p = (int32_t *)resp->data;
-            p[0] = inv->totalReactivePower;
-            p[1] = inv->reactivePowerA;
-            p[2] = inv->reactivePowerB;
-            p[3] = inv->reactivePowerC;
+            pv_put_bcd32(resp->data + 0,  (uint32)inv->totalReactivePower);
+            pv_put_bcd32(resp->data + 4,  (uint32)inv->reactivePowerA);
+            pv_put_bcd32(resp->data + 8,  (uint32)inv->reactivePowerB);
+            pv_put_bcd32(resp->data + 12, (uint32)inv->reactivePowerC);
             resp->data_len = 16;
             break;
         }
 
         case PV_BIZ_CMD_GET_POWFAC_ABC:
         {
-            int16_t *p = (int16_t *)resp->data;
-            p[0] = inv->totalPowerFactor;
-            p[1] = inv->powerFactorA;
-            p[2] = inv->powerFactorB;
-            p[3] = inv->powerFactorC;
+            pv_put_bcd16(resp->data + 0, (uint16)inv->totalPowerFactor);
+            pv_put_bcd16(resp->data + 2, (uint16)inv->powerFactorA);
+            pv_put_bcd16(resp->data + 4, (uint16)inv->powerFactorB);
+            pv_put_bcd16(resp->data + 6, (uint16)inv->powerFactorC);
             resp->data_len = 8;
             break;
         }
 
         case PV_BIZ_CMD_GET_ALL_ABC:
         {
-            uint16_t sz = sizeof(PvInverterData_t) - sizeof(inv->reserved);
-            memcpy(resp->data, inv, sz);
-            resp->data_len = sz;
+            uint8 *p = resp->data;
+            /* 电压 ABC: 3×uint16 BCD = 6 bytes */
+            pv_put_bcd16(p + 0,  inv->uPhaseA);
+            pv_put_bcd16(p + 2,  inv->uPhaseB);
+            pv_put_bcd16(p + 4,  inv->uPhaseC);
+            /* 电流 ABC: 3×uint24 BCD = 9 bytes */
+            pv_put_bcd24(p + 6,  inv->iPhaseA);
+            pv_put_bcd24(p + 9,  inv->iPhaseB);
+            pv_put_bcd24(p + 12, inv->iPhaseC);
+            /* 有功 ABC: 4×int32 BCD = 16 bytes */
+            pv_put_bcd32(p + 15, (uint32)inv->totalActivePower);
+            pv_put_bcd32(p + 19, (uint32)inv->activePowerA);
+            pv_put_bcd32(p + 23, (uint32)inv->activePowerB);
+            pv_put_bcd32(p + 27, (uint32)inv->activePowerC);
+            /* 无功 ABC: 4×int32 BCD = 16 bytes */
+            pv_put_bcd32(p + 31, (uint32)inv->totalReactivePower);
+            pv_put_bcd32(p + 35, (uint32)inv->reactivePowerA);
+            pv_put_bcd32(p + 39, (uint32)inv->reactivePowerB);
+            pv_put_bcd32(p + 43, (uint32)inv->reactivePowerC);
+            /* 功率因数 ABC: 4×int16 BCD = 8 bytes */
+            pv_put_bcd16(p + 47, (uint16)inv->totalPowerFactor);
+            pv_put_bcd16(p + 49, (uint16)inv->powerFactorA);
+            pv_put_bcd16(p + 51, (uint16)inv->powerFactorB);
+            pv_put_bcd16(p + 53, (uint16)inv->powerFactorC);
+            resp->data_len = 55;
             break;
         }
 
@@ -536,7 +632,7 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
             break;
 
         case PV_BIZ_CMD_GET_RATED_POW:
-            *(uint32_t *)resp->data = 5000;
+            pv_put_bcd32(resp->data, 5000);
             resp->data_len = 4;
             break;
 
@@ -551,17 +647,17 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
             break;
 
         case PV_BIZ_CMD_GET_POW:
-            *(uint32_t *)resp->data = 0;
+            pv_put_bcd32(resp->data, 0);
             resp->data_len = 4;
             break;
 
         case PV_BIZ_CMD_GET_POW_PERCENT:
-            *(uint16_t *)resp->data = 1000;
+            pv_put_bcd16(resp->data, 1000);
             resp->data_len = 2;
             break;
 
         case PV_BIZ_CMD_GET_DAY_POWER:
-            *(uint32_t *)resp->data = 12345;
+            pv_put_bcd32(resp->data, 12345);
             resp->data_len = 4;
             break;
 

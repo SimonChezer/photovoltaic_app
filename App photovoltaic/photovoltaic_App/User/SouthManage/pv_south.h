@@ -3,47 +3,47 @@
 
 #include "main.h"
 
-/** @brief ³§¼ÒID¶¨Òå */
-#define PV_SOUTH_ID_INVALID   0       ///< ÎÞÐ§ID
-#define PV_SOUTH_ID_JINLANG   1       ///< ½õÀË
-#define PV_SOUTH_ID_HUAWEI    2       ///< »ªÎª
-#define PV_SOUTH_ID_SUNGROW   3       ///< Ñô¹âµçÔ´
-#define PV_SOUTH_ID_MAX       8       ///< ×î´óÖ§³Ö³§¼ÒÊý(°´ÐèÀ©Õ¹)
+/** @briefID */
+#define PV_SOUTH_ID_INVALID   0       ///< Ð§ID
+#define PV_SOUTH_ID_JINLANG   1       ///<
+#define PV_SOUTH_ID_HUAWEI    2       ///< Îª
+#define PV_SOUTH_ID_SUNGROW   3       ///<Ô´
+#define PV_SOUTH_ID_MAX       8       ///< Ö§Ö³(Õ¹)
 
-/** @brief Modbus½ÓÊÕ»º³åÇø´óÐ¡ */
+/** @brief ModbusÕ»Ð¡ */
 #define PV_SOUTH_RX_BUF_SIZE  256
 
-/** @brief Modbus·¢ËÍÄ¬ÈÏÉè±¸µØÖ· */
+/** @brief ModbusÄ¬è±¸Ö· */
 #define PV_SOUTH_DEV_ADDR     0x01
 
 /*============================================================================
- *  Modbus×´Ì¬»úÅäÖÃ²ÎÊý (¿É°´Ðèµ÷Õû)
+ *  Modbus×´Ì¬Ã² (É°)
  *============================================================================*/
-/** @brief ×´Ì¬»úÂÖÑ¯¼ä¸ô(ms) */
+/** @brief ×´Ì¬Ñ¯(ms) */
 #ifndef PV_SOUTH_POLL_INTERVAL_MS
 #define PV_SOUTH_POLL_INTERVAL_MS       300u
 #endif
-/** @brief Ó¦´ð³¬Ê±Ê±¼ä(ms) */
+/** @brief Ó¦Ê±Ê±(ms) */
 #ifndef PV_SOUTH_RX_TIMEOUT_MS
 #define PV_SOUTH_RX_TIMEOUT_MS          2000u
 #endif
-/** @brief ÃüÁî¼ä¸ô(ms),µÈ´ýÉè±¸´¦Àí */
+/** @brief(ms),È´è±¸ */
 #ifndef PV_SOUTH_CMD_GAP_MS
 #define PV_SOUTH_CMD_GAP_MS             200u
 #endif
-/** @brief ³­¶ÁÖÜÆÚ¼ä¸ô(ms),Ò»ÂÖ³­ÍêºóµÈ´ýÏÂÒ»ÂÖ */
+/** @briefÚ¼(ms),Ò»Ö³È´Ò» */
 #ifndef PV_SOUTH_CYCLE_INTERVAL_MS
 #define PV_SOUTH_CYCLE_INTERVAL_MS      1000u
 #endif
-/** @brief µ¥ÌõÃüÁî×î´óÖØÊÔ´ÎÊý(º¬Ê×´Î) */
+/** @briefÔ´(×´) */
 #ifndef PV_SOUTH_MAX_RETRY
 #define PV_SOUTH_MAX_RETRY              3u
 #endif
-/** @brief ÉèÖÃÖ¸ÁîÓ¦´ð³¬Ê±Ê±¼ä(ms) */
+/** @brief Ö¸Ó¦Ê±Ê±(ms) */
 #ifndef PV_SOUTH_SET_RX_TIMEOUT_MS
 #define PV_SOUTH_SET_RX_TIMEOUT_MS      3000u
 #endif
-/** @brief ÉèÖÃÖ¸Áî×î´óÖØÊÔ´ÎÊý(º¬Ê×´Î) */
+/** @brief Ö¸Ô´(×´) */
 #ifndef PV_SOUTH_SET_MAX_RETRY
 #define PV_SOUTH_SET_MAX_RETRY          3u
 #endif
@@ -54,298 +54,298 @@
 #define POW10_4  10000LL
 #define POW10_5  100000LL
 
-// ÓÐ·ûºÅ°æ±¾£¨·µ»Ø int16 / int32£©
+//Ð·Å°æ±¾ int16 / int32
 #define SCALE_I16(val, exp)  ((int16)(((int64)(val)) * POW10_##exp))
 #define SCALE_I32(val, exp)  ((int32)(((int64)(val)) * POW10_##exp))
 
-// ÎÞ·ûºÅ°æ±¾£¨·µ»Ø uint16 / uint32£©
+// Þ·Å°æ±¾ uint16 / uint32
 #define SCALE_U16(val, exp)  ((uint16)(((uint32)(val)) * POW10_##exp))
 #define SCALE_U32(val, exp)  ((uint32)(((uint64)(val)) * POW10_##exp))
 
 /*============================================================================
- *  Äæ±äÆ÷Êý¾Ý½á¹¹ (´æ·Å½âÎöºóµÄÊý¾Ý)
- *  ¸ù¾Ý¹â·üÄæ±äÆ÷Modbus¼Ä´æÆ÷¶¨Òå,ºóÆÚ°´ÐèÔö¼õ×Ö¶Î
- *  Êý¾ÝÀ´Ô´: ¹â·üÄæ±äÆ÷1ËùÓÐ±äÁ¿µÄÊý¾Ý¿é
+ *  Ý½á¹¹ (Å½)
+ *  Ý¹ModbusÄ´,Ú°Ö¶
+ * Ô´:1Ð±Ý¿
  *============================================================================*/
 typedef struct {
-  /* ½»Á÷²à - µçÑ¹ (µ¥Î»:0.1V,½âÎöºóÔ­Ê¼Öµ) */
-  uint16 uPhaseA;                     ///< ¹â·üÄæ±äÆ÷1µÄAÏàµçÑ¹
-  uint16 uPhaseB;                     ///< ¹â·üÄæ±äÆ÷1µÄBÏàµçÑ¹
-  uint16 uPhaseC;                     ///< ¹â·üÄæ±äÆ÷1µÄCÏàµçÑ¹
+  /* - Ñ¹ (Î»:0.1V,Ô­Ê¼Öµ) */
+  uint16 uPhaseA;                     ///<1AÑ¹
+  uint16 uPhaseB;                     ///<1BÑ¹
+  uint16 uPhaseC;                     ///<1CÑ¹
 
-  /* ½»Á÷²à - µçÁ÷ (µ¥Î»:0.01A »ò°´Ð­Òé) */
-  uint16 iPhaseA;                     ///< ¹â·üÄæ±äÆ÷1µÄAÏàµçÁ÷
-  uint16 iPhaseB;                     ///< ¹â·üÄæ±äÆ÷1µÄBÏàµçÁ÷
-  uint16 iPhaseC;                     ///< ¹â·üÄæ±äÆ÷1µÄCÏàµçÁ÷
+  /* - (Î»:0.01A Ð­) */
+  uint32 iPhaseA;                     ///<1A
+  uint32 iPhaseB;                     ///<1B
+  uint32 iPhaseC;                     ///<1C
 
-  /* ÓÐ¹¦¹¦ÂÊ */
-  int32 totalActivePower;             ///< ¹â·üÄæ±äÆ÷1µÄË²Ê±×ÜÓÐ¹¦¹¦ÂÊ
-  int32 activePowerA;                 ///< ¹â·üÄæ±äÆ÷1µÄË²Ê±AÓÐ¹¦¹¦ÂÊ
-  int32 activePowerB;                 ///< ¹â·üÄæ±äÆ÷1µÄË²Ê±BÓÐ¹¦¹¦ÂÊ
-  int32 activePowerC;                 ///< ¹â·üÄæ±äÆ÷1µÄË²Ê±CÓÐ¹¦¹¦ÂÊ
+  /*Ð¹ */
+  int32 totalActivePower;             ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Ë²Ê±ï¿½ï¿½ï¿½Ð¹ï¿½ï¿½ï¿½ï¿½ï¿½
+  int32 activePowerA;                 ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Ë²Ê±Aï¿½Ð¹ï¿½ï¿½ï¿½ï¿½ï¿½
+  int32 activePowerB;                 ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Ë²Ê±Bï¿½Ð¹ï¿½ï¿½ï¿½ï¿½ï¿½
+  int32 activePowerC;                 ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Ë²Ê±Cï¿½Ð¹ï¿½ï¿½ï¿½ï¿½ï¿½
 
-  /* ÎÞ¹¦¹¦ÂÊ */
-  int32 totalReactivePower;           ///< ¹â·üÄæ±äÆ÷1µÄË²Ê±×ÜÎÞ¹¦¹¦ÂÊ
-  int32 reactivePowerA;               ///< ¹â·üÄæ±äÆ÷1µÄË²Ê±AÎÞ¹¦¹¦ÂÊ
-  int32 reactivePowerB;               ///< ¹â·üÄæ±äÆ÷1µÄË²Ê±BÎÞ¹¦¹¦ÂÊ
-  int32 reactivePowerC;               ///< ¹â·üÄæ±äÆ÷1µÄË²Ê±CÎÞ¹¦¹¦ÂÊ
+  /* ï¿½Þ¹ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  int32 totalReactivePower;           ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Ë²Ê±ï¿½ï¿½ï¿½Þ¹ï¿½ï¿½ï¿½ï¿½ï¿½
+  int32 reactivePowerA;               ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Ë²Ê±Aï¿½Þ¹ï¿½ï¿½ï¿½ï¿½ï¿½
+  int32 reactivePowerB;               ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Ë²Ê±Bï¿½Þ¹ï¿½ï¿½ï¿½ï¿½ï¿½
+  int32 reactivePowerC;               ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Ë²Ê±Cï¿½Þ¹ï¿½ï¿½ï¿½ï¿½ï¿½
 
-  /* ¹¦ÂÊÒòÊý */
-  int16 totalPowerFactor;             ///< ¹â·üÄæ±äÆ÷1µÄ×Ü¹¦ÂÊÒòÊý
-  int16 powerFactorA;                 ///< ¹â·üÄæ±äÆ÷1µÄA¹¦ÂÊÒòÊý
-  int16 powerFactorB;                 ///< ¹â·üÄæ±äÆ÷1µÄB¹¦ÂÊÒòÊý
-  int16 powerFactorC;                 ///< ¹â·üÄæ±äÆ÷1µÄC¹¦ÂÊÒòÊý
+  /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  int16 totalPowerFactor;             ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½ï¿½Ü¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+  int16 powerFactorA;                 ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Aï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+  int16 powerFactorB;                 ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Bï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+  int16 powerFactorC;                 ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½Cï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
-  /* ·¢µçÁ¿ */
-  uint16 todayEnergy;                  ///< ¹â·üÄæ±äÆ÷1µÄÈÕ·¢µçÁ¿
-  uint32 totalEnergy;                  ///< ¹â·üÄæ±äÆ÷1µÄ×Ü·¢µçÁ¿
+  /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  uint16 todayEnergy;                  ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½ï¿½Õ·ï¿½ï¿½ï¿½ï¿½ï¿½
+  uint32 totalEnergy;                  ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½ï¿½Ü·ï¿½ï¿½ï¿½ï¿½ï¿½
   
-  /* ±£Áô×Ö¶Î,ºóÆÚ°´ÐèÀ©Õ¹ */
-  uint16 reserved[8];                 ///< Ô¤ÁôÀ©Õ¹
+  /* ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½,ï¿½ï¿½ï¿½Ú°ï¿½ï¿½ï¿½ï¿½ï¿½Õ¹ */
+  uint16 reserved[8];                 ///< Ô¤ï¿½ï¿½ï¿½ï¿½Õ¹
 } PvInverterData_t;
 
 /*============================================================================
- *  Modbus³­¶ÁÃüÁî±í½á¹¹
- *  Ã¿Ìõ¼ÇÂ¼ÃèÊöÒ»¸ö¼Ä´æÆ÷µÄ¶ÁÈ¡²ÎÊýºÍ½âÎöºóµÄ´æ´¢Î»ÖÃ
+ *  Modbusï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½á¹¹
+ *  Ã¿ï¿½ï¿½ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ä´ï¿½ï¿½ï¿½ï¿½Ä¶ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Í½ï¿½ï¿½ï¿½ï¿½ï¿½Ä´æ´¢Î»ï¿½ï¿½
  *============================================================================*/
-/** @brief ModbusÊý¾Ý½âÎöÀàÐÍ */
+/** @brief Modbusï¿½ï¿½ï¿½Ý½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
 typedef enum {
-  PV_PARSE_TYPE_UINT16 = 0,           ///< Ö±½Óuint16
-  PV_PARSE_TYPE_BCD16,                ///< 16Î»BCDÂë×ªuint16
-  PV_PARSE_TYPE_UINT32_H,             ///< uint32¸ßÎ»(ÅäºÏÏÂÒ»Ìõ)
-  PV_PARSE_TYPE_UINT32_L,             ///< uint32µÍÎ»
-  PV_PARSE_TYPE_UINT16_N,             ///< Á¬ÐøN¸öuint16(°´byteCount×Ô¶¯Ìî³ä)
-  PV_PARSE_TYPE_S16,                  ///< ÓÐ·ûºÅ16Î»(¸ß×Ö½ÚÔÚÇ°)
-  PV_PARSE_TYPE_S32,                  ///< ÓÐ·ûºÅ32Î»(µÍ×ÖÔÚÇ°,¸ß×ÖÔÚºó,Ã¿×ÖÄÚ¸ß×Ö½ÚÔÚÇ°)
-  PV_PARSE_TYPE_U32,                  ///< ÎÞ·ûºÅ32Î»(µÍ×ÖÔÚÇ°,¸ß×ÖÔÚºó,Ã¿×ÖÄÚ¸ß×Ö½ÚÔÚÇ°)
+  PV_PARSE_TYPE_UINT16 = 0,           ///< Ö±ï¿½ï¿½uint16
+  PV_PARSE_TYPE_BCD16,                ///< 16Î»BCDï¿½ï¿½×ªuint16
+  PV_PARSE_TYPE_UINT32_H,             ///< uint32ï¿½ï¿½Î»(ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½)
+  PV_PARSE_TYPE_UINT32_L,             ///< uint32ï¿½ï¿½Î»
+  PV_PARSE_TYPE_UINT16_N,             ///< ï¿½ï¿½ï¿½ï¿½Nï¿½ï¿½uint16(ï¿½ï¿½byteCountï¿½Ô¶ï¿½ï¿½ï¿½ï¿½)
+  PV_PARSE_TYPE_S16,                  ///< ï¿½Ð·ï¿½ï¿½ï¿½16Î»(ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½Ç°)
+  PV_PARSE_TYPE_S32,                  ///< ï¿½Ð·ï¿½ï¿½ï¿½32Î»(ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°,ï¿½ï¿½ï¿½ï¿½ï¿½Úºï¿½,Ã¿ï¿½ï¿½ï¿½Ú¸ï¿½ï¿½Ö½ï¿½ï¿½ï¿½Ç°)
+  PV_PARSE_TYPE_U32,                  ///< ï¿½Þ·ï¿½ï¿½ï¿½32Î»(ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°,ï¿½ï¿½ï¿½ï¿½ï¿½Úºï¿½,Ã¿ï¿½ï¿½ï¿½Ú¸ï¿½ï¿½Ö½ï¿½ï¿½ï¿½Ç°)
 } PvParseType_e;
 
-/** @brief Modbus³­¶ÁÃüÁî±íÌõÄ¿ */
+/** @brief Modbusï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿ */
 typedef struct {
-  uint16 regAddr;                     ///< ¼Ä´æÆ÷ÆðÊ¼µØÖ·
-  uint16 regCount;                    ///< ¼Ä´æÆ÷¸öÊý
-  PvParseType_e parseType;            ///< ½âÎöÀàÐÍ
-  uint16 dataOffset;                  ///< ´æ´¢Æ«ÒÆ(×Ö½ÚÆ«ÒÆ, offsetof)
+  uint16 regAddr;                     ///< ï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½Ö·
+  uint16 regCount;                    ///< ï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+  PvParseType_e parseType;            ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+  uint16 dataOffset;                  ///< ï¿½æ´¢Æ«ï¿½ï¿½(ï¿½Ö½ï¿½Æ«ï¿½ï¿½, offsetof)
 } PvModbusCmdEntry_t;
 
 /*============================================================================
- *  ÉèÖÃÖ¸Áî½á¹û½á¹¹Ìå
- *  ÓÃÓÚ´æ´¢ÉèÖÃÖ¸Áî(Èç0x06/0x10)·¢ËÍºóµÄÓ¦´ð½á¹û
+ *  ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½á¹¹ï¿½ï¿½
+ *  ï¿½ï¿½ï¿½Ú´æ´¢ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½(ï¿½ï¿½0x06/0x10)ï¿½ï¿½ï¿½Íºï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½
  *============================================================================*/
-/** @brief ÉèÖÃÖ¸Áî½á¹û */
+/** @brief ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ */
 typedef struct {
-  uint8  devAddr;                     ///< Éè±¸µØÖ·
-  uint8  funcCode;                    ///< ¹¦ÄÜÂë(0x06/0x10µÈ)
-  uint16 regAddr;                     ///< ¼Ä´æÆ÷µØÖ·
-  uint16 regData;                     ///< Ð´ÈëµÄÊý¾ÝÖµ(¹¦ÄÜÂë0x06Ê±ÓÐÐ§)
-  uint8  response[8];                 ///< Ô­Ê¼Ó¦´ðÖ¡(×î¶à8×Ö½Ú)
-  uint16 responseLen;                 ///< Ó¦´ðÖ¡Êµ¼Ê³¤¶È
-  Os_Ubool_t success;                 ///< ÊÇ·ñÉèÖÃ³É¹¦
-  uint8  retryUsed;                   ///< Êµ¼ÊÊ¹ÓÃµÄÖØÊÔ´ÎÊý
+  uint8  devAddr;                     ///< ï¿½è±¸ï¿½ï¿½Ö·
+  uint8  funcCode;                    ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(0x06/0x10ï¿½ï¿½)
+  uint16 regAddr;                     ///< ï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Ö·
+  uint16 regData;                     ///< Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµ(ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0x06Ê±ï¿½ï¿½Ð§)
+  uint8  response[8];                 ///< Ô­Ê¼Ó¦ï¿½ï¿½Ö¡(ï¿½ï¿½ï¿½8ï¿½Ö½ï¿½)
+  uint16 responseLen;                 ///< Ó¦ï¿½ï¿½Ö¡Êµï¿½Ê³ï¿½ï¿½ï¿½
+  Os_Ubool_t success;                 ///< ï¿½Ç·ï¿½ï¿½ï¿½ï¿½Ã³É¹ï¿½
+  uint8  retryUsed;                   ///< Êµï¿½ï¿½Ê¹ï¿½Ãµï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½
 } PvSouth_SetResult_t;
 
 /*============================================================================
- *  ³§¼ÒÇý¶¯½Ó¿Ú½á¹¹Ìå
+ *  ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿Ú½á¹¹ï¿½ï¿½
  *============================================================================*/
-/** @brief ³§¼ÒÇý¶¯½Ó¿Ú½á¹¹Ìå
- *  ËùÓÐ³§¼ÒÍ¨¹ýÊµÏÖ´Ë½á¹¹Ìå×¢²á×Ô¼ºµÄº¯Êý¼¯ºÏ
+/** @brief ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿Ú½á¹¹ï¿½ï¿½
+ *  ï¿½ï¿½ï¿½Ð³ï¿½ï¿½ï¿½Í¨ï¿½ï¿½Êµï¿½Ö´Ë½á¹¹ï¿½ï¿½×¢ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½Äºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  */
 typedef struct {
-    uint16 id;                          ///< ³§¼ÒID
-    const char *name;                   ///< ³§¼ÒÃû³Æ
-    void (*Init)(void);                 ///< ³õÊ¼»¯
-    void (*ReadData)(uint8 *pData, uint16 len);  ///< Êý¾Ý³­¶Á(Modbus RTU×éÖ¡²¢·¢ËÍ)
-    /** @brief ½âÎö485½ÓÊÕµÄModbus RTUÓ¦´ðÖ¡,²¢°´ÃüÁî±í´æÈëÊý¾Ý½á¹¹
-     *  @param[in]  pRxBuf    - ½ÓÊÕµ½µÄÔ­Ê¼Êý¾Ý
-     *  @param[in]  rxLen     - ½ÓÊÕÊý¾Ý³¤¶È
-     *  @param[out] pData     - ½âÎöºóµÄÄæ±äÆ÷Êý¾Ý½á¹¹
-     *  @param[in]  pCmdEntry - µ±Ç°ÃüÁî±íÌõÄ¿(ÓÃÓÚ°´dataOffset´æ´¢)
-     *  @return Os_Ubool_t - INOS_TRUE:½âÎö³É¹¦, INOS_FALSE:Ê§°Ü
+    uint16 id;                          ///< ï¿½ï¿½ï¿½ï¿½ID
+    const char *name;                   ///< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    void (*Init)(void);                 ///< ï¿½ï¿½Ê¼ï¿½ï¿½
+    void (*ReadData)(uint8 *pData, uint16 len);  ///< ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½(Modbus RTUï¿½ï¿½Ö¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)
+    /** @brief ï¿½ï¿½ï¿½ï¿½485ï¿½ï¿½ï¿½Õµï¿½Modbus RTUÓ¦ï¿½ï¿½Ö¡,ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý½á¹¹
+     *  @param[in]  pRxBuf    - ï¿½ï¿½ï¿½Õµï¿½ï¿½ï¿½Ô­Ê¼ï¿½ï¿½ï¿½ï¿½
+     *  @param[in]  rxLen     - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½
+     *  @param[out] pData     - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý½á¹¹
+     *  @param[in]  pCmdEntry - ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿(ï¿½ï¿½ï¿½Ú°ï¿½dataOffsetï¿½æ´¢)
+     *  @return Os_Ubool_t - INOS_TRUE:ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½, INOS_FALSE:Ê§ï¿½ï¿½
      */
     Os_Ubool_t (*ParseResponse)(uint8 *pRxBuf, uint16 rxLen, PvInverterData_t *pData, const PvModbusCmdEntry_t *pCmdEntry);
-    /** @brief »ñÈ¡³§¼ÒÃüÁî±í
-     *  @param[out] pCmdNum - ·µ»ØÃüÁîÌõÄ¿ÊýÁ¿
-     *  @return const PvModbusCmdEntry_t* - ÃüÁî±íÖ¸Õë
+    /** @brief ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+     *  @param[out] pCmdNum - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½ï¿½ï¿½
+     *  @return const PvModbusCmdEntry_t* - ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½
      */
     const PvModbusCmdEntry_t *(*GetCmdTable)(uint16 *pCmdNum);
-    /** @brief ×é×°ÉèÖÃÖ¸ÁîModbus RTUÖ¡(º¬CRC)
-     *  ²»Í¬³§¼ÒµÄÉèÖÃÖ¡¸ñÊ½¿ÉÄÜ²»Í¬,ÓÉ¸÷³§¼Ò×ÔÐÐÊµÏÖ
-     *  @param[in]  funcCode - ¹¦ÄÜÂë(0x06/0x10µÈ)
-     *  @param[in]  regAddr  - ¼Ä´æÆ÷µØÖ·
-     *  @param[in]  regData  - Ð´ÈëÊý¾Ý(¹¦ÄÜÂë0x06Ê±Îª¼Ä´æÆ÷Öµ)
-     *  @param[out] pTxBuf   - Êä³ö»º³åÇø(º¬CRCµÄÍêÕûÖ¡)
-     *  @param[in]  bufSize  - »º³åÇø´óÐ¡
-     *  @return uint16 - ÍêÕûÖ¡³¤¶È(º¬CRC), 0±íÊ¾Ê§°Ü/²»Ö§³Ö
+    /** @brief ï¿½ï¿½×°ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½Modbus RTUÖ¡(ï¿½ï¿½CRC)
+     *  ï¿½ï¿½Í¬ï¿½ï¿½ï¿½Òµï¿½ï¿½ï¿½ï¿½ï¿½Ö¡ï¿½ï¿½Ê½ï¿½ï¿½ï¿½Ü²ï¿½Í¬,ï¿½É¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½
+     *  @param[in]  funcCode - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(0x06/0x10ï¿½ï¿½)
+     *  @param[in]  regAddr  - ï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Ö·
+     *  @param[in]  regData  - Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0x06Ê±Îªï¿½Ä´ï¿½ï¿½ï¿½Öµ)
+     *  @param[out] pTxBuf   - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½CRCï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¡)
+     *  @param[in]  bufSize  - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¡
+     *  @return uint16 - ï¿½ï¿½ï¿½ï¿½Ö¡ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½CRC), 0ï¿½ï¿½Ê¾Ê§ï¿½ï¿½/ï¿½ï¿½Ö§ï¿½ï¿½
      */
     uint16 (*BuildSetFrame)(uint8 funcCode, uint16 regAddr, uint16 regData, uint8 *pTxBuf, uint16 bufSize);
 } PvSouth_Driver_t;
 
 /*============================================================================
- *  È«¾ÖÄæ±äÆ÷Êý¾Ý·ÃÎÊ
+ *  È«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý·ï¿½ï¿½ï¿½
  *============================================================================*/
-/** @brief »ñÈ¡µ±Ç°Äæ±äÆ÷Êý¾ÝÖ¸Õë(Ö»¶Á)
- *  @return const PvInverterData_t* - Êý¾ÝÖ¸Õë
+/** @brief ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½(Ö»ï¿½ï¿½)
+ *  @return const PvInverterData_t* - ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½
  */
 const PvInverterData_t *PvSouth_GetInverterData(void);
 
-/** @brief »ñÈ¡µ±Ç°Äæ±äÆ÷Êý¾ÝÖ¸Õë(¿É¶ÁÐ´,ÓÃÓÚ½âÎöÐ´Èë)
- *  @return PvInverterData_t* - Êý¾ÝÖ¸Õë
+/** @brief ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½(ï¿½É¶ï¿½Ð´,ï¿½ï¿½ï¿½Ú½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½)
+ *  @return PvInverterData_t* - ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½
  */
 PvInverterData_t *PvSouth_GetInverterDataRW(void);
 
 /*============================================================================
- *  APIº¯ÊýÉùÃ÷
+ *  APIï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  *============================================================================*/
-/** @brief ×¢²á³§¼ÒÇý¶¯
- *  @param[in] driver - Ö¸Ïò¾²Ì¬Çý¶¯½á¹¹ÌåµÄÖ¸Õë(²»¿ÉÎªNULL)
+/** @brief ×¢ï¿½á³§ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ *  @param[in] driver - Ö¸ï¿½ï¿½Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½á¹¹ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½(ï¿½ï¿½ï¿½ï¿½ÎªNULL)
  */
 void PvSouth_RegisterDriver(PvSouth_Driver_t *driver);
 
-/** @brief ÉèÖÃµ±Ç°³§¼ÒID²¢×Ô¶¯ÖØÐÂ³õÊ¼»¯
- *  @param[in] id - ³§¼ÒID
- *  @return Os_Ubool_t - INOS_TRUE:ÇÐ»»³É¹¦, INOS_FALSE:IDÎÞÐ§»òÎ´×¢²á
+/** @brief ï¿½ï¿½ï¿½Ãµï¿½Ç°ï¿½ï¿½ï¿½ï¿½IDï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½Â³ï¿½Ê¼ï¿½ï¿½
+ *  @param[in] id - ï¿½ï¿½ï¿½ï¿½ID
+ *  @return Os_Ubool_t - INOS_TRUE:ï¿½Ð»ï¿½ï¿½É¹ï¿½, INOS_FALSE:IDï¿½ï¿½Ð§ï¿½ï¿½Î´×¢ï¿½ï¿½
  */
 Os_Ubool_t PvSouth_SetId(uint16 id);
 
-/** @brief »ñÈ¡µ±Ç°³§¼ÒID
- *  @return uint16 - µ±Ç°³§¼ÒID
+/** @brief ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ID
+ *  @return uint16 - ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ID
  */
 uint16 PvSouth_GetId(void);
 
-/** @brief »ñÈ¡µ±Ç°³§¼ÒÃû³Æ
- *  @return const char* - ³§¼ÒÃû³Æ×Ö·û´®, Î´Ñ¡ÔñÊ±·µ»Ø"NONE"
+/** @brief ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ *  @return const char* - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½, Î´Ñ¡ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½"NONE"
  */
 const char *PvSouth_GetName(void);
 
-/** @brief PvSouthÄ£¿é³õÊ¼»¯(Ê¹ÓÃµ±Ç°ÒÑÉèÖÃµÄID)
+/** @brief PvSouthÄ£ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½(Ê¹ï¿½Ãµï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½Ãµï¿½ID)
  */
 void PvSouth_Init(void);
 
-/** @brief Í³Ò»Êý¾Ý³­¶Á½Ó¿Ú(×Ô¶¯µ÷ÓÃµ±Ç°³§¼ÒµÄReadData)
- *  @param[in] pData - ²»º¬CRCµÄÊý¾ÝÖ¡
- *  @param[in] len   - Êý¾ÝÖ¡³¤¶È(²»º¬CRC)
+/** @brief Í³Ò»ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½(ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½Ãµï¿½Ç°ï¿½ï¿½ï¿½Òµï¿½ReadData)
+ *  @param[in] pData - ï¿½ï¿½ï¿½ï¿½CRCï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¡
+ *  @param[in] len   - ï¿½ï¿½ï¿½ï¿½Ö¡ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½ï¿½ï¿½CRC)
  */
 void PvSouth_ReadData(uint8 *pData, uint16 len);
 
-/** @brief Í³Ò»Ó¦´ðÖ¡½âÎö½Ó¿Ú
- *  @param[in]  pRxBuf    - ½ÓÊÕµ½µÄÔ­Ê¼Êý¾Ý
- *  @param[in]  rxLen     - ½ÓÊÕÊý¾Ý³¤¶È
- *  @param[in]  pCmdEntry - µ±Ç°ÃüÁî±íÌõÄ¿(ÓÃÓÚ°´dataOffset´æ´¢)
- *  @return Os_Ubool_t - INOS_TRUE:½âÎö³É¹¦, INOS_FALSE:Ê§°Ü
+/** @brief Í³Ò»Ó¦ï¿½ï¿½Ö¡ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½
+ *  @param[in]  pRxBuf    - ï¿½ï¿½ï¿½Õµï¿½ï¿½ï¿½Ô­Ê¼ï¿½ï¿½ï¿½ï¿½
+ *  @param[in]  rxLen     - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½
+ *  @param[in]  pCmdEntry - ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿(ï¿½ï¿½ï¿½Ú°ï¿½dataOffsetï¿½æ´¢)
+ *  @return Os_Ubool_t - INOS_TRUE:ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½, INOS_FALSE:Ê§ï¿½ï¿½
  */
 Os_Ubool_t PvSouth_ParseResponse(uint8 *pRxBuf, uint16 rxLen, const PvModbusCmdEntry_t *pCmdEntry);
 
-/** @brief Í³Ò»485½ÓÊÕ½Ó¿Ú(µÈ´ýÓ¦´ðÖ¡)
- *  @param[out] pRxBuf  - ½ÓÊÕ»º³åÇø
- *  @param[in]  bufSize - »º³åÇø´óÐ¡
- *  @param[in]  timeoutMs - ³¬Ê±Ê±¼ä(ms)
- *  @return int16 - >=0:½ÓÊÕµ½µÄÊý¾Ý³¤¶È, -1:³¬Ê±, -2:½ÓÊÕ´íÎó
+/** @brief Í³Ò»485ï¿½ï¿½ï¿½Õ½Ó¿ï¿½(ï¿½È´ï¿½Ó¦ï¿½ï¿½Ö¡)
+ *  @param[out] pRxBuf  - ï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½ï¿½ï¿½
+ *  @param[in]  bufSize - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¡
+ *  @param[in]  timeoutMs - ï¿½ï¿½Ê±Ê±ï¿½ï¿½(ms)
+ *  @return int16 - >=0:ï¿½ï¿½ï¿½Õµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½, -1:ï¿½ï¿½Ê±, -2:ï¿½ï¿½ï¿½Õ´ï¿½ï¿½ï¿½
  */
 int16 PvSouth_WaitResponse(uint8 *pRxBuf, uint16 bufSize, uint32 timeoutMs);
 
-/** @brief »ñÈ¡µ±Ç°³§¼ÒÃüÁî±í
- *  @param[out] pCmdNum - ·µ»ØÃüÁîÌõÄ¿ÊýÁ¿
- *  @return const PvModbusCmdEntry_t* - ÃüÁî±íÖ¸Õë,ÎÞÔò·µ»ØNULL
+/** @brief ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ *  @param[out] pCmdNum - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½ï¿½ï¿½
+ *  @return const PvModbusCmdEntry_t* - ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½,ï¿½ï¿½ï¿½ò·µ»ï¿½NULL
  */
 const PvModbusCmdEntry_t *PvSouth_GetCmdTable(uint16 *pCmdNum);
 
-/** @brief Í³Ò»ÉèÖÃÖ¡×é×°½Ó¿Ú(×Ô¶¯µ÷ÓÃµ±Ç°³§¼ÒµÄBuildSetFrame)
- *  @param[in]  funcCode - ¹¦ÄÜÂë(0x06/0x10µÈ)
- *  @param[in]  regAddr  - ¼Ä´æÆ÷µØÖ·
- *  @param[in]  regData  - Ð´ÈëÊý¾Ý
- *  @param[out] pTxBuf   - Êä³ö»º³åÇø(º¬CRCµÄÍêÕûÖ¡)
- *  @param[in]  bufSize  - »º³åÇø´óÐ¡
- *  @return uint16 - ÍêÕûÖ¡³¤¶È(º¬CRC), 0±íÊ¾Ê§°Ü/²»Ö§³Ö
+/** @brief Í³Ò»ï¿½ï¿½ï¿½ï¿½Ö¡ï¿½ï¿½×°ï¿½Ó¿ï¿½(ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½Ãµï¿½Ç°ï¿½ï¿½ï¿½Òµï¿½BuildSetFrame)
+ *  @param[in]  funcCode - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(0x06/0x10ï¿½ï¿½)
+ *  @param[in]  regAddr  - ï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Ö·
+ *  @param[in]  regData  - Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ *  @param[out] pTxBuf   - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½CRCï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¡)
+ *  @param[in]  bufSize  - ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¡
+ *  @return uint16 - ï¿½ï¿½ï¿½ï¿½Ö¡ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½CRC), 0ï¿½ï¿½Ê¾Ê§ï¿½ï¿½/ï¿½ï¿½Ö§ï¿½ï¿½
  */
 uint16 PvSouth_BuildSetFrame(uint8 funcCode, uint16 regAddr, uint16 regData, uint8 *pTxBuf, uint16 bufSize);
 
-/** @brief CRC-16 Modbus ²é±íÐ£Ñé
- *  @param[in] pData - Êý¾Ý»º³åÇø
- *  @param[in] len   - Êý¾Ý³¤¶È
- *  @return uint16 - CRC-16Ð£ÑéÖµ(Ð¡¶ËÐòµÍ×Ö½ÚÔÚÇ°)
+/** @brief CRC-16 Modbus ï¿½ï¿½ï¿½Ð£ï¿½ï¿½
+ *  @param[in] pData - ï¿½ï¿½ï¿½Ý»ï¿½ï¿½ï¿½ï¿½ï¿½
+ *  @param[in] len   - ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½
+ *  @return uint16 - CRC-16Ð£ï¿½ï¿½Öµ(Ð¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½Ç°)
  */
 uint16 PvSouth_Crc16Modbus(const uint8 *pData, uint16 len);
 
 /*============================================================================
- *  Modbus×´Ì¬»ú½Ó¿Ú
+ *  Modbus×´Ì¬ï¿½ï¿½ï¿½Ó¿ï¿½
  *============================================================================*/
-/** @brief Modbus×´Ì¬»ú×´Ì¬Ã¶¾Ù */
+/** @brief Modbus×´Ì¬ï¿½ï¿½×´Ì¬Ã¶ï¿½ï¿½ */
 typedef enum {
-  PV_SOUTH_STATE_IDLE = 0,      /**< ¿ÕÏÐ,µÈ´ýÏÂÒ»ÂÖ³­¶ÁÖÜÆÚ */
-  PV_SOUTH_STATE_SEND,          /**< ·¢ËÍµ±Ç°ÃüÁî */
-  PV_SOUTH_STATE_WAIT_RX,       /**< µÈ´ýÓ¦´ð(·Ç×èÈûÂÖÑ¯) */
-  PV_SOUTH_STATE_PARSE,         /**< ½âÎöÓ¦´ðÖ¡ */
-  PV_SOUTH_STATE_NEXT_CMD,      /**< ÇÐ»»µ½ÏÂÒ»ÌõÃüÁî */
-  PV_SOUTH_STATE_SET_SEND,      /**< ÉèÖÃÖ¸Áî: ×éÖ¡²¢·¢ËÍ */
-  PV_SOUTH_STATE_SET_WAIT_RX,   /**< ÉèÖÃÖ¸Áî: µÈ´ýÓ¦´ð */
+  PV_SOUTH_STATE_IDLE = 0,      /**< ï¿½ï¿½ï¿½ï¿½,ï¿½È´ï¿½ï¿½ï¿½Ò»ï¿½Ö³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  PV_SOUTH_STATE_SEND,          /**< ï¿½ï¿½ï¿½Íµï¿½Ç°ï¿½ï¿½ï¿½ï¿½ */
+  PV_SOUTH_STATE_WAIT_RX,       /**< ï¿½È´ï¿½Ó¦ï¿½ï¿½(ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¯) */
+  PV_SOUTH_STATE_PARSE,         /**< ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½Ö¡ */
+  PV_SOUTH_STATE_NEXT_CMD,      /**< ï¿½Ð»ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  PV_SOUTH_STATE_SET_SEND,      /**< ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½: ï¿½ï¿½Ö¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  PV_SOUTH_STATE_SET_WAIT_RX,   /**< ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½: ï¿½È´ï¿½Ó¦ï¿½ï¿½ */
 } PvSouth_PollState_e;
 
-/** @brief Modbus×´Ì¬»ú¿ØÖÆ¿é */
+/** @brief Modbus×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½Æ¿ï¿½ */
 typedef struct {
-  /* --- ³­¶Áµ÷¶È×Ö¶Î --- */
-  PvSouth_PollState_e state;            /**< µ±Ç°×´Ì¬ */
-  uint16 cmdIdx;                        /**< µ±Ç°ÃüÁîË÷Òý */
-  uint16 cmdNum;                        /**< ÃüÁî×ÜÊý */
-  uint8  retryCount;                    /**< µ±Ç°ÃüÁîÒÑÖØÊÔ´ÎÊý */
-  uint64 stateTimerMs;                  /**< ×´Ì¬¼ÆÊ±Æ÷(³¬Ê±ÅÐ¶Ï) */
-  uint64 cycleTimerMs;                  /**< ³­¶ÁÖÜÆÚ¼ÆÊ±Æ÷ */
-  uint8  txBuf[64];                     /**< ·¢ËÍ»º³åÇø */
-  uint8  rxBuf[PV_SOUTH_RX_BUF_SIZE];  /**< ½ÓÊÕ»º³åÇø */
-  int16  rxLen;                         /**< ½ÓÊÕÊý¾Ý³¤¶È */
-  uint16 txFrameLen;                    /**< ×î½üÒ»´Î·¢ËÍµÄÍêÕûÖ¡³¤¶È(º¬CRC,ÓÃÓÚRS485»ØÉù¼ì²â) */
-  const PvModbusCmdEntry_t *pCmdTable;  /**< ÃüÁî±íÖ¸Õë */
-  uint8  cycleCompleteFlag;             /**< Ò»ÂÖ³­¶ÁÍê³É±êÖ¾: 0=ÎÞ, 1=¸ÕÍê³É(ÓÉPvSouth_IsCycleComplete¼ì²é²¢Çå³ý) */
+  /* --- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ --- */
+  PvSouth_PollState_e state;            /**< ï¿½ï¿½Ç°×´Ì¬ */
+  uint16 cmdIdx;                        /**< ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  uint16 cmdNum;                        /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  uint8  retryCount;                    /**< ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ */
+  uint64 stateTimerMs;                  /**< ×´Ì¬ï¿½ï¿½Ê±ï¿½ï¿½(ï¿½ï¿½Ê±ï¿½Ð¶ï¿½) */
+  uint64 cycleTimerMs;                  /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú¼ï¿½Ê±ï¿½ï¿½ */
+  uint8  txBuf[64];                     /**< ï¿½ï¿½ï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  uint8  rxBuf[PV_SOUTH_RX_BUF_SIZE];  /**< ï¿½ï¿½ï¿½Õ»ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  int16  rxLen;                         /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½ */
+  uint16 txFrameLen;                    /**< ï¿½ï¿½ï¿½Ò»ï¿½Î·ï¿½ï¿½Íµï¿½ï¿½ï¿½ï¿½ï¿½Ö¡ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½CRC,ï¿½ï¿½ï¿½ï¿½RS485ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½) */
+  const PvModbusCmdEntry_t *pCmdTable;  /**< ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ */
+  uint8  cycleCompleteFlag;             /**< Ò»ï¿½Ö³ï¿½ï¿½ï¿½ï¿½ï¿½É±ï¿½Ö¾: 0=ï¿½ï¿½, 1=ï¿½ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½PvSouth_IsCycleCompleteï¿½ï¿½é²¢ï¿½ï¿½ï¿½) */
 
-  /* --- ÉèÖÃÖ¸Áî×Ö¶Î --- */
-  uint8  setPending;                    /**< ÉèÖÃÖ¸Áî´ý´¦Àí±êÖ¾: 0=ÎÞ, 1=ÓÐ´ý·¢ËÍ */
-  uint8  setFuncCode;                   /**< ÉèÖÃ¹¦ÄÜÂë(0x06/0x10) */
-  uint16 setRegAddr;                    /**< ÉèÖÃ¼Ä´æÆ÷µØÖ· */
-  uint16 setRegData;                    /**< ÉèÖÃÐ´ÈëÊý¾Ý(¹¦ÄÜÂë0x06Ê±Ê¹ÓÃ) */
-  uint16 setFrameLen;                   /**< ÉèÖÃÖ¡³¤¶È(ÓÉBuildSetFrameÌî³ä) */
-  uint8  setRetryCount;                 /**< ÉèÖÃÖ¸ÁîÖØÊÔ¼ÆÊý */
-  PvSouth_PollState_e savedState;       /**< ½øÈëÉèÖÃÇ°±£´æµÄ×´Ì¬ */
-  uint16 savedCmdIdx;                   /**< ½øÈëÉèÖÃÇ°±£´æµÄÃüÁîË÷Òý */
-  uint8  savedRetryCount;               /**< ½øÈëÉèÖÃÇ°±£´æµÄÖØÊÔ´ÎÊý */
-  PvSouth_SetResult_t setResult;        /**< ÉèÖÃÖ¸Áî½á¹û */
+  /* --- ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½Ö¶ï¿½ --- */
+  uint8  setPending;                    /**< ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾: 0=ï¿½ï¿½, 1=ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  uint8  setFuncCode;                   /**< ï¿½ï¿½ï¿½Ã¹ï¿½ï¿½ï¿½ï¿½ï¿½(0x06/0x10) */
+  uint16 setRegAddr;                    /**< ï¿½ï¿½ï¿½Ã¼Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Ö· */
+  uint16 setRegData;                    /**< ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0x06Ê±Ê¹ï¿½ï¿½) */
+  uint16 setFrameLen;                   /**< ï¿½ï¿½ï¿½ï¿½Ö¡ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½BuildSetFrameï¿½ï¿½ï¿½) */
+  uint8  setRetryCount;                 /**< ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ */
+  PvSouth_PollState_e savedState;       /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½×´Ì¬ */
+  uint16 savedCmdIdx;                   /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+  uint8  savedRetryCount;               /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ */
+  PvSouth_SetResult_t setResult;        /**< ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ */
 } PvSouth_PollCtrl_t;
 
-/** @brief ³õÊ¼»¯Modbus×´Ì¬»ú
- *  @param[out] pCtrl - ×´Ì¬»ú¿ØÖÆ¿é(ÓÉµ÷ÓÃÕß·ÖÅä)
+/** @brief ï¿½ï¿½Ê¼ï¿½ï¿½Modbus×´Ì¬ï¿½ï¿½
+ *  @param[out] pCtrl - ×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½Æ¿ï¿½(ï¿½Éµï¿½ï¿½ï¿½ï¿½ß·ï¿½ï¿½ï¿½)
  */
 void PvSouth_PollInit(PvSouth_PollCtrl_t *pCtrl);
 
-/** @brief Modbus×´Ì¬»úµ¥´Îµ÷¶È(ÐèÖÜÆÚÐÔµ÷ÓÃ,¼ä¸ô=PV_SOUTH_POLL_INTERVAL_MS)
- *  @param[in,out] pCtrl - ×´Ì¬»ú¿ØÖÆ¿é
+/** @brief Modbus×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½Îµï¿½ï¿½ï¿½(ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ôµï¿½ï¿½ï¿½,ï¿½ï¿½ï¿½=PV_SOUTH_POLL_INTERVAL_MS)
+ *  @param[in,out] pCtrl - ×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½Æ¿ï¿½
  */
 void PvSouth_PollProcess(PvSouth_PollCtrl_t *pCtrl);
 
 /*============================================================================
- *  ÉèÖÃÖ¸Áî½Ó¿Ú
+ *  ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½Ó¿ï¿½
  *============================================================================*/
-/** @brief Ìá½»Ò»ÌõÉèÖÃÖ¸Áî(¿ÉÔÚÈÎÒâÊ±¿Ìµ÷ÓÃ,×´Ì¬»ú»áÔÚºÏÊÊµÄÊ±»úÖ´ÐÐ)
- *  ¹¦ÄÜÂë0x06: ÏòÉè±¸Ð´Èëµ¥¸ö¼Ä´æÆ÷
- *  @param[in,out] pCtrl     - ×´Ì¬»ú¿ØÖÆ¿é
- *  @param[in]     funcCode  - Modbus¹¦ÄÜÂë(0x06=Ð´µ¥¼Ä´æÆ÷, 0x10=Ð´¶à¼Ä´æÆ÷)
- *  @param[in]     regAddr   - Ä¿±ê¼Ä´æÆ÷µØÖ·(Èç0x0BEA)
- *  @param[in]     regData   - Ð´ÈëÊý¾Ý(¹¦ÄÜÂë0x06Ê±Îªµ¥¸ö¼Ä´æÆ÷Öµ,´ó¶ËÐòÌîÈë)
- *  @return Os_Ubool_t - INOS_TRUE:ÒÑÌá½», INOS_FALSE:ÒÑÓÐÉèÖÃÖ¸ÁîÔÚ´¦ÀíÖÐ
+/** @brief ï¿½á½»Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½(ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Ìµï¿½ï¿½ï¿½,×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½Úºï¿½ï¿½Êµï¿½Ê±ï¿½ï¿½Ö´ï¿½ï¿½)
+ *  ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0x06: ï¿½ï¿½ï¿½è±¸Ð´ï¿½ëµ¥ï¿½ï¿½ï¿½Ä´ï¿½ï¿½ï¿½
+ *  @param[in,out] pCtrl     - ×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½Æ¿ï¿½
+ *  @param[in]     funcCode  - Modbusï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(0x06=Ð´ï¿½ï¿½ï¿½Ä´ï¿½ï¿½ï¿½, 0x10=Ð´ï¿½ï¿½Ä´ï¿½ï¿½ï¿½)
+ *  @param[in]     regAddr   - Ä¿ï¿½ï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Ö·(ï¿½ï¿½0x0BEA)
+ *  @param[in]     regData   - Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0x06Ê±Îªï¿½ï¿½ï¿½ï¿½ï¿½Ä´ï¿½ï¿½ï¿½Öµ,ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)
+ *  @return Os_Ubool_t - INOS_TRUE:ï¿½ï¿½ï¿½á½», INOS_FALSE:ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½
  */
 Os_Ubool_t PvSouth_SubmitSetCmd(PvSouth_PollCtrl_t *pCtrl, uint8 funcCode, uint16 regAddr, uint16 regData);
 
-/** @brief »ñÈ¡×î½üÒ»´ÎÉèÖÃÖ¸ÁîµÄ½á¹û
- *  @param[in]  pCtrl - ×´Ì¬»ú¿ØÖÆ¿é
- *  @return const PvSouth_SetResult_t* - ½á¹ûÖ¸Õë
+/** @brief ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½Ä½ï¿½ï¿½
+ *  @param[in]  pCtrl - ×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½Æ¿ï¿½
+ *  @return const PvSouth_SetResult_t* - ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½
  */
 const PvSouth_SetResult_t *PvSouth_GetSetResult(const PvSouth_PollCtrl_t *pCtrl);
 
-/** @brief ´ÓÉèÖÃ×´Ì¬»Ö¸´µ½Ö®Ç°µÄ³­¶Á×´Ì¬
- *  @param[in,out] pCtrl - ×´Ì¬»ú¿ØÖÆ¿é
+/** @brief ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×´Ì¬ï¿½Ö¸ï¿½ï¿½ï¿½Ö®Ç°ï¿½Ä³ï¿½ï¿½ï¿½×´Ì¬
+ *  @param[in,out] pCtrl - ×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½Æ¿ï¿½
  */
 void PvSouth_RestoreFromSet(PvSouth_PollCtrl_t *pCtrl);
 
-/** @brief ¼ì²éÒ»ÂÖ³­¶ÁÊÇ·ñ¸ÕÍê³É(¼ì²éºó×Ô¶¯Çå³ý±êÖ¾)
- *  @param[in] pCtrl - ×´Ì¬»ú¿ØÖÆ¿é
- *  @return Os_Ubool_t - INOS_TRUE=Ò»ÂÖ¸ÕÍê³É, INOS_FALSE=Î´Íê³É
+/** @brief ï¿½ï¿½ï¿½Ò»ï¿½Ö³ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾)
+ *  @param[in] pCtrl - ×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½Æ¿ï¿½
+ *  @return Os_Ubool_t - INOS_TRUE=Ò»ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½, INOS_FALSE=Î´ï¿½ï¿½ï¿½
  */
 Os_Ubool_t PvSouth_IsCycleComplete(PvSouth_PollCtrl_t *pCtrl);
 #endif
