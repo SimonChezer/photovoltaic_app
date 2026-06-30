@@ -132,8 +132,8 @@ static void pv_inv_data_init(void)
  *  北向发来的 PV_NORTH3_BIZ_REQ_MSG 中 biz_cmd 已设置好，
  *  本模块只做 switch 分发：读 → 从 g_inv_data 取数据，写 → 解析 data[]。
  *
- *  数据格式：按 645 协议要求，数值类字段使用 BCD 码（高字节在前）写入 resp->data[]。
- *  例如电压 220.0V (raw=2200) → BCD 字节 {0x22, 0x00}。
+ *  数据格式：按 645 协议要求，数值类字段使用 BCD 码（低字节在前）写入 resp->data[]。
+ *  例如电压 220.0V (raw=2200) → BCD 字节 {0x00, 0x22}。
  * ============================================================================ */
 
 static const char *biz_cmd_name(PV_NORTH3_BIZ_CMD_E cmd);
@@ -141,55 +141,55 @@ static const char *biz_cmd_name(PV_NORTH3_BIZ_CMD_E cmd);
 /*
  * BCD 编解码辅助函数
  * 将内部原始数值（raw integer）与 645 协议 BCD 字节流互转。
- * 645 数据域中数值约定：高字节在前（MSB first），每字节内高半字节是十位、低半字节是个位。
+ * 645 数据域中多字节数值约定：低字节在前（LSB first），每字节内高半字节是十位、低半字节是个位。
  */
 
-/** 写 uint16 为 2 字节 BCD（高字节在前） */
+/** 写 uint16 为 2 字节 BCD（低字节在前） */
 static void pv_put_bcd16(uint8 *buf, uint16 raw)
 {
-    buf[0] = (uint8)(((raw / 1000) % 10) << 4 | ((raw / 100) % 10));
-    buf[1] = (uint8)(((raw / 10)   % 10) << 4 |  (raw % 10));
+    buf[0] = (uint8)(((raw / 10)   % 10) << 4 |  (raw % 10));
+    buf[1] = (uint8)(((raw / 1000) % 10) << 4 | ((raw / 100) % 10));
 }
 
-/** 写 uint32 为 4 字节 BCD（高字节在前） */
+/** 写 uint32 为 4 字节 BCD（低字节在前） */
 static void pv_put_bcd32(uint8 *buf, uint32 raw)
 {
-    buf[0] = (uint8)(((raw / 10000000) % 10) << 4 | ((raw / 1000000) % 10));
-    buf[1] = (uint8)(((raw / 100000)  % 10) << 4 | ((raw / 10000)   % 10));
-    buf[2] = (uint8)(((raw / 1000)    % 10) << 4 | ((raw / 100)     % 10));
-    buf[3] = (uint8)(((raw / 10)      % 10) << 4 |  (raw % 10));
+    buf[0] = (uint8)(((raw / 10)      % 10) << 4 |  (raw % 10));
+    buf[1] = (uint8)(((raw / 1000)    % 10) << 4 | ((raw / 100)     % 10));
+    buf[2] = (uint8)(((raw / 100000)  % 10) << 4 | ((raw / 10000)   % 10));
+    buf[3] = (uint8)(((raw / 10000000) % 10) << 4 | ((raw / 1000000) % 10));
 }
 
-/** 写 uint32 为 3 字节 BCD（高字节在前，645 电流格式 XX.XXXX） */
+/** 写 uint32 为 3 字节 BCD（低字节在前） */
 static void pv_put_bcd24(uint8 *buf, uint32 raw)
 {
-    buf[0] = (uint8)(((raw / 100000) % 10) << 4 | ((raw / 10000) % 10));
+    buf[0] = (uint8)(((raw / 10)    % 10) << 4 |  (raw % 10));
     buf[1] = (uint8)(((raw / 1000)  % 10) << 4 | ((raw / 100)   % 10));
-    buf[2] = (uint8)(((raw / 10)    % 10) << 4 |  (raw % 10));
+    buf[2] = (uint8)(((raw / 100000) % 10) << 4 | ((raw / 10000) % 10));
 }
 
-/** 读 2 字节 BCD（高字节在前）还原为 uint16 */
+/** 读 2 字节 BCD（低字节在前）还原为 uint16 */
 static uint16 pv_get_bcd16(const uint8 *buf)
 {
-    return ((buf[0] >> 4) & 0xF) * 1000 + (buf[0] & 0xF) * 100 +
-           ((buf[1] >> 4) & 0xF) * 10   + (buf[1] & 0xF);
+    return ((buf[1] >> 4) & 0xF) * 1000 + (buf[1] & 0xF) * 100 +
+           ((buf[0] >> 4) & 0xF) * 10   + (buf[0] & 0xF);
 }
 
-/** 读 4 字节 BCD（高字节在前）还原为 uint32 */
+/** 读 4 字节 BCD（低字节在前）还原为 uint32 */
 static uint32 pv_get_bcd32(const uint8 *buf)
 {
-    return ((buf[0] >> 4) & 0xF) * 10000000u + (buf[0] & 0xF) * 1000000u +
-           ((buf[1] >> 4) & 0xF) * 100000u   + (buf[1] & 0xF) * 10000u +
-           ((buf[2] >> 4) & 0xF) * 1000u     + (buf[2] & 0xF) * 100u +
-           ((buf[3] >> 4) & 0xF) * 10u       + (buf[3] & 0xF);
+    return ((buf[3] >> 4) & 0xF) * 10000000u + (buf[3] & 0xF) * 1000000u +
+           ((buf[2] >> 4) & 0xF) * 100000u   + (buf[2] & 0xF) * 10000u +
+           ((buf[1] >> 4) & 0xF) * 1000u     + (buf[1] & 0xF) * 100u +
+           ((buf[0] >> 4) & 0xF) * 10u       + (buf[0] & 0xF);
 }
 
-/** 读 3 字节 BCD（高字节在前）还原为 uint32 */
+/** 读 3 字节 BCD（低字节在前）还原为 uint32 */
 static uint32 pv_get_bcd24(const uint8 *buf)
 {
-    return ((buf[0] >> 4) & 0xF) * 100000u + (buf[0] & 0xF) * 10000u +
+    return ((buf[2] >> 4) & 0xF) * 100000u + (buf[2] & 0xF) * 10000u +
            ((buf[1] >> 4) & 0xF) * 1000u   + (buf[1] & 0xF) * 100u +
-           ((buf[2] >> 4) & 0xF) * 10u     + (buf[2] & 0xF);
+           ((buf[0] >> 4) & 0xF) * 10u     + (buf[0] & 0xF);
 }
 
 /**
