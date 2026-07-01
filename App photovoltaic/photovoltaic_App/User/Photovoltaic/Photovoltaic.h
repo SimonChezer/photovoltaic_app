@@ -14,7 +14,7 @@
 #define PHOTOVOLTAIC_H
 
 #include "main.h"
-#include "SouthManage/pv_south.h"
+#include "pv_south.h"
 
 /**
  * @brief  创建并启动光伏处理任务

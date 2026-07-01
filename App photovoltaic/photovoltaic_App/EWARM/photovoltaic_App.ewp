@@ -368,6 +368,7 @@
                     <state>$PROJ_DIR$\..\User\Photovoltaic</state>
                     <state>$PROJ_DIR$\..\User\SouthManage</state>
                     <state>$PROJ_DIR$\..\User\CommonUnits</state>
+                    <state>$PROJ_DIR$\..\Comps\Inverter\inc</state>
                 </option>
                 <option>
                     <name>CCStdIncCheck</name>
@@ -2156,15 +2157,21 @@
         <name>Comps</name>
         <group>
             <name>Inverter</name>
-            <group>
-                <name>ginlong</name>
-            </group>
-            <group>
-                <name>huawei</name>
-            </group>
-            <group>
-                <name>sungrow</name>
-            </group>
+            <file>
+                <name>$PROJ_DIR$\..\Comps\Inverter\src\GoodWe.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\Comps\Inverter\src\HuaWei.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\Comps\Inverter\src\JinLang.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\Comps\Inverter\src\pv_south.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\Comps\Inverter\src\Sungrow.c</name>
+            </file>
         </group>
         <group>
             <name>Proto_Comps</name>

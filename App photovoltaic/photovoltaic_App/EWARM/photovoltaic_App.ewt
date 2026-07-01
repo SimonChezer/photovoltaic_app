@@ -2384,15 +2384,21 @@
         <name>Comps</name>
         <group>
             <name>Inverter</name>
-            <group>
-                <name>ginlong</name>
-            </group>
-            <group>
-                <name>huawei</name>
-            </group>
-            <group>
-                <name>sungrow</name>
-            </group>
+            <file>
+                <name>$PROJ_DIR$\..\Comps\Inverter\src\GoodWe.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\Comps\Inverter\src\HuaWei.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\Comps\Inverter\src\JinLang.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\Comps\Inverter\src\pv_south.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\Comps\Inverter\src\Sungrow.c</name>
+            </file>
         </group>
         <group>
             <name>Proto_Comps</name>
@@ -2519,6 +2525,9 @@
             <file>
                 <name>$PROJ_DIR$\..\User\CommonUnits\Com_MsgList.c</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\..\User\CommonUnits\Com_MsgList.h</name>
+            </file>
         </group>
         <group>
             <name>NorthCommu</name>
@@ -2526,16 +2535,34 @@
                 <name>$PROJ_DIR$\..\User\NorthCommu\NorthCommu.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\..\User\NorthCommu\NorthCommu.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Biz.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Biz.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Channel.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Channel.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_DiTable.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_DiTable.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Frame.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Frame.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\User\NorthCommu\Pv_North3_Types.h</name>
             </file>
         </group>
         <group>
@@ -2543,11 +2570,17 @@
             <file>
                 <name>$PROJ_DIR$\..\User\Photovoltaic\Photovoltaic.c</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\..\User\Photovoltaic\Photovoltaic.h</name>
+            </file>
         </group>
         <group>
             <name>SouthManage</name>
             <file>
                 <name>$PROJ_DIR$\..\User\SouthManage\SouthManage.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\User\SouthManage\SouthManage.h</name>
             </file>
         </group>
         <file>
@@ -2564,6 +2597,6 @@
         </file>
     </group>
     <file>
-        <name>$PROJ_DIR$\..\README.txt</name>
+        <name>$PROJ_DIR$\..\readme.md</name>
     </file>
 </project>

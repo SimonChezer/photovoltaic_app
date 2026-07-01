@@ -26,7 +26,7 @@
 #include "main.h"
 #include "Photovoltaic.h"
 #include "Photovoltaic_DataDef.h"
-#include "SouthManage/pv_south.h"
+#include "pv_south.h"
 #include "CommonUnits/Com_MsgList.h"
 
 /* ============================================================================
