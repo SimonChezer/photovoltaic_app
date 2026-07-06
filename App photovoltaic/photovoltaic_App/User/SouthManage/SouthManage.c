@@ -14,7 +14,7 @@
 #define PV_SOUTH_TEST_SWITCH
 
 /* 调试测试宏: 定义则编译设置指令测试代码, 注释则不编译 */
-#define PV_SOUTH_TEST_SET
+//  #define PV_SOUTH_TEST_SET
 
 /* TASK_SDEVICE 南向设备管理任务 配置
  * 包括: 任务优先级 堆栈大小 任务函数体
@@ -76,16 +76,16 @@ void Task_SDevice_Func(void *pvParameters)
 
   Inos_Print("Test_App：测试任务1 成功运行");
 
-  /* 配置485串口: 9600, 无校验, 8数据位, 1停止位 */
-  Inos_Uart_Cfg_t uart_cfg = {
-    .BaudRate = 6,
-    .Parity = DEVICE_UART_NONE_PARITY,
-    .WordLength = 8,
-    .StopBits = 1,
-    .ByteDelayMs = 30,
-    .HwFlowCtl = 0x00,
-  };
-  Inos_Drv_South485Uart_Config(&uart_cfg);
+  // /* 配置485串口: 9600, 无校验, 8数据位, 1停止位 */
+  // Inos_Uart_Cfg_t uart_cfg = {
+  //   .BaudRate = 6,
+  //   .Parity = DEVICE_UART_NONE_PARITY,
+  //   .WordLength = 8,
+  //   .StopBits = 1,
+  //   .ByteDelayMs = 30,
+  //   .HwFlowCtl = 0x00,
+  // };
+  // Inos_Drv_South485Uart_Config(&uart_cfg);
 
   /* 初始化Modbus状态机 */
   PvSouth_PollInit(&pollCtrl);

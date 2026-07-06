@@ -1,24 +1,24 @@
 /**
  ******************************************************************************
  * @file    main.c
- * @brief   APPå…¥å£ â€” ç³»ç»Ÿå¯åŠ¨, åˆ›å»ºæ¶ˆæ¯é˜Ÿåˆ—, å¯åŠ¨ä¸‰ä¸ªå­ä»»åŠ¡
+ * @brief   APPÈë¿Ú ¡ª ÏµÍ³Æô¶¯, ´´½¨ÏûÏ¢¶ÓÁÐ, Æô¶¯Èý¸ö×ÓÈÎÎñ
  *
- * è¿™æ˜¯å…‰ä¼åè®®è½¬æ¢APPçš„ä¸»æ–‡ä»¶, è´Ÿè´£:
- *   1. main()           â†’ åˆå§‹åŒ–å†…å­˜æ± , å¯åŠ¨ Task_PVStart
- *   2. Task_PVStart_Func â†’ åˆ›å»ºæ¶ˆæ¯é˜Ÿåˆ—, ä¾æ¬¡å¯åŠ¨ NorthCommu / Photovoltaic / SouthManage
- *   3. App_Event_Proc    â†’ å¤„ç†ç³»ç»Ÿäº‹ä»¶ (æŽ‰ç”µ/å¤ä½/æ€æ­»)
+ * ÕâÊÇ¹â·üÐ­Òé×ª»»APPµÄÖ÷ÎÄ¼þ, ¸ºÔð:
+ *   1. main()           ¡ú ³õÊ¼»¯ÄÚ´æ³Ø, Æô¶¯ Task_PVStart
+ *   2. Task_PVStart_Func ¡ú ´´½¨ÏûÏ¢¶ÓÁÐ, ÒÀ´ÎÆô¶¯ NorthCommu / Photovoltaic / SouthManage
+ *   3. App_Event_Proc    ¡ú ´¦ÀíÏµÍ³ÊÂ¼þ (µôµç/¸´Î»/É±ËÀ)
  *
- * ä»»åŠ¡æ‹“æ‰‘:
+ * ÈÎÎñÍØÆË:
  *   main()
- *     â””â”€ Task_PVStart       (å¯åŠ¨ä»»åŠ¡, ä¼˜å…ˆçº§æœ€ä½Ž)
- *          â”œâ”€ Task_NCommu    (åŒ—å‘é€šä¿¡: æŽ¥æ”¶ä¸»ç«™645å¸§ â†’ æå–DI â†’ å‘æ¶ˆæ¯é˜Ÿåˆ—)
- *          â”œâ”€ Task_Photovoltaic (æ ¸å¿ƒå¤„ç†: æ”¶è¯·æ±‚ â†’ biz_cmdåˆ†å‘ â†’ è¯»PvInverterData â†’ åº”ç­”)
- *          â””â”€ Task_SDevice   (å—å‘ç®¡ç†: é€šè¿‡RS485/CANé‡‡é›†é€†å˜å™¨æ•°æ®)
+ *     ©¸©¤ Task_PVStart       (Æô¶¯ÈÎÎñ, ÓÅÏÈ¼¶×îµÍ)
+ *          ©À©¤ Task_NCommu    (±±ÏòÍ¨ÐÅ: ½ÓÊÕÖ÷Õ¾645Ö¡ ¡ú ÌáÈ¡DI ¡ú ·¢ÏûÏ¢¶ÓÁÐ)
+ *          ©À©¤ Task_Photovoltaic (ºËÐÄ´¦Àí: ÊÕÇëÇó ¡ú biz_cmd·Ö·¢ ¡ú ¶ÁPvInverterData ¡ú Ó¦´ð)
+ *          ©¸©¤ Task_SDevice   (ÄÏÏò¹ÜÀí: Í¨¹ýRS485/CAN²É¼¯Äæ±äÆ÷Êý¾Ý)
  *
- * æ¶ˆæ¯é˜Ÿåˆ—:
- *   åŒå‘é€šä¿¡ç»Ÿä¸€ä½¿ç”¨ Common_MsgList å°è£… (CommonUnits/Com_MsgList.h),
- *   æŒ‰ COM_ID_NORTH / COM_ID_PVFUN / COM_ID_SOUTH ä¸‰å…ƒç»„è‡ªåŠ¨è·¯ç”±.
- *   (åŽç»­æ‰©å±•: pv_to_south / south_to_pv ä¸¤æ¡å—å‘é“¾è·¯)
+ * ÏûÏ¢¶ÓÁÐ:
+ *   Ë«ÏòÍ¨ÐÅÍ³Ò»Ê¹ÓÃ Common_MsgList ·â×° (CommonUnits/Com_MsgList.h),
+ *   °´ COM_ID_NORTH / COM_ID_PVFUN / COM_ID_SOUTH ÈýÔª×é×Ô¶¯Â·ÓÉ.
+ *   (ºóÐøÀ©Õ¹: pv_to_south / south_to_pv Á½ÌõÄÏÏòÁ´Â·)
  ******************************************************************************
  */
 
@@ -28,57 +28,56 @@
 #include "SouthManage/SouthManage.h"
 #include "CommonUnits/Com_MsgList.h"
 
-/* ç­‰å¾…è¶…æ—¶(ms), ç”¨äºŽéžå…³é”®ç­‰å¾…åœºæ™¯ */
-#define MODULE_TASK_WAIT_MS  ((Os_Ums_t)200)
+/* µÈ´ý³¬Ê±(ms), ÓÃÓÚ·Ç¹Ø¼üµÈ´ý³¡¾° */
+#define MODULE_TASK_WAIT_MS ((Os_Ums_t)200)
 
 /* ============================================================================
- *  æ¶ˆæ¯é˜Ÿåˆ—
+ *  ÏûÏ¢¶ÓÁÐ
  *
- *  åŒå‘é€šä¿¡å·²ç»Ÿä¸€ä½¿ç”¨ Common_MsgList å°è£…æŽ¥å£ (ä½äºŽ CommonUnits/Com_MsgList.h):
- *    - Common_MsgList_Receive: åŒ—å‘â†’PVï¼ˆæŽ¥æ”¶ biz_cmdï¼‰
- *    - Common_MsgList_Send:    PVâ†’åŒ—å‘ï¼ˆåº”ç­”å¤„ç†ç»“æžœï¼‰
+ *  Ë«ÏòÍ¨ÐÅÒÑÍ³Ò»Ê¹ÓÃ Common_MsgList ·â×°½Ó¿Ú (Î»ÓÚ CommonUnits/Com_MsgList.h):
+ *    - Common_MsgList_Receive: ±±Ïò¡úPV£¨½ÓÊÕ biz_cmd£©
+ *    - Common_MsgList_Send:    PV¡ú±±Ïò£¨Ó¦´ð´¦Àí½á¹û£©
  *
- *  Common_MsgList åº•å±‚åœ¨ Com_MsgList_Init() ä¸­è‡ªåŠ¨åˆ›å»º 4 ä¸ªæ¶ˆæ¯é˜Ÿåˆ—,
- *  æŒ‰ COM_ID_NORTH / COM_ID_PVFUN / COM_ID_SOUTH ä¸‰å…ƒç»„è·¯ç”±.
+ *  Common_MsgList µ×²ãÔÚ Com_MsgList_Init() ÖÐ×Ô¶¯´´½¨ 4 ¸öÏûÏ¢¶ÓÁÐ,
+ *  °´ COM_ID_NORTH / COM_ID_PVFUN / COM_ID_SOUTH ÈýÔª×éÂ·ÓÉ.
  * ============================================================================ */
 
 /* ============================================================================
- *  Task_PVStart ä»»åŠ¡å®šä¹‰
+ *  Task_PVStart ÈÎÎñ¶¨Òå
  *
- * è¿™æ˜¯APPçš„ç¬¬ä¸€ä¸ªç”¨æˆ·ä»»åŠ¡, è´Ÿè´£åˆå§‹åŒ–æ•´ä¸ªç³»ç»Ÿ.
- * æ ˆæ·± 16KB â€” å› ä¸ºéœ€è¦åœ¨æ ˆä¸Šåˆ›å»º 16KB çš„åŠ¨æ€å†…å­˜æ± .
- * ä¼˜å…ˆçº§ INOS_MIN_PRIO â€” æœ€ä½Ž, è®©å…¶ä»–ä»»åŠ¡ä¼˜å…ˆæ‰§è¡Œ.
+ * ÕâÊÇAPPµÄµÚÒ»¸öÓÃ»§ÈÎÎñ, ¸ºÔð³õÊ¼»¯Õû¸öÏµÍ³.
+ * Õ»Éî 16KB ¡ª ÒòÎªÐèÒªÔÚÕ»ÉÏ´´½¨ 16KB µÄ¶¯Ì¬ÄÚ´æ³Ø.
+ * ÓÅÏÈ¼¶ INOS_MIN_PRIO ¡ª ×îµÍ, ÈÃÆäËûÈÎÎñÓÅÏÈÖ´ÐÐ.
  * ============================================================================ */
 Os_Task_t PVStartHandle;
-#define TASK_PVSTART_STK_DEPTH  (16 * 1024)
+#define TASK_PVSTART_STK_DEPTH (16 * 1024)
 void Task_PVStart_Func(void *pvParameters);
 DEF_ONE_TASK(Task_PVStart, Task_PVStart_Func, TASK_PVSTART_STK_DEPTH, INOS_MIN_PRIO, 0);
 
 /* ============================================================================
- *  åŠ¨æ€å†…å­˜æ± 
+ *  ¶¯Ì¬ÄÚ´æ³Ø
  *
- *  ç”µé¸¿ä¸è·¯ç³»ç»Ÿè¦æ±‚: ä½¿ç”¨ Inos_Mem_Alloc ç­‰å‡½æ•°å‰, å¿…é¡»å…ˆè°ƒç”¨
- *  Inos_Mem_Init åˆå§‹åŒ–å†…å­˜æ± . PoolMutex ç”¨äºŽå¤šä»»åŠ¡å¹¶å‘ä¿æŠ¤.
+ *  µçºèË¿Â·ÏµÍ³ÒªÇó: Ê¹ÓÃ Inos_Mem_Alloc µÈº¯ÊýÇ°, ±ØÐëÏÈµ÷ÓÃ
+ *  Inos_Mem_Init ³õÊ¼»¯ÄÚ´æ³Ø. PoolMutex ÓÃÓÚ¶àÈÎÎñ²¢·¢±£»¤.
  *
- *  æ³¨æ„: å°APPä¸èƒ½ä½¿ç”¨åŠ¨æ€å†…å­˜ (è§ç³»ç»Ÿè°ƒç”¨æ‰‹å†Œ 1.6èŠ‚).
- *        æœ¬APPä¸ºå¤§APP, APP_RAM_SIZE=64KB, å¯ä»¥ä½¿ç”¨.
+ *  ×¢Òâ: Ð¡APP²»ÄÜÊ¹ÓÃ¶¯Ì¬ÄÚ´æ (¼ûÏµÍ³µ÷ÓÃÊÖ²á 1.6½Ú).
+ *        ±¾APPÎª´óAPP, APP_RAM_SIZE=64KB, ¿ÉÒÔÊ¹ÓÃ.
  * ============================================================================ */
-uint8 Pool[16 * 1024];               /* 16KB å†…å­˜æ±  */
-Os_MutexSem_t PoolMutex = INOS_HANDLE_ERR; /* å†…å­˜æ± äº’æ–¥é” */
-
+uint8 Pool[16 * 1024];                     /* 16KB ÄÚ´æ³Ø */
+Os_MutexSem_t PoolMutex = INOS_HANDLE_ERR; /* ÄÚ´æ³Ø»¥³âËø */
 
 /**
- * @brief  ç³»ç»Ÿäº‹ä»¶å›žè°ƒå‡½æ•°
+ * @brief  ÏµÍ³ÊÂ¼þ»Øµ÷º¯Êý
  *
- * ç”µé¸¿ä¸è·¯ç³»ç»Ÿè¦æ±‚æ¯ä¸ªå­ä»»åŠ¡çš„ä¸»å¾ªçŽ¯ä¸­è°ƒç”¨ Inos_App_Event_Proc(&App_Event_Proc).
- * å½“ç³»ç»Ÿå‘ç”Ÿç‰¹å®šäº‹ä»¶æ—¶, ä¼šå›žè°ƒæ­¤å‡½æ•°é€šçŸ¥APP.
+ * µçºèË¿Â·ÏµÍ³ÒªÇóÃ¿¸ö×ÓÈÎÎñµÄÖ÷Ñ­»·ÖÐµ÷ÓÃ Inos_App_Event_Proc(&App_Event_Proc).
+ * µ±ÏµÍ³·¢ÉúÌØ¶¨ÊÂ¼þÊ±, »á»Øµ÷´Ëº¯ÊýÍ¨ÖªAPP.
  *
- * ä¸‰ä¸ªäº‹ä»¶çš„å¤„ç†åŽŸåˆ™:
- *   - INOS_EVENT_PD (æŽ‰ç”µ): å°½å¿«ä¿å­˜å…³é”®æ•°æ®åˆ° EEPROM/Flash
- *   - INOS_EVENT_RST (å¤ä½): åŒä¸Š, å‡†å¤‡å¤ä½
- *   - INOS_EVENT_KILL (æ€æ­»): APPè¢«ç³»ç»Ÿç»ˆæ­¢å‰åšæ¸…ç†
+ * Èý¸öÊÂ¼þµÄ´¦ÀíÔ­Ôò:
+ *   - INOS_EVENT_PD (µôµç): ¾¡¿ì±£´æ¹Ø¼üÊý¾Ýµ½ EEPROM/Flash
+ *   - INOS_EVENT_RST (¸´Î»): Í¬ÉÏ, ×¼±¸¸´Î»
+ *   - INOS_EVENT_KILL (É±ËÀ): APP±»ÏµÍ³ÖÕÖ¹Ç°×öÇåÀí
  *
- * @param ulEventBits äº‹ä»¶æ ‡å¿—ä½, ç”¨ & è¿ç®—åˆ¤æ–­å…·ä½“äº‹ä»¶
+ * @param ulEventBits ÊÂ¼þ±êÖ¾Î», ÓÃ & ÔËËãÅÐ¶Ï¾ßÌåÊÂ¼þ
  */
 void App_Event_Proc(Os_Ueventbits_t ulEventBits)
 {
@@ -87,21 +86,21 @@ void App_Event_Proc(Os_Ueventbits_t ulEventBits)
     if (ulEventBits & INOS_EVENT_PD)
     {
         /*
-         * æŽ‰ç”µäº‹ä»¶: ç”µå®¹è¿˜èƒ½æ’‘å‡ åæ¯«ç§’, æŠ“ç´§æŠŠè¿è¡Œæ—¶æ•°æ®å†™å…¥Flash.
-         * TODO: è°ƒ Pv_SaveRuntimeToFlash() ä¿å­˜ g_runtime å¿«ç…§.
+         * µôµçÊÂ¼þ: µçÈÝ»¹ÄÜ³Å¼¸Ê®ºÁÃë, ×¥½ô°ÑÔËÐÐÊ±Êý¾ÝÐ´ÈëFlash.
+         * TODO: µ÷ Pv_SaveRuntimeToFlash() ±£´æ g_runtime ¿ìÕÕ.
          */
         Inos_Print("PowerDown event");
     }
 
     if (ulEventBits & INOS_EVENT_RST)
     {
-        /* å¤ä½äº‹ä»¶: ç³»ç»Ÿå³å°†å¤ä½, åŒä¸Šä¿å­˜æ•°æ®. */
+        /* ¸´Î»ÊÂ¼þ: ÏµÍ³¼´½«¸´Î», Í¬ÉÏ±£´æÊý¾Ý. */
         Inos_Print("Reset event");
     }
 
     if (ulEventBits & INOS_EVENT_KILL)
     {
-        /* APPæ€æ­»äº‹ä»¶: ç³»ç»Ÿè¦ç»ˆæ­¢æœ¬APP, åšæœ€åŽçš„æ¸…ç†å·¥ä½œ. */
+        /* APPÉ±ËÀÊÂ¼þ: ÏµÍ³ÒªÖÕÖ¹±¾APP, ×ö×îºóµÄÇåÀí¹¤×÷. */
         Inos_Print("Kill event");
     }
 
@@ -109,15 +108,15 @@ void App_Event_Proc(Os_Ueventbits_t ulEventBits)
 }
 
 /**
- * @brief  APPå…¥å£å‡½æ•° (ç”±ç³»ç»Ÿè°ƒç”¨, ç±»ä¼¼äºŽè£¸æœºçš„ main)
+ * @brief  APPÈë¿Úº¯Êý (ÓÉÏµÍ³µ÷ÓÃ, ÀàËÆÓÚÂã»úµÄ main)
  *
- * åªåšä¸¤ä»¶äº‹:
- *   1. åˆå§‹åŒ–åŠ¨æ€å†…å­˜ (Inos_Mem_Init)
- *   2. åˆ›å»ºå¯åŠ¨ä»»åŠ¡ (CREATE_ONE_TASK)
+ * Ö»×öÁ½¼þÊÂ:
+ *   1. ³õÊ¼»¯¶¯Ì¬ÄÚ´æ (Inos_Mem_Init)
+ *   2. ´´½¨Æô¶¯ÈÎÎñ (CREATE_ONE_TASK)
  *
- * æ³¨æ„: main ä¸­ä¸èƒ½åšè€—æ—¶æ“ä½œ, æ‰€æœ‰åˆå§‹åŒ–æ”¾åˆ° Task_PVStart ä¸­.
+ * ×¢Òâ: main ÖÐ²»ÄÜ×öºÄÊ±²Ù×÷, ËùÓÐ³õÊ¼»¯·Åµ½ Task_PVStart ÖÐ.
  *
- * @param pvParameters ç³»ç»Ÿä¼ å…¥å‚æ•° (æœ¬APPæœªä½¿ç”¨)
+ * @param pvParameters ÏµÍ³´«Èë²ÎÊý (±¾APPÎ´Ê¹ÓÃ)
  * @return 0
  */
 int main(void *pvParameters)
@@ -125,91 +124,100 @@ int main(void *pvParameters)
     (void)pvParameters;
     Inos_Print("PV_App: main() entered");
 
-    /* åˆ›å»ºå†…å­˜æ± äº’æ–¥é” */
+    /* ´´½¨ÄÚ´æ³Ø»¥³âËø */
     PoolMutex = Inos_Task_MutexSem_Create();
 
     /*
-     * åˆå§‹åŒ–åŠ¨æ€å†…å­˜æ± .
-     * å‚æ•°: Pool      â€” å†…å­˜æ± èµ·å§‹åœ°å€
-     *       sizeof    â€” å†…å­˜æ± å¤§å°
-     *       PoolMutex â€” äº’æ–¥é”å¥æŸ„ (å¤šä»»åŠ¡ä¿æŠ¤)
+     * ³õÊ¼»¯¶¯Ì¬ÄÚ´æ³Ø.
+     * ²ÎÊý: Pool      ¡ª ÄÚ´æ³ØÆðÊ¼µØÖ·
+     *       sizeof    ¡ª ÄÚ´æ³Ø´óÐ¡
+     *       PoolMutex ¡ª »¥³âËø¾ä±ú (¶àÈÎÎñ±£»¤)
      */
     Inos_Mem_Init(Pool, sizeof(Pool), PoolMutex);
 
-    /* åˆ›å»º APP å¯åŠ¨ä»»åŠ¡ */
+    /* ÅäÖÃ485´®¿Ú: 9600, ÎÞÐ£Ñé, 8Êý¾ÝÎ», 1Í£Ö¹Î» */
+    Inos_Uart_Cfg_t uart_cfg = {
+        .BaudRate = 6,
+        .Parity = DEVICE_UART_NONE_PARITY,
+        .WordLength = 8,
+        .StopBits = 1,
+        .ByteDelayMs = 30,
+        .HwFlowCtl = 0x00,
+    };
+    Inos_Drv_South485Uart_Config(&uart_cfg);
+
+    /* ´´½¨ APP Æô¶¯ÈÎÎñ */
     PVStartHandle = CREATE_ONE_TASK(Task_PVStart);
 
     return 0;
 }
 
-
 /**
- * @brief  APPå¯åŠ¨ä»»åŠ¡ â€” æ¶ˆæ¯é˜Ÿåˆ—åˆå§‹åŒ– + å­ä»»åŠ¡åˆ›å»º
+ * @brief  APPÆô¶¯ÈÎÎñ ¡ª ÏûÏ¢¶ÓÁÐ³õÊ¼»¯ + ×ÓÈÎÎñ´´½¨
  *
- * æ‰§è¡Œé¡ºåºéžå¸¸é‡è¦:
- *   1. åˆ›å»ºæ¶ˆæ¯é˜Ÿåˆ— (å¿…é¡»æœ€å…ˆ, å­ä»»åŠ¡å¯åŠ¨åŽç«‹å³è¦ç”¨)
- *   2. å¯åŠ¨ NorthCommu  (åŒ—å‘é€šä¿¡)
- *   3. å¯åŠ¨ Photovoltaic (æ ¸å¿ƒå…‰ä¼å¤„ç†)
- *   4. å¯åŠ¨ SouthManage  (å—å‘è®¾å¤‡ç®¡ç†)
+ * Ö´ÐÐË³Ðò·Ç³£ÖØÒª:
+ *   1. ´´½¨ÏûÏ¢¶ÓÁÐ (±ØÐë×îÏÈ, ×ÓÈÎÎñÆô¶¯ºóÁ¢¼´ÒªÓÃ)
+ *   2. Æô¶¯ NorthCommu  (±±ÏòÍ¨ÐÅ)
+ *   3. Æô¶¯ Photovoltaic (ºËÐÄ¹â·ü´¦Àí)
+ *   4. Æô¶¯ SouthManage  (ÄÏÏòÉè±¸¹ÜÀí)
  *
- * @param pvParameters ç³»ç»Ÿä¼ å…¥å‚æ•° (æœªä½¿ç”¨)
+ * @param pvParameters ÏµÍ³´«Èë²ÎÊý (Î´Ê¹ÓÃ)
  */
 void Task_PVStart_Func(void *pvParameters)
 {
     (void)pvParameters;
     Os_Task_t TaskNorth = 0;
-    Os_Task_t TaskPV    = 0;
+    Os_Task_t TaskPV = 0;
     Os_Task_t TaskSouth = 0;
 
     Inos_Print("PV_App: Task_PVStart running...");
 
     /*
-     * ===== ç¬¬1æ­¥: åˆ›å»ºæ¶ˆæ¯é˜Ÿåˆ— =====
+     * ===== µÚ1²½: ´´½¨ÏûÏ¢¶ÓÁÐ =====
      *
-     * æ¶ˆæ¯é˜Ÿåˆ—é€šè¿‡ Common_MsgList å°è£… (CommonUnits/Com_MsgList.h),
-     * Com_MsgList_Init() å†…éƒ¨åˆ›å»º 4 ä¸ªæ¶ˆæ¯é˜Ÿåˆ—:
+     * ÏûÏ¢¶ÓÁÐÍ¨¹ý Common_MsgList ·â×° (CommonUnits/Com_MsgList.h),
+     * Com_MsgList_Init() ÄÚ²¿´´½¨ 4 ¸öÏûÏ¢¶ÓÁÐ:
      *   N->PV / PV->N / S->PV / PV->S
-     * é˜Ÿåˆ—å¿…é¡»åœ¨å­ä»»åŠ¡å¯åŠ¨å‰åˆ›å»ºï¼Œå¦åˆ™å­ä»»åŠ¡è®¿é—®æ—¶å¥æŸ„æ— æ•ˆ.
+     * ¶ÓÁÐ±ØÐëÔÚ×ÓÈÎÎñÆô¶¯Ç°´´½¨£¬·ñÔò×ÓÈÎÎñ·ÃÎÊÊ±¾ä±úÎÞÐ§.
      */
 
     Com_MsgList_Init();
 
     /*
-     * ===== ç¬¬2æ­¥: æŒ‰é¡ºåºå¯åŠ¨ä¸‰ä¸ªå­ä»»åŠ¡ =====
+     * ===== µÚ2²½: °´Ë³ÐòÆô¶¯Èý¸ö×ÓÈÎÎñ =====
      *
-     * æ¯ä¸ª init_Task_xxx() å‡½æ•°å†…éƒ¨:
-     *   - è°ƒç”¨ CREATE_ONE_TASK åˆ›å»ºä»»åŠ¡
-     *   - è¿”å›žä»»åŠ¡å¥æŸ„
+     * Ã¿¸ö init_Task_xxx() º¯ÊýÄÚ²¿:
+     *   - µ÷ÓÃ CREATE_ONE_TASK ´´½¨ÈÎÎñ
+     *   - ·µ»ØÈÎÎñ¾ä±ú
      *
-     * CREATE_ONE_TASK æ˜¯å®, å±•å¼€åŽè°ƒç”¨ Inos å†…æ ¸çš„ä»»åŠ¡åˆ›å»ºå‡½æ•°.
-     * ä»»åŠ¡ä¸€æ—¦åˆ›å»ºå°±å¼€å§‹è¿è¡Œ (æŠ¢å å¼è°ƒåº¦).
+     * CREATE_ONE_TASK ÊÇºê, Õ¹¿ªºóµ÷ÓÃ Inos ÄÚºËµÄÈÎÎñ´´½¨º¯Êý.
+     * ÈÎÎñÒ»µ©´´½¨¾Í¿ªÊ¼ÔËÐÐ (ÇÀÕ¼Ê½µ÷¶È).
      */
 
-    /* åŒ—å‘é€šä¿¡ä»»åŠ¡: æŽ¥æ”¶ä¸»ç«™645/698å¸§ â†’ æå–DI â†’ å‘æ¶ˆæ¯é˜Ÿåˆ— */
+    /* ±±ÏòÍ¨ÐÅÈÎÎñ: ½ÓÊÕÖ÷Õ¾645/698Ö¡ ¡ú ÌáÈ¡DI ¡ú ·¢ÏûÏ¢¶ÓÁÐ */
     TaskNorth = init_Task_NCommu();
     Inos_Print("PV_App: NorthCommu task started, handle=%X", TaskNorth);
 
-    /* å…‰ä¼æ ¸å¿ƒå¤„ç†ä»»åŠ¡: æ”¶DI â†’ è·¯ç”±åˆ°å¯¹åº”æ•°æ® â†’ è¯»å†™ â†’ åº”ç­” */
+    /* ¹â·üºËÐÄ´¦ÀíÈÎÎñ: ÊÕDI ¡ú Â·ÓÉµ½¶ÔÓ¦Êý¾Ý ¡ú ¶ÁÐ´ ¡ú Ó¦´ð */
     TaskPV = init_Task_Photovoltaic();
     Inos_Print("PV_App: Photovoltaic task started, handle=%X", TaskPV);
 
-    /* å—å‘è®¾å¤‡ç®¡ç†ä»»åŠ¡: é€šè¿‡RS485/CANé‡‡é›†é€†å˜å™¨å®žé™…æ•°æ® */
+    /* ÄÏÏòÉè±¸¹ÜÀíÈÎÎñ: Í¨¹ýRS485/CAN²É¼¯Äæ±äÆ÷Êµ¼ÊÊý¾Ý */
     TaskSouth = init_Task_SDevice();
     Inos_Print("PV_App: SouthManage task started, handle=%X", TaskSouth);
 
     /*
-     * ===== ç¬¬3æ­¥: ç©ºé—²å¾ªçŽ¯ =====
+     * ===== µÚ3²½: ¿ÕÏÐÑ­»· =====
      *
-     * Task_PVStart å¯åŠ¨å®Œå­ä»»åŠ¡åŽè¿›å…¥ç©ºé—²çŠ¶æ€.
-     * å¿…é¡»å¾ªçŽ¯è°ƒç”¨:
-     *   - Inos_Comp_TaskWdt_Reset() å–‚ç‹— (å¦åˆ™15ç§’åŽç³»ç»Ÿåˆ¤å®šä»»åŠ¡æ­»é”)
-     *   - Inos_App_Event_Proc()     å¤„ç†ç³»ç»Ÿäº‹ä»¶
+     * Task_PVStart Æô¶¯Íê×ÓÈÎÎñºó½øÈë¿ÕÏÐ×´Ì¬.
+     * ±ØÐëÑ­»·µ÷ÓÃ:
+     *   - Inos_Comp_TaskWdt_Reset() Î¹¹· (·ñÔò15ÃëºóÏµÍ³ÅÐ¶¨ÈÎÎñËÀËø)
+     *   - Inos_App_Event_Proc()     ´¦ÀíÏµÍ³ÊÂ¼þ
      */
     while (1)
     {
-        Inos_Task_DelayMs(1000);           /* 1ç§’å¾ªçŽ¯ä¸€æ¬¡å³å¯ */
-        Inos_Comp_TaskWdt_Reset();         /* å–‚ä»»åŠ¡çœ‹é—¨ç‹— */
-        Inos_App_Event_Proc(&App_Event_Proc); /* å¤„ç†æŽ‰ç”µ/å¤ä½/æ€æ­»äº‹ä»¶ */
+        Inos_Task_DelayMs(1000);              /* 1ÃëÑ­»·Ò»´Î¼´¿É */
+        Inos_Comp_TaskWdt_Reset();            /* Î¹ÈÎÎñ¿´ÃÅ¹· */
+        Inos_App_Event_Proc(&App_Event_Proc); /* ´¦Àíµôµç/¸´Î»/É±ËÀÊÂ¼þ */
     }
 }
-

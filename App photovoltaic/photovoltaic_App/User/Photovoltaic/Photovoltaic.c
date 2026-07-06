@@ -1,25 +1,25 @@
 /**
  ******************************************************************************
  * @file    Photovoltaic.c
- * @brief   å…‰ä¼åè®®è½¬æ¢æ ¸å¿ƒ â€” North3 ä¸šåŠ¡æŒ‡ä»¤åˆ†å‘ä¸æ•°æ®å¤„ç†
+ * @brief   ¹â·üĞ­Òé×ª»»ºËĞÄ ¡ª North3 ÒµÎñÖ¸Áî·Ö·¢ÓëÊı¾İ´¦Àí
  *
  * @details
- * ## æ¶ˆæ¯é˜Ÿåˆ—
- *   åŒå‘å‡ä½¿ç”¨ Common_MsgList å°è£…æ¥å£ï¼š
- *   - Common_MsgList_Receive: åŒ—å‘â†’PVï¼Œbiz_cmd å·²ç”±åŒ—å‘è®¾ç½®
- *   - Common_MsgList_Send:    PVâ†’åŒ—å‘ï¼Œä¸šåŠ¡å¤„ç†å®Œå data_len/data[] è¢«æ›´æ–°å›ä¼ 
+ * ## ÏûÏ¢¶ÓÁĞ
+ *   Ë«Ïò¾ùÊ¹ÓÃ Common_MsgList ·â×°½Ó¿Ú£º
+ *   - Common_MsgList_Receive: ±±Ïò¡úPV£¬biz_cmd ÒÑÓÉ±±ÏòÉèÖÃ
+ *   - Common_MsgList_Send:    PV¡ú±±Ïò£¬ÒµÎñ´¦ÀíÍêºó data_len/data[] ±»¸üĞÂ»Ø´«
  *
- * ## ç»“æ„
- *   1. ä»»åŠ¡å®šä¹‰
- *   2. é€†å˜å™¨æ•°æ®ç¼“å­˜ (g_inv_data)
- *   3. Biz æŒ‡ä»¤åˆ†å‘ (pv_north3_biz_dispatch)
- *   4. Demo è‡ªå‘è‡ªæ”¶ (ç”± PV_DEMO_ENABLE å®æ§åˆ¶)
- *   5. ä»»åŠ¡ä¸»å¾ªç¯
+ * ## ½á¹¹
+ *   1. ÈÎÎñ¶¨Òå
+ *   2. Äæ±äÆ÷Êı¾İ»º´æ (g_inv_data)
+ *   3. Biz Ö¸Áî·Ö·¢ (pv_north3_biz_dispatch)
+ *   4. Demo ×Ô·¢×ÔÊÕ (ÓÉ PV_DEMO_ENABLE ºê¿ØÖÆ)
+ *   5. ÈÎÎñÖ÷Ñ­»·
  *
- * ## Demo è‡ªå‘è‡ªæ”¶
- *   #define PV_DEMO_ENABLE  1 å¼€å¯, 0 å…³é—­.
- *   å¼€å¯å: è¶…æ—¶ 3 ç§’æ— çœŸå®æ¶ˆæ¯ â†’ pv_demo_send_request() æ„é€ è¯·æ±‚
- *   â†’ pv_north3_biz_dispatch() åˆ†å‘ â†’ æ‰“å° â†’ Common_MsgList_Send åº”ç­”.
+ * ## Demo ×Ô·¢×ÔÊÕ
+ *   #define PV_DEMO_ENABLE  1 ¿ªÆô, 0 ¹Ø±Õ.
+ *   ¿ªÆôºó: ³¬Ê± 3 ÃëÎŞÕæÊµÏûÏ¢ ¡ú pv_demo_send_request() ¹¹ÔìÇëÇó
+ *   ¡ú pv_north3_biz_dispatch() ·Ö·¢ ¡ú ´òÓ¡ ¡ú Common_MsgList_Send Ó¦´ğ.
  ******************************************************************************
  */
 
@@ -28,17 +28,18 @@
 #include "Photovoltaic_DataDef.h"
 #include "pv_south.h"
 #include "CommonUnits/Com_MsgList.h"
+#include <string.h>
 
 /* ============================================================================
- *  Demo è‡ªå‘è‡ªæ”¶å¼€å…³
+ *  Demo ×Ô·¢×ÔÊÕ¿ª¹Ø
  *
- *  1 â†’ å¯ç”¨ Demoï¼ˆä¸Šç”µæ— çœŸå®æ¶ˆæ¯æ—¶è‡ªåŠ¨è§¦å‘è‡ªå‘è‡ªæ”¶é—­ç¯éªŒè¯ï¼‰
- *  0 â†’ å…³é—­ Demoï¼ˆæ­£å¼æµ‹è¯• / éƒ¨ç½²æ—¶ä½¿ç”¨ï¼‰
+ *  1 ¡ú ÆôÓÃ Demo£¨ÉÏµçÎŞÕæÊµÏûÏ¢Ê±×Ô¶¯´¥·¢×Ô·¢×ÔÊÕ±Õ»·ÑéÖ¤£©
+ *  0 ¡ú ¹Ø±Õ Demo£¨ÕıÊ½²âÊÔ / ²¿ÊğÊ±Ê¹ÓÃ£©
  * ============================================================================ */
 #define PV_DEMO_ENABLE  0
 
 /* ============================================================================
- *  ä»»åŠ¡å®šä¹‰
+ *  ÈÎÎñ¶¨Òå
  * ============================================================================ */
 
 Os_Task_t PhotovoltaicHandle;
@@ -50,8 +51,8 @@ DEF_ONE_TASK(Task_Photovoltaic, Task_Photovoltaic_Func,
              TASK_PHOTOVOLTAIC_STK_DEPTH, INOS_MIN_PRIO, 0);
 
 /**
- * @brief  åˆ›å»ºå…‰ä¼å¤„ç†ä»»åŠ¡
- * @return ä»»åŠ¡å¥æŸ„
+ * @brief  ´´½¨¹â·ü´¦ÀíÈÎÎñ
+ * @return ÈÎÎñ¾ä±ú
  */
 Os_Task_t init_Task_Photovoltaic(void)
 {
@@ -61,97 +62,43 @@ Os_Task_t init_Task_Photovoltaic(void)
 
 
 /* ============================================================================
- *  æ¨¡æ‹Ÿé€†å˜å™¨æ•°æ®
+ *  Äæ±äÆ÷Êı¾İ
  *
- *  Demo é˜¶æ®µç¡¬ç¼–ç å¡«å……ã€‚å®é™…éƒ¨ç½²åç”± SouthManage é€šè¿‡ RS485/CAN é‡‡é›†æ›´æ–°ã€‚
- *  æ•°æ®æ ¼å¼è§ PvInverterData_t (pv_south.h):
- *    - ç”µå‹      0.1V   (2200 = 220.0V)
- *    - ç”µæµ      0.01A  (500  = 5.00A)
- *    - åŠŸç‡      1W     (3300 = 3300W)
- *    - åŠŸç‡å› æ•°  Ã—1000  (950  = 0.950)
+ *  Demo ½×¶ÎÓÉ pv_inv_data_init() Ìî³äÄ£ÄâÖµ¡£
+ *  Êµ¼Ê²¿ÊğºóÓÉ SouthManage Í¨¹ı RS485/CAN ²É¼¯¸üĞÂ£¬
+ *  Photovoltaic ÈÎÎñÃ¿ÂÖÑ­»·´Ó PvSouth_GetInverterDataRW() Í¬²½¡£
  * ============================================================================ */
 
-/** 12 å°é€†å˜å™¨å®æ—¶æ•°æ®ç¼“å­˜ */
-static PvInverterData_t g_inv_data[PV_INV_MAX];
-
-/**
- * @brief  åˆå§‹åŒ–é€†å˜å™¨æ•°æ®ï¼ˆDemo æ¨¡æ‹Ÿå€¼ï¼‰
- *
- * æ— è®º Demo å¼€å…³çŠ¶æ€ï¼Œå§‹ç»ˆä¸º 12 å°é€†å˜å™¨å¡«å……å·®å¼‚åŒ–æ¨¡æ‹Ÿå€¼ï¼š
- * ç”µå‹ 220.0~231.0Vï¼Œç”µæµ 5.00~1.70Aï¼Œæœ‰åŠŸ 3.3~0.55kWï¼ŒåŠŸç‡å› æ•° 0.950~0.730ã€‚
- *
- * å®é™…éƒ¨ç½²åç”± SouthManage é€šè¿‡ RS485/CAN é‡‡é›†æ›´æ–° g_inv_dataã€‚
- */
-static void pv_inv_data_init(void)
-{
-    uint8_t i;
-    for (i = 0; i < PV_INV_MAX; i++)
-    {
-        uint16 base_volt = 2200 + i * 10;
-        uint16 base_curr = 500  - i * 30;
-        int32  base_pow  = 3300 - i * 250;
-        int16  base_pf   = 950  - i * 20;
-
-        g_inv_data[i].uPhaseA = base_volt;
-        g_inv_data[i].uPhaseB = base_volt;
-        g_inv_data[i].uPhaseC = base_volt;
-
-        g_inv_data[i].iPhaseA = base_curr;
-        g_inv_data[i].iPhaseB = base_curr;
-        g_inv_data[i].iPhaseC = base_curr;
-
-        /* ç¬¬ä¸€å°é€†å˜å™¨å®šåˆ¶ç”µæµ 1145.14A (raw=114514) */
-        if (i == 0)
-        {
-            g_inv_data[i].iPhaseA = 114514;
-            g_inv_data[i].iPhaseB = 114514;
-            g_inv_data[i].iPhaseC = 114514;
-        }
-
-        g_inv_data[i].totalActivePower = base_pow;
-        g_inv_data[i].activePowerA      = base_pow / 3;
-        g_inv_data[i].activePowerB      = base_pow / 3;
-        g_inv_data[i].activePowerC      = base_pow - base_pow / 3 * 2;
-
-        g_inv_data[i].totalReactivePower = base_pow / 6;
-        g_inv_data[i].reactivePowerA      = base_pow / 18;
-        g_inv_data[i].reactivePowerB      = base_pow / 18;
-        g_inv_data[i].reactivePowerC      = base_pow / 18;
-
-        g_inv_data[i].totalPowerFactor = base_pf;
-        g_inv_data[i].powerFactorA     = base_pf;
-        g_inv_data[i].powerFactorB     = base_pf;
-        g_inv_data[i].powerFactorC     = base_pf;
-    }
-}
+/** µ±Ç°Äæ±äÆ÷ÊµÊ±Êı¾İ»º´æ£¨ÓÉ SouthManage ²É¼¯Ìî³ä£¬È«¾Ö¿É¼û£¬Debug ´°¿Ú¿ÉÊµÊ±²é¿´£© */
+PvInverterData_t g_inv_data;
 
 
 /* ============================================================================
- *  Biz æŒ‡ä»¤åˆ†å‘
+ *  Biz Ö¸Áî·Ö·¢
  *
- *  åŒ—å‘å‘æ¥çš„ PV_NORTH3_BIZ_REQ_MSG ä¸­ biz_cmd å·²è®¾ç½®å¥½ï¼Œ
- *  æœ¬æ¨¡å—åªåš switch åˆ†å‘ï¼šè¯» â†’ ä» g_inv_data å–æ•°æ®ï¼Œå†™ â†’ è§£æ data[]ã€‚
+ *  ±±Ïò·¢À´µÄ PV_NORTH3_BIZ_REQ_MSG ÖĞ biz_cmd ÒÑÉèÖÃºÃ£¬
+ *  ±¾Ä£¿éÖ»×ö switch ·Ö·¢£º¶Á ¡ú ´Ó g_inv_data È¡Êı¾İ£¬Ğ´ ¡ú ½âÎö data[]¡£
  *
- *  æ•°æ®æ ¼å¼ï¼šæŒ‰ 645 åè®®è¦æ±‚ï¼Œæ•°å€¼ç±»å­—æ®µä½¿ç”¨ BCD ç ï¼ˆä½å­—èŠ‚åœ¨å‰ï¼‰å†™å…¥ resp->data[]ã€‚
- *  ä¾‹å¦‚ç”µå‹ 220.0V (raw=2200) â†’ BCD å­—èŠ‚ {0x00, 0x22}ã€‚
+ *  Êı¾İ¸ñÊ½£º°´ 645 Ğ­ÒéÒªÇó£¬ÊıÖµÀà×Ö¶ÎÊ¹ÓÃ BCD Âë£¨µÍ×Ö½ÚÔÚÇ°£©Ğ´Èë resp->data[]¡£
+ *  ÀıÈçµçÑ¹ 220.0V (raw=2200) ¡ú BCD ×Ö½Ú {0x00, 0x22}¡£
  * ============================================================================ */
 
 static const char *biz_cmd_name(PV_NORTH3_BIZ_CMD_E cmd);
 
 /*
- * BCD ç¼–è§£ç è¾…åŠ©å‡½æ•°
- * å°†å†…éƒ¨åŸå§‹æ•°å€¼ï¼ˆraw integerï¼‰ä¸ 645 åè®® BCD å­—èŠ‚æµäº’è½¬ã€‚
- * 645 æ•°æ®åŸŸä¸­å¤šå­—èŠ‚æ•°å€¼çº¦å®šï¼šä½å­—èŠ‚åœ¨å‰ï¼ˆLSB firstï¼‰ï¼Œæ¯å­—èŠ‚å†…é«˜åŠå­—èŠ‚æ˜¯åä½ã€ä½åŠå­—èŠ‚æ˜¯ä¸ªä½ã€‚
+ * BCD ±à½âÂë¸¨Öúº¯Êı
+ * ½«ÄÚ²¿Ô­Ê¼ÊıÖµ£¨raw integer£©Óë 645 Ğ­Òé BCD ×Ö½ÚÁ÷»¥×ª¡£
+ * 645 Êı¾İÓòÖĞ¶à×Ö½ÚÊıÖµÔ¼¶¨£ºµÍ×Ö½ÚÔÚÇ°£¨LSB first£©£¬Ã¿×Ö½ÚÄÚ¸ß°ë×Ö½ÚÊÇÊ®Î»¡¢µÍ°ë×Ö½ÚÊÇ¸öÎ»¡£
  */
 
-/** å†™ uint16 ä¸º 2 å­—èŠ‚ BCDï¼ˆä½å­—èŠ‚åœ¨å‰ï¼‰ */
+/** Ğ´ uint16 Îª 2 ×Ö½Ú BCD£¨µÍ×Ö½ÚÔÚÇ°£© */
 static void pv_put_bcd16(uint8 *buf, uint16 raw)
 {
     buf[0] = (uint8)(((raw / 10)   % 10) << 4 |  (raw % 10));
     buf[1] = (uint8)(((raw / 1000) % 10) << 4 | ((raw / 100) % 10));
 }
 
-/** å†™ uint32 ä¸º 4 å­—èŠ‚ BCDï¼ˆä½å­—èŠ‚åœ¨å‰ï¼‰ */
+/** Ğ´ uint32 Îª 4 ×Ö½Ú BCD£¨µÍ×Ö½ÚÔÚÇ°£© */
 static void pv_put_bcd32(uint8 *buf, uint32 raw)
 {
     buf[0] = (uint8)(((raw / 10)      % 10) << 4 |  (raw % 10));
@@ -160,7 +107,7 @@ static void pv_put_bcd32(uint8 *buf, uint32 raw)
     buf[3] = (uint8)(((raw / 10000000) % 10) << 4 | ((raw / 1000000) % 10));
 }
 
-/** å†™ uint32 ä¸º 3 å­—èŠ‚ BCDï¼ˆä½å­—èŠ‚åœ¨å‰ï¼‰ */
+/** Ğ´ uint32 Îª 3 ×Ö½Ú BCD£¨µÍ×Ö½ÚÔÚÇ°£© */
 static void pv_put_bcd24(uint8 *buf, uint32 raw)
 {
     buf[0] = (uint8)(((raw / 10)    % 10) << 4 |  (raw % 10));
@@ -168,14 +115,14 @@ static void pv_put_bcd24(uint8 *buf, uint32 raw)
     buf[2] = (uint8)(((raw / 100000) % 10) << 4 | ((raw / 10000) % 10));
 }
 
-/** è¯» 2 å­—èŠ‚ BCDï¼ˆä½å­—èŠ‚åœ¨å‰ï¼‰è¿˜åŸä¸º uint16 */
+/** ¶Á 2 ×Ö½Ú BCD£¨µÍ×Ö½ÚÔÚÇ°£©»¹Ô­Îª uint16 */
 static uint16 pv_get_bcd16(const uint8 *buf)
 {
     return ((buf[1] >> 4) & 0xF) * 1000 + (buf[1] & 0xF) * 100 +
            ((buf[0] >> 4) & 0xF) * 10   + (buf[0] & 0xF);
 }
 
-/** è¯» 4 å­—èŠ‚ BCDï¼ˆä½å­—èŠ‚åœ¨å‰ï¼‰è¿˜åŸä¸º uint32 */
+/** ¶Á 4 ×Ö½Ú BCD£¨µÍ×Ö½ÚÔÚÇ°£©»¹Ô­Îª uint32 */
 static uint32 pv_get_bcd32(const uint8 *buf)
 {
     return ((buf[3] >> 4) & 0xF) * 10000000u + (buf[3] & 0xF) * 1000000u +
@@ -184,7 +131,7 @@ static uint32 pv_get_bcd32(const uint8 *buf)
            ((buf[0] >> 4) & 0xF) * 10u       + (buf[0] & 0xF);
 }
 
-/** è¯» 3 å­—èŠ‚ BCDï¼ˆä½å­—èŠ‚åœ¨å‰ï¼‰è¿˜åŸä¸º uint32 */
+/** ¶Á 3 ×Ö½Ú BCD£¨µÍ×Ö½ÚÔÚÇ°£©»¹Ô­Îª uint32 */
 static uint32 pv_get_bcd24(const uint8 *buf)
 {
     return ((buf[2] >> 4) & 0xF) * 100000u + (buf[2] & 0xF) * 10000u +
@@ -192,10 +139,35 @@ static uint32 pv_get_bcd24(const uint8 *buf)
            ((buf[0] >> 4) & 0xF) * 10u     + (buf[0] & 0xF);
 }
 
+/* South Î´²É¼¯×Ö¶Î³£Îª 0xFF Ìî³äÖµ£¬ÕâÀïÍ³Ò»¹éÁã±ÜÃâ±àÂë³ÉÒì³£ BCD¡£ */
+static uint16 pv_sanitize_u16(uint16 v)
+{
+    return (v == 0xFFFFu) ? 0u : v;
+}
+
+static uint32 pv_sanitize_u32(uint32 v)
+{
+    if ((v == 0xFFFFFFFFu) || (v == 0x0000FFFFu))
+    {
+        return 0u;
+    }
+    return v;
+}
+
+static int16 pv_sanitize_s16(int16 v)
+{
+    return (v == -1) ? 0 : v;
+}
+
+static int32 pv_sanitize_s32(int32 v)
+{
+    return (v == -1) ? 0 : v;
+}
+
 /**
- * @brief  æ‰“å° PV_NORTH3_BIZ_MSG å…¨éƒ¨å­—æ®µï¼ˆHex æ–¹å¼ï¼Œæ–¹ä¾¿äººçœ¼æŸ¥çœ‹ï¼‰
- * @param label  æ ‡ç­¾ï¼ˆREQ / RESPï¼‰
- * @param msg    æ¶ˆæ¯æŒ‡é’ˆ
+ * @brief  ´òÓ¡ PV_NORTH3_BIZ_MSG È«²¿×Ö¶Î£¨Hex ·½Ê½£¬·½±ãÈËÑÛ²é¿´£©
+ * @param label  ±êÇ©£¨REQ / RESP£©
+ * @param msg    ÏûÏ¢Ö¸Õë
  */
 static void pv_dump_biz_msg(const char *label, const PV_NORTH3_BIZ_MSG *msg)
 {
@@ -210,17 +182,17 @@ static void pv_dump_biz_msg(const char *label, const PV_NORTH3_BIZ_MSG *msg)
 
     if (dump_len > 0)
     {
-        /* æ¯è¡Œæ‰“å° 16 å­—èŠ‚ Hex */
+        /* Ã¿ĞĞ´òÓ¡ 16 ×Ö½Ú Hex */
         for (i = 0; i < dump_len; i += 16)
         {
             uint8_t n = (dump_len - i < 16) ? (dump_len - i) : 16;
             uint8_t j;
-            /* ç”¨ç®€å•å¾ªç¯é€ä¸ªæ‰“å° â€” Inos_Print ä¸æ”¯æŒæ ¼å¼åŒ–ï¼Œç›´æ¥æ‰“ä½ç½®å’Œå€¼ */
+            /* ÓÃ¼òµ¥Ñ­»·Öğ¸ö´òÓ¡ ¡ª Inos_Print ²»Ö§³Ö¸ñÊ½»¯£¬Ö±½Ó´òÎ»ÖÃºÍÖµ */
             for (j = 0; j < n; j++)
             {
-                /* ç®€åŒ–ä¸ºæ¯å­—èŠ‚å•ç‹¬æ‰“å°: offset:val */
+                /* ¼ò»¯ÎªÃ¿×Ö½Úµ¥¶À´òÓ¡: offset:val */
             }
-            /* ç”±äº Inos_Print é™åˆ¶ï¼Œè¿™é‡Œç”¨ä¸€è¡Œæ‰“å°å‰8å­—èŠ‚çš„å…³é”®å€¼ */
+            /* ÓÉÓÚ Inos_Print ÏŞÖÆ£¬ÕâÀïÓÃÒ»ĞĞ´òÓ¡Ç°8×Ö½ÚµÄ¹Ø¼üÖµ */
             if (i == 0)
             {
                 Inos_Print("PV: [DUMP]   data[0~7] = %02X %02X %02X %02X %02X %02X %02X %02X",
@@ -247,9 +219,9 @@ static void pv_dump_biz_msg(const char *label, const PV_NORTH3_BIZ_MSG *msg)
 }
 
 /**
- * @brief  è·å– biz_cmd åç§°å­—ç¬¦ä¸²
- * @param cmd  ä¸šåŠ¡æŒ‡ä»¤æšä¸¾å€¼
- * @return åç§°å­—ç¬¦ä¸²ï¼ˆæ—¥å¿—ç”¨ï¼‰
+ * @brief  »ñÈ¡ biz_cmd Ãû³Æ×Ö·û´®
+ * @param cmd  ÒµÎñÖ¸ÁîÃ¶¾ÙÖµ
+ * @return Ãû³Æ×Ö·û´®£¨ÈÕÖ¾ÓÃ£©
  */
 static const char *biz_cmd_name(PV_NORTH3_BIZ_CMD_E cmd)
 {
@@ -275,11 +247,11 @@ static const char *biz_cmd_name(PV_NORTH3_BIZ_CMD_E cmd)
 }
 
 /**
- * @brief  æ‰“å°åº”ç­”æ•°æ®æ‘˜è¦
+ * @brief  ´òÓ¡Ó¦´ğÊı¾İÕªÒª
  *
- * æŒ‰ biz_cmd ç±»å‹è§£æ data[] å¹¶æ‰“å°å…¨éƒ¨å­—æ®µçš„å®é™…å€¼ã€‚
+ * °´ biz_cmd ÀàĞÍ½âÎö data[] ²¢´òÓ¡È«²¿×Ö¶ÎµÄÊµ¼ÊÖµ¡£
  *
- * @param resp  åº”ç­”æ¶ˆæ¯
+ * @param resp  Ó¦´ğÏûÏ¢
  */
 static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
 {
@@ -290,7 +262,7 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
                resp->msg_seq, resp->dev_no,
                biz_cmd_name(resp->biz_cmd), resp->biz_cmd, len);
 
-    /* ---- Hex å‰ 16 å­—èŠ‚ ---- */
+    /* ---- Hex Ç° 16 ×Ö½Ú ---- */
     if (len >= 1) {
         uint8_t n8 = (len < 8) ? len : 8;
         Inos_Print("PV:   data[0~%d]= %02X %02X %02X %02X %02X %02X %02X %02X",
@@ -309,14 +281,14 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
         Inos_Print("PV:   ... (%d bytes total, first 16 shown above)", len);
     }
 
-    /* ---- æŒ‰ cmd ç±»å‹è§£æå®é™…å€¼ ---- */
+    /* ---- °´ cmd ÀàĞÍ½âÎöÊµ¼ÊÖµ ---- */
     switch (resp->biz_cmd)
     {
         case PV_BIZ_CMD_GET_VOL_ABC:
             if (len >= 6) {
-                uint16 va = pv_get_bcd16(resp->data + 0);
+                uint16 vc = pv_get_bcd16(resp->data + 0);
                 uint16 vb = pv_get_bcd16(resp->data + 2);
-                uint16 vc = pv_get_bcd16(resp->data + 4);
+                uint16 va = pv_get_bcd16(resp->data + 4);
                 Inos_Print("PV:   => Va= %d.%dV  Vb= %d.%dV  Vc= %d.%dV",
                            va/10, va%10, vb/10, vb%10, vc/10, vc%10);
             }
@@ -324,9 +296,9 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
 
         case PV_BIZ_CMD_GET_CUR_ABC:
             if (len >= 9) {
-                uint32 ia = pv_get_bcd24(resp->data + 0);
+                uint32 ic = pv_get_bcd24(resp->data + 0);
                 uint32 ib = pv_get_bcd24(resp->data + 3);
-                uint32 ic = pv_get_bcd24(resp->data + 6);
+                uint32 ia = pv_get_bcd24(resp->data + 6);
                 Inos_Print("PV:   => Ia= %d.%02dA  Ib= %d.%02dA  Ic= %d.%02dA",
                            ia/100, ia%100, ib/100, ib%100, ic/100, ic%100);
             }
@@ -334,10 +306,10 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
 
         case PV_BIZ_CMD_GET_POW_ABC:
             if (len >= 16) {
-                uint32 pt = pv_get_bcd32(resp->data + 0);
-                uint32 pa = pv_get_bcd32(resp->data + 4);
-                uint32 pb = pv_get_bcd32(resp->data + 8);
-                uint32 pc = pv_get_bcd32(resp->data + 12);
+                uint32 pc = pv_get_bcd32(resp->data + 0);
+                uint32 pb = pv_get_bcd32(resp->data + 4);
+                uint32 pa = pv_get_bcd32(resp->data + 8);
+                uint32 pt = pv_get_bcd32(resp->data + 12);
                 Inos_Print("PV:   => P_total=%dW  Pa=%dW  Pb=%dW  Pc=%dW",
                            pt, pa, pb, pc);
             }
@@ -345,10 +317,10 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
 
         case PV_BIZ_CMD_GET_REPOW_ABC:
             if (len >= 16) {
-                uint32 qt = pv_get_bcd32(resp->data + 0);
-                uint32 qa = pv_get_bcd32(resp->data + 4);
-                uint32 qb = pv_get_bcd32(resp->data + 8);
-                uint32 qc = pv_get_bcd32(resp->data + 12);
+                uint32 qc = pv_get_bcd32(resp->data + 0);
+                uint32 qb = pv_get_bcd32(resp->data + 4);
+                uint32 qa = pv_get_bcd32(resp->data + 8);
+                uint32 qt = pv_get_bcd32(resp->data + 12);
                 Inos_Print("PV:   => Q_total=%dvar  Qa=%dvar  Qb=%dvar  Qc=%dvar",
                            qt, qa, qb, qc);
             }
@@ -356,10 +328,10 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
 
         case PV_BIZ_CMD_GET_POWFAC_ABC:
             if (len >= 8) {
-                uint16 pft = pv_get_bcd16(resp->data + 0);
-                uint16 pfa = pv_get_bcd16(resp->data + 2);
-                uint16 pfb = pv_get_bcd16(resp->data + 4);
-                uint16 pfc = pv_get_bcd16(resp->data + 6);
+                uint16 pfc = pv_get_bcd16(resp->data + 0);
+                uint16 pfb = pv_get_bcd16(resp->data + 2);
+                uint16 pfa = pv_get_bcd16(resp->data + 4);
+                uint16 pft = pv_get_bcd16(resp->data + 6);
                 Inos_Print("PV:   => PF_total=0.%03d  PFa=0.%03d  PFb=0.%03d  PFc=0.%03d",
                            pft, pfa, pfb, pfc);
             }
@@ -367,10 +339,10 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
 
         case PV_BIZ_CMD_GET_ALL_ABC:
             if (len >= 55) {
-                uint16 va  = pv_get_bcd16(resp->data + 0);
-                uint32 ia  = pv_get_bcd24(resp->data + 6);
-                uint32 p   = pv_get_bcd32(resp->data + 15);
-                uint16 pf  = pv_get_bcd16(resp->data + 47);
+                uint16 va  = pv_get_bcd16(resp->data + 4);
+                uint32 ia  = pv_get_bcd24(resp->data + 12);
+                uint32 p   = pv_get_bcd32(resp->data + 27);
+                uint16 pf  = pv_get_bcd16(resp->data + 53);
                 Inos_Print("PV:   => Va=%d.%dV  Ia=%d.%02dA  P=%dW  PF=0.%03d",
                            va/10, va%10, ia/100, ia%100, p, pf);
             }
@@ -503,93 +475,126 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
 }
 
 /**
- * @brief  æ ¸å¿ƒä¸šåŠ¡åˆ†å‘
+ * @brief  ºËĞÄÒµÎñ·Ö·¢
  *
- * åŒ—å‘å·²å°† 645 å¸§è½¬ä¸º biz_cmd å¹¶å¡«å…¥ PV_NORTH3_BIZ_REQ_MSGï¼Œ
- * æœ¬å‡½æ•°æŒ‰ biz_cmd åˆ†å‘ï¼š
- * - è¯»ï¼šä» g_inv_data[] å–æ•°æ®å¡«å…¥ resp->data[]ï¼Œè®¾ resp->data_len
- * - å†™ï¼šä» req->data[] å–å‚æ•°ï¼ŒDemo é˜¶æ®µä»…æ‰“å° (no-op)
+ * ±±ÏòÒÑ½« 645 Ö¡×ªÎª biz_cmd ²¢ÌîÈë PV_NORTH3_BIZ_REQ_MSG£¬
+ * ±¾º¯Êı°´ biz_cmd ·Ö·¢£º
+ * - ¶Á£º´Ó g_inv_data£¨ÓÉ PvSouth_GetInverterDataRW ÊµÊ±Í¬²½£©È¡Êı¾İ
+ * - Ğ´£º´Ó req->data[] È¡²ÎÊı
  *
- * @param req   åŒ—å‘ä¸šåŠ¡è¯·æ±‚æ¶ˆæ¯ (biz_cmd å·²è®¾ç½®)
- * @param resp  ä¸šåŠ¡åº”ç­”æ¶ˆæ¯ (è°ƒç”¨è€…æä¾›ç¼“å†²åŒºï¼Œç”±æœ¬å‡½æ•°å¡«å…… data_len + data[])
+ * dev_no ½ö×öºÏ·¨ĞÔĞ£Ñé£»Êµ¼ÊÄæ±äÆ÷ÇĞ»»ÓÉ SouthManage ²ãÍ¨¹ı PvSouth_SetDevAddr Íê³É¡£
+ *
+ * @param req   ±±ÏòÒµÎñÇëÇóÏûÏ¢ (biz_cmd ÒÑÉèÖÃ)
+ * @param resp  ÒµÎñÓ¦´ğÏûÏ¢ (µ÷ÓÃÕßÌá¹©»º³åÇø£¬ÓÉ±¾º¯ÊıÌî³ä data_len + data[])
  */
 void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
                             PV_NORTH3_BIZ_RESP_MSG *resp)
 {
     PV_NORTH3_BIZ_CMD_E cmd = req->biz_cmd;
-    uint8_t dev_idx;
-    PvInverterData_t *inv;
+    PvInverterData_t *inv = &g_inv_data;
+    uint16 v_a, v_b, v_c;
+    uint32 i_a, i_b, i_c;
+    int32 p_total, p_a, p_b, p_c;
+    int32 q_total, q_a, q_b, q_c;
+    int16 pf_total, pf_a, pf_b, pf_c;
 
-    /* åˆå§‹åŒ–åº”ç­”ï¼šæ‹·è´è¯·æ±‚å¤´å­—æ®µï¼Œåç»­åªæ”¹ data_len å’Œ data[] */
+    /* ³õÊ¼»¯Ó¦´ğ£º¿½±´ÇëÇóÍ·×Ö¶Î£¬ºóĞøÖ»¸Ä data_len ºÍ data[] */
     memset(resp, 0, sizeof(PV_NORTH3_BIZ_RESP_MSG));
     resp->msg_seq = req->msg_seq;
     resp->dev_no  = req->dev_no;
     resp->biz_cmd = cmd;
 
-    dev_idx = req->dev_no;
-    if (dev_idx == PV_NORTH3_DEV_ALL)
+    v_a = pv_sanitize_u16(inv->uPhaseA);
+    v_b = pv_sanitize_u16(inv->uPhaseB);
+    v_c = pv_sanitize_u16(inv->uPhaseC);
+
+    i_a = pv_sanitize_u32((uint32)inv->iPhaseA);
+    i_b = pv_sanitize_u32((uint32)inv->iPhaseB);
+    i_c = pv_sanitize_u32((uint32)inv->iPhaseC);
+
+    p_total = pv_sanitize_s32(inv->totalActivePower);
+    p_a = pv_sanitize_s32((inv->activePowerA == -1) ? p_total : inv->activePowerA);
+    p_b = pv_sanitize_s32((inv->activePowerB == -1) ? p_total : inv->activePowerB);
+    p_c = pv_sanitize_s32((inv->activePowerC == -1) ? p_total : inv->activePowerC);
+
+    q_total = pv_sanitize_s32(inv->totalReactivePower);
+    q_a = pv_sanitize_s32((inv->reactivePowerA == -1) ? q_total : inv->reactivePowerA);
+    q_b = pv_sanitize_s32((inv->reactivePowerB == -1) ? q_total : inv->reactivePowerB);
+    q_c = pv_sanitize_s32((inv->reactivePowerC == -1) ? q_total : inv->reactivePowerC);
+
+    pf_total = pv_sanitize_s16(inv->totalPowerFactor);
+    pf_a = pv_sanitize_s16((inv->powerFactorA == -1) ? pf_total : inv->powerFactorA);
+    pf_b = pv_sanitize_s16((inv->powerFactorB == -1) ? pf_total : inv->powerFactorB);
+    pf_c = pv_sanitize_s16((inv->powerFactorC == -1) ? pf_total : inv->powerFactorC);
+
+    /* dev_no ºÏ·¨ĞÔĞ£Ñé£¨È«¾ÖÖ¸ÁîÈç GET_M/SET_M ²»ÊÜ dev_no ÏŞÖÆ£© */
     {
-        resp->biz_cmd = PV_BIZ_CMD_NONE;
-        Inos_Print("PV: dev_no=0xFF (all) not supported in demo");
-        return;
+        uint8_t dv = req->dev_no;
+        if (cmd != PV_BIZ_CMD_GET_M && cmd != PV_BIZ_CMD_SET_M)
+        {
+            if (dv == PV_NORTH3_DEV_ALL)
+            {
+                resp->biz_cmd = PV_BIZ_CMD_NONE;
+                Inos_Print("PV: dev_no=0xFF (all) not supported");
+                return;
+            }
+            if (dv < PV_NORTH3_DEV_MIN || dv > PV_NORTH3_DEV_MAX)
+            {
+                resp->biz_cmd = PV_BIZ_CMD_NONE;
+                Inos_Print("PV: invalid dev_no=%d", dv);
+                return;
+            }
+        }
     }
-    if (dev_idx < PV_NORTH3_DEV_MIN || dev_idx > PV_NORTH3_DEV_MAX)
-    {
-        resp->biz_cmd = PV_BIZ_CMD_NONE;
-        Inos_Print("PV: invalid dev_no=%d", dev_idx);
-        return;
-    }
-    dev_idx -= 1;
-    inv = &g_inv_data[dev_idx];
 
     switch (cmd)
     {
-        /* ---- å˜é‡ç±»ï¼šè¯»å®æ—¶æ•°æ® ---- */
+        /* ---- ±äÁ¿Àà£º¶ÁÊµÊ±Êı¾İ ---- */
 
         case PV_BIZ_CMD_GET_VOL_ABC:
         {
-            pv_put_bcd16(resp->data + 0, inv->uPhaseA);
-            pv_put_bcd16(resp->data + 2, inv->uPhaseB);
-            pv_put_bcd16(resp->data + 4, inv->uPhaseC);
+            pv_put_bcd16(resp->data + 0, v_c);
+            pv_put_bcd16(resp->data + 2, v_b);
+            pv_put_bcd16(resp->data + 4, v_a);
             resp->data_len = 6;
             break;
         }
 
         case PV_BIZ_CMD_GET_CUR_ABC:
         {
-            pv_put_bcd24(resp->data + 0, inv->iPhaseA);
-            pv_put_bcd24(resp->data + 3, inv->iPhaseB);
-            pv_put_bcd24(resp->data + 6, inv->iPhaseC);
+            pv_put_bcd24(resp->data + 0, i_c);
+            pv_put_bcd24(resp->data + 3, i_b);
+            pv_put_bcd24(resp->data + 6, i_a);
             resp->data_len = 9;
             break;
         }
 
         case PV_BIZ_CMD_GET_POW_ABC:
         {
-            pv_put_bcd32(resp->data + 0,  (uint32)inv->totalActivePower);
-            pv_put_bcd32(resp->data + 4,  (uint32)inv->activePowerA);
-            pv_put_bcd32(resp->data + 8,  (uint32)inv->activePowerB);
-            pv_put_bcd32(resp->data + 12, (uint32)inv->activePowerC);
+            pv_put_bcd32(resp->data + 0,  (uint32)p_c);
+            pv_put_bcd32(resp->data + 4,  (uint32)p_b);
+            pv_put_bcd32(resp->data + 8,  (uint32)p_a);
+            pv_put_bcd32(resp->data + 12, (uint32)p_total);
             resp->data_len = 16;
             break;
         }
 
         case PV_BIZ_CMD_GET_REPOW_ABC:
         {
-            pv_put_bcd32(resp->data + 0,  (uint32)inv->totalReactivePower);
-            pv_put_bcd32(resp->data + 4,  (uint32)inv->reactivePowerA);
-            pv_put_bcd32(resp->data + 8,  (uint32)inv->reactivePowerB);
-            pv_put_bcd32(resp->data + 12, (uint32)inv->reactivePowerC);
+            pv_put_bcd32(resp->data + 0,  (uint32)q_c);
+            pv_put_bcd32(resp->data + 4,  (uint32)q_b);
+            pv_put_bcd32(resp->data + 8,  (uint32)q_a);
+            pv_put_bcd32(resp->data + 12, (uint32)q_total);
             resp->data_len = 16;
             break;
         }
 
         case PV_BIZ_CMD_GET_POWFAC_ABC:
         {
-            pv_put_bcd16(resp->data + 0, (uint16)inv->totalPowerFactor);
-            pv_put_bcd16(resp->data + 2, (uint16)inv->powerFactorA);
-            pv_put_bcd16(resp->data + 4, (uint16)inv->powerFactorB);
-            pv_put_bcd16(resp->data + 6, (uint16)inv->powerFactorC);
+            pv_put_bcd16(resp->data + 0, (uint16)pf_c);
+            pv_put_bcd16(resp->data + 2, (uint16)pf_b);
+            pv_put_bcd16(resp->data + 4, (uint16)pf_a);
+            pv_put_bcd16(resp->data + 6, (uint16)pf_total);
             resp->data_len = 8;
             break;
         }
@@ -597,34 +602,31 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
         case PV_BIZ_CMD_GET_ALL_ABC:
         {
             uint8 *p = resp->data;
-            /* ç”µå‹ ABC: 3Ã—uint16 BCD = 6 bytes */
-            pv_put_bcd16(p + 0,  inv->uPhaseA);
-            pv_put_bcd16(p + 2,  inv->uPhaseB);
-            pv_put_bcd16(p + 4,  inv->uPhaseC);
-            /* ç”µæµ ABC: 3Ã—uint24 BCD = 9 bytes */
-            pv_put_bcd24(p + 6,  inv->iPhaseA);
-            pv_put_bcd24(p + 9,  inv->iPhaseB);
-            pv_put_bcd24(p + 12, inv->iPhaseC);
-            /* æœ‰åŠŸ ABC: 4Ã—int32 BCD = 16 bytes */
-            pv_put_bcd32(p + 15, (uint32)inv->totalActivePower);
-            pv_put_bcd32(p + 19, (uint32)inv->activePowerA);
-            pv_put_bcd32(p + 23, (uint32)inv->activePowerB);
-            pv_put_bcd32(p + 27, (uint32)inv->activePowerC);
-            /* æ— åŠŸ ABC: 4Ã—int32 BCD = 16 bytes */
-            pv_put_bcd32(p + 31, (uint32)inv->totalReactivePower);
-            pv_put_bcd32(p + 35, (uint32)inv->reactivePowerA);
-            pv_put_bcd32(p + 39, (uint32)inv->reactivePowerB);
-            pv_put_bcd32(p + 43, (uint32)inv->reactivePowerC);
-            /* åŠŸç‡å› æ•° ABC: 4Ã—int16 BCD = 8 bytes */
-            pv_put_bcd16(p + 47, (uint16)inv->totalPowerFactor);
-            pv_put_bcd16(p + 49, (uint16)inv->powerFactorA);
-            pv_put_bcd16(p + 51, (uint16)inv->powerFactorB);
-            pv_put_bcd16(p + 53, (uint16)inv->powerFactorC);
+            /* °´ÏÖ³¡¹¤¾ßĞ£ÑéË³Ğò£ºC, B, A */
+            pv_put_bcd16(p + 0,  v_c);
+            pv_put_bcd16(p + 2,  v_b);
+            pv_put_bcd16(p + 4,  v_a);
+            pv_put_bcd24(p + 6,  i_c);
+            pv_put_bcd24(p + 9,  i_b);
+            pv_put_bcd24(p + 12, i_a);
+            /* ÓĞ¹¦/ÎŞ¹¦/¹¦ÂÊÒòÊı°´ C, B, A, Total */
+            pv_put_bcd32(p + 15, (uint32)p_c);
+            pv_put_bcd32(p + 19, (uint32)p_b);
+            pv_put_bcd32(p + 23, (uint32)p_a);
+            pv_put_bcd32(p + 27, (uint32)p_total);
+            pv_put_bcd32(p + 31, (uint32)q_c);
+            pv_put_bcd32(p + 35, (uint32)q_b);
+            pv_put_bcd32(p + 39, (uint32)q_a);
+            pv_put_bcd32(p + 43, (uint32)q_total);
+            pv_put_bcd16(p + 47, (uint16)pf_c);
+            pv_put_bcd16(p + 49, (uint16)pf_b);
+            pv_put_bcd16(p + 51, (uint16)pf_a);
+            pv_put_bcd16(p + 53, (uint16)pf_total);
             resp->data_len = 55;
             break;
         }
 
-        /* ---- å‚æ•°ç±»ï¼šè¯»é…ç½®ï¼ˆDemo è¿”å›å›ºå®šå€¼ï¼‰ ---- */
+        /* ---- ²ÎÊıÀà£º¶ÁÅäÖÃ£¨Demo ·µ»Ø¹Ì¶¨Öµ£© ---- */
 
         case PV_BIZ_CMD_GET_RUN_STATUS:
             resp->data[0] = 0;
@@ -671,7 +673,7 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
             resp->data_len = 5;
             break;
 
-        /* ---- å‚æ•°ç±»ï¼šå†™é…ç½®ï¼ˆDemo ä»…æ‰“å°ï¼Œno-opï¼‰ ---- */
+        /* ---- ²ÎÊıÀà£ºĞ´ÅäÖÃ£¨Demo ½ö´òÓ¡£¬no-op£© ---- */
 
         case PV_BIZ_CMD_SET_RUN_STATUS:
             if (req->data_len >= 1)
@@ -688,7 +690,7 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
             resp->data_len = 0;
             break;
 
-        /* ---- äº‹ä»¶ç±»ï¼šDemo è¿”å›ç©ºè®°å½• ---- */
+        /* ---- ÊÂ¼şÀà£ºDemo ·µ»Ø¿Õ¼ÇÂ¼ ---- */
 
         case PV_BIZ_CMD_GET_SWITCH_EVENT_COUNT:
         case PV_BIZ_CMD_GET_ACT_POW_EVENT_COUNT:
@@ -704,7 +706,7 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
             resp->data_len = 64;
             break;
 
-        /* ---- æœªåŒ¹é… ---- */
+        /* ---- Î´Æ¥Åä ---- */
 
         case PV_BIZ_CMD_NONE:
         default:
@@ -718,21 +720,21 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
 
 #if PV_DEMO_ENABLE
 /* ============================================================================
- *  Demo è‡ªå‘è‡ªæ”¶
+ *  Demo ×Ô·¢×ÔÊÕ
  *
- *  æ„é€  PV_NORTH3_BIZ_REQ_MSG (biz_cmd ç›´æ¥è®¾ç½®)
- *  â†’ ç›´æ¥è°ƒç”¨ pv_north3_biz_dispatch() åˆ†å‘å¤„ç†
- *  â†’ æ‰“å° â†’ Common_MsgList_Send åº”ç­”åˆ°åŒ—å‘
+ *  ¹¹Ôì PV_NORTH3_BIZ_REQ_MSG (biz_cmd Ö±½ÓÉèÖÃ)
+ *  ¡ú Ö±½Óµ÷ÓÃ pv_north3_biz_dispatch() ·Ö·¢´¦Àí
+ *  ¡ú ´òÓ¡ ¡ú Common_MsgList_Send Ó¦´ğµ½±±Ïò
  * ============================================================================ */
 
-/** Demo æµ‹è¯•æ¡ç›®ï¼šbiz_cmd + dev_no */
+/** Demo ²âÊÔÌõÄ¿£ºbiz_cmd + dev_no */
 typedef struct {
-    PV_NORTH3_BIZ_CMD_E cmd;     /**< ä¸šåŠ¡æŒ‡ä»¤ */
-    uint8_t             dev_no;  /**< è®¾å¤‡å· 1~12 */
-    const char         *desc;    /**< æè¿°æ ‡ç­¾ */
+    PV_NORTH3_BIZ_CMD_E cmd;     /**< ÒµÎñÖ¸Áî */
+    uint8_t             dev_no;  /**< Éè±¸ºÅ 1~12 */
+    const char         *desc;    /**< ÃèÊö±êÇ© */
 } demo_test_item_t;
 
-/** Demo æµ‹è¯•åºåˆ— */
+/** Demo ²âÊÔĞòÁĞ */
 static demo_test_item_t demo_test_list[] = {
     { PV_BIZ_CMD_GET_VOL_ABC,      1, "Inv1 Voltage"        },
     { PV_BIZ_CMD_GET_CUR_ABC,      1, "Inv1 Current"        },
@@ -750,14 +752,14 @@ static demo_test_item_t demo_test_list[] = {
 #define DEMO_TEST_CNT  (sizeof(demo_test_list) / sizeof(demo_test_list[0]))
 
 /**
- * @brief  Demoï¼šæ„é€  PV_NORTH3_BIZ_REQ_MSG å¹¶ç›´æ¥åˆ†å‘å¤„ç†
+ * @brief  Demo£º¹¹Ôì PV_NORTH3_BIZ_REQ_MSG ²¢Ö±½Ó·Ö·¢´¦Àí
  *
- * å½“ä»»åŠ¡ä¸»å¾ªç¯è¶…æ—¶æ— çœŸå®æ¶ˆæ¯æ—¶è°ƒç”¨ï¼Œå½¢æˆè‡ªå‘è‡ªæ”¶é—­ç¯ã€‚
- * æ„é€ è¯·æ±‚ â†’ ä¸šåŠ¡åˆ†å‘ â†’ æ‰“å°åº”ç­” â†’ Common_MsgList_Send å‘é€åº”ç­”åˆ°åŒ—å‘ã€‚
- * åŒäº‹çš„ NorthCommu éƒ¨ç½²åçœŸå®æ¶ˆæ¯æŒç»­åˆ°è¾¾ï¼Œè¶…æ—¶ä¸å†è§¦å‘ï¼Œè‡ªåŠ¨é€€å‡º Demoã€‚
+ * µ±ÈÎÎñÖ÷Ñ­»·³¬Ê±ÎŞÕæÊµÏûÏ¢Ê±µ÷ÓÃ£¬ĞÎ³É×Ô·¢×ÔÊÕ±Õ»·¡£
+ * ¹¹ÔìÇëÇó ¡ú ÒµÎñ·Ö·¢ ¡ú ´òÓ¡Ó¦´ğ ¡ú Common_MsgList_Send ·¢ËÍÓ¦´ğµ½±±Ïò¡£
+ * Í¬ÊÂµÄ NorthCommu ²¿ÊğºóÕæÊµÏûÏ¢³ÖĞøµ½´ï£¬³¬Ê±²»ÔÙ´¥·¢£¬×Ô¶¯ÍË³ö Demo¡£
  *
- * @param p_test_idx  å½“å‰æµ‹è¯•ç´¢å¼•ï¼ˆè¾“å…¥è¾“å‡ºï¼‰
- * @param p_seq       æ¶ˆæ¯åºåˆ—å·ï¼ˆè¾“å…¥è¾“å‡ºï¼Œé€’å¢ï¼‰
+ * @param p_test_idx  µ±Ç°²âÊÔË÷Òı£¨ÊäÈëÊä³ö£©
+ * @param p_seq       ÏûÏ¢ĞòÁĞºÅ£¨ÊäÈëÊä³ö£¬µİÔö£©
  */
 static void pv_demo_send_request(uint8_t *p_test_idx, uint8_t *p_seq)
 {
@@ -776,7 +778,7 @@ static void pv_demo_send_request(uint8_t *p_test_idx, uint8_t *p_seq)
                item->desc, biz_cmd_name(item->cmd), item->cmd,
                item->dev_no, req.msg_seq);
 
-    /* ç›´æ¥ä¸šåŠ¡åˆ†å‘ï¼ˆDemo æ— éœ€é€šè¿‡æ¶ˆæ¯é˜Ÿåˆ—è‡ªå‘è‡ªæ”¶ï¼‰ */
+    /* Ö±½ÓÒµÎñ·Ö·¢£¨Demo ÎŞĞèÍ¨¹ıÏûÏ¢¶ÓÁĞ×Ô·¢×ÔÊÕ£© */
     pv_north3_biz_dispatch(&req, &resp);
     pv_dump_biz_msg("RESP", (const PV_NORTH3_BIZ_MSG *)&resp);
 
@@ -789,7 +791,7 @@ static void pv_demo_send_request(uint8_t *p_test_idx, uint8_t *p_seq)
         Inos_Print("PV: --- NACK (cmd not supported)");
     }
 
-    /* é€šè¿‡ Common_MsgList å‘é€åº”ç­”åˆ°åŒ—å‘ */
+    /* Í¨¹ı Common_MsgList ·¢ËÍÓ¦´ğµ½±±Ïò */
     ret = Common_MsgList_Send(COM_ID_NORTH,
                               (void *)&resp,
                               sizeof(PV_NORTH3_BIZ_RESP_MSG));
@@ -813,13 +815,13 @@ static void pv_demo_send_request(uint8_t *p_test_idx, uint8_t *p_seq)
 
 
 /* ============================================================================
- *  ä»»åŠ¡ä¸»å¾ªç¯
+ *  ÈÎÎñÖ÷Ñ­»·
  *
- *  Common_MsgList_Receive éé˜»å¡è½®è¯¢ â†’ æ”¶åˆ°åˆ™ dispatch+æ‰“å°+åº”ç­”
- *  â†’ è¶…æ—¶ 3 ç§’åˆ™ Demo è‡ªå‘ â†’ å–‚ç‹— â†’ Inos_Task_DelayMs(100) é˜²å¿™ç­‰å¾…
+ *  Common_MsgList_Receive ·Ç×èÈûÂÖÑ¯ ¡ú ÊÕµ½Ôò dispatch+´òÓ¡+Ó¦´ğ
+ *  ¡ú Ã¿ÂÖÍ¬²½ PvSouth_GetInverterDataRW() ¸üĞÂ g_inv_data
+ *  ¡ú Î¹¹· ¡ú Inos_Task_DelayMs(100) ·ÀÃ¦µÈ´ı
  *
- *  åŒäº‹å¯¹æ¥å‰ï¼šè¶…æ—¶è§¦å‘ Demoï¼Œè‡ªå‘è‡ªæ”¶é—­ç¯éªŒè¯æ¡†æ¶
- *  åŒäº‹å¯¹æ¥åï¼šçœŸå®æ¶ˆæ¯æŒç»­åˆ°è¾¾ï¼Œè¶…æ—¶ä¸å†å‘ç”Ÿï¼Œæ— ç¼åˆ‡æ¢
+ *  Demo ÒÑ¹Ø±Õ£¨PV_DEMO_ENABLE=0£©£¬ÓÉ SouthManage Í¨¹ı Modbus ²É¼¯Äæ±äÆ÷Êı¾İ¡£
  * ============================================================================ */
 
 void Task_Photovoltaic_Func(void *pvParameters)
@@ -836,11 +838,14 @@ void Task_Photovoltaic_Func(void *pvParameters)
     uint8_t  seq          = 0;
     uint8_t  demo_printed = 0;
     uint64_t last_demo_ms;
-#endif
 
     pv_inv_data_init();
+#endif
 
     Inos_Print("PV_App: Photovoltaic task started (North3 framework)");
+
+    /* ÉÏµç³õÊ¼»¯Äæ±äÆ÷Êı¾İÈ«Áã */
+    memset(&g_inv_data, 0, sizeof(g_inv_data));
 
 #if PV_DEMO_ENABLE
     last_demo_ms = Inos_MsCount_Get();
@@ -848,6 +853,15 @@ void Task_Photovoltaic_Func(void *pvParameters)
 
     while (1)
     {
+        /* ´Ó SouthManage ÖĞ¼ä²ãÍ¬²½Äæ±äÆ÷ÊµÊ±Êı¾İ */
+        {
+            const PvInverterData_t *pSrc = PvSouth_GetInverterDataRW();
+            if (pSrc != NULL)
+            {
+                memcpy(&g_inv_data, pSrc, sizeof(g_inv_data));
+            }
+        }
+
         source_id = 0;
         recv_len  = 0;
         memset(&req, 0, sizeof(req));
@@ -879,7 +893,7 @@ void Task_Photovoltaic_Func(void *pvParameters)
                 Inos_Print("PV: --- NACK (cmd not supported)");
             }
 
-            /* é€šè¿‡ Common_MsgList å‘é€åº”ç­”åˆ°åŒ—å‘ */
+            /* Í¨¹ı Common_MsgList ·¢ËÍÓ¦´ğµ½±±Ïò */
             status = Common_MsgList_Send(source_id,
                                          (void *)&resp,
                                          sizeof(PV_NORTH3_BIZ_RESP_MSG));
@@ -893,14 +907,14 @@ void Task_Photovoltaic_Func(void *pvParameters)
             }
 
 #if PV_DEMO_ENABLE
-            /* æ”¶åˆ°çœŸå®æ¶ˆæ¯ï¼Œé‡ç½® Demo è®¡æ—¶å™¨ */
+            /* ÊÕµ½ÕæÊµÏûÏ¢£¬ÖØÖÃ Demo ¼ÆÊ±Æ÷ */
             last_demo_ms = Inos_MsCount_Get();
 #endif
         }
 #if PV_DEMO_ENABLE
         else
         {
-            /* è¶…æ—¶ 3 ç§’æ— çœŸå®æ¶ˆæ¯ â†’ è§¦å‘ Demo è‡ªå‘è‡ªæ”¶ */
+            /* ³¬Ê± 3 ÃëÎŞÕæÊµÏûÏ¢ ¡ú ´¥·¢ Demo ×Ô·¢×ÔÊÕ */
             uint64_t now = Inos_MsCount_Get();
             if ((now - last_demo_ms) >= 3000)
             {
@@ -921,6 +935,6 @@ void Task_Photovoltaic_Func(void *pvParameters)
 
         Inos_Comp_TaskWdt_Reset();
         Inos_App_Event_Proc(&App_Event_Proc);
-        Inos_Task_DelayMs(100);   /* é˜²æ­¢å¿™ç­‰å¾…ï¼Œ100ms è½®è¯¢é—´éš” */
+        Inos_Task_DelayMs(100);   /* ·ÀÖ¹Ã¦µÈ´ı£¬100ms ÂÖÑ¯¼ä¸ô */
     }
 }
