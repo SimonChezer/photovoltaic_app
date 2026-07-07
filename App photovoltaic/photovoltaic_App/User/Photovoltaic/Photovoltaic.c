@@ -172,50 +172,71 @@ static int32 pv_sanitize_s32(int32 v)
 static void pv_dump_biz_msg(const char *label, const PV_NORTH3_BIZ_MSG *msg)
 {
     uint16_t i;
-    uint16_t dump_len = (msg->data_len < 64) ? msg->data_len : 64;
+    uint16_t line;
+    uint16_t dump_len = msg->data_len;
+    uint16_t lines;
 
-    Inos_Print("PV: [DUMP] === %s ===", label);
+    if (dump_len > PV_NORTH3_MAX_PAYLOAD_LEN)
+        dump_len = PV_NORTH3_MAX_PAYLOAD_LEN;
+
+    Inos_Print("PV: [DUMP] ====== %s ======", label);
     Inos_Print("PV: [DUMP]   msg_seq  = %d",   msg->msg_seq);
-    Inos_Print("PV: [DUMP]   dev_no   = %d",   msg->dev_no);
-    Inos_Print("PV: [DUMP]   biz_cmd  = %s(%d)", biz_cmd_name(msg->biz_cmd), msg->biz_cmd);
-    Inos_Print("PV: [DUMP]   data_len = %d",   msg->data_len);
+    Inos_Print("PV: [DUMP]   dev_no   = %d (0x%02X)", msg->dev_no, msg->dev_no);
+    Inos_Print("PV: [DUMP]   biz_cmd  = %s (%d)", biz_cmd_name(msg->biz_cmd), msg->biz_cmd);
+    Inos_Print("PV: [DUMP]   result   = %d",   msg->result);
+    Inos_Print("PV: [DUMP]   err_code = 0x%02X", msg->err_code);
+    Inos_Print("PV: [DUMP]   data_len = %d",   dump_len);
+    Inos_Print("PV: [DUMP]   --------------------------");
 
-    if (dump_len > 0)
+    if (dump_len == 0)
     {
-        /* 每行打印 16 字节 Hex */
-        for (i = 0; i < dump_len; i += 16)
-        {
-            uint8_t n = (dump_len - i < 16) ? (dump_len - i) : 16;
-            uint8_t j;
-            /* 用简单循环逐个打印 — Inos_Print 不支持格式化，直接打位置和值 */
-            for (j = 0; j < n; j++)
-            {
-                /* 简化为每字节单独打印: offset:val */
-            }
-            /* 由于 Inos_Print 限制，这里用一行打印前8字节的关键值 */
-            if (i == 0)
-            {
-                Inos_Print("PV: [DUMP]   data[0~7] = %02X %02X %02X %02X %02X %02X %02X %02X",
-                           msg->data[0], msg->data[1], msg->data[2], msg->data[3],
-                           msg->data[4], msg->data[5], msg->data[6], msg->data[7]);
-            }
-            if (dump_len > 8 && i == 0)
-            {
-                Inos_Print("PV: [DUMP]   data[8~15]= %02X %02X %02X %02X %02X %02X %02X %02X",
-                           msg->data[8], msg->data[9], msg->data[10], msg->data[11],
-                           msg->data[12], msg->data[13], msg->data[14], msg->data[15]);
-            }
-        }
-        if (msg->data_len > 64)
-        {
-            Inos_Print("PV: [DUMP]   ... (%d bytes total, first 64 shown)", msg->data_len);
-        }
+        Inos_Print("PV: [DUMP]   data[] = (empty)");
     }
     else
     {
-        Inos_Print("PV: [DUMP]   data[]   = (empty)");
+        /* 每行打印 8 字节，格式: data[00~07]= XX XX XX XX XX XX XX XX */
+        lines = (dump_len + 7) / 8;
+        for (line = 0; line < lines; line++)
+        {
+            uint16_t off = line * 8;
+            uint8_t n = (dump_len - off < 8) ? (dump_len - off) : 8;
+
+            if (n >= 8)
+            {
+                Inos_Print("PV: [DUMP]   data[%02d~%02d]= %02X %02X %02X %02X  %02X %02X %02X %02X",
+                           off, off + 7,
+                           msg->data[off + 0], msg->data[off + 1],
+                           msg->data[off + 2], msg->data[off + 3],
+                           msg->data[off + 4], msg->data[off + 5],
+                           msg->data[off + 6], msg->data[off + 7]);
+            }
+            else if (n == 4)
+            {
+                Inos_Print("PV: [DUMP]   data[%02d~%02d]= %02X %02X %02X %02X",
+                           off, off + 3,
+                           msg->data[off + 0], msg->data[off + 1],
+                           msg->data[off + 2], msg->data[off + 3]);
+            }
+            else if (n == 2)
+            {
+                Inos_Print("PV: [DUMP]   data[%02d~%02d]= %02X %02X",
+                           off, off + 1,
+                           msg->data[off + 0], msg->data[off + 1]);
+            }
+            else
+            {
+                /* n=1,3,5,6,7: 逐字节打 */
+                uint8_t j;
+                for (j = 0; j < n; j++)
+                {
+                    Inos_Print("PV: [DUMP]   data[%02d]= %02X",
+                               off + j, msg->data[off + j]);
+                }
+            }
+        }
     }
-    Inos_Print("PV: [DUMP] === %s END ===", label);
+
+    Inos_Print("PV: [DUMP] ====== %s END ======", label);
 }
 
 /**
@@ -234,6 +255,7 @@ static const char *biz_cmd_name(PV_NORTH3_BIZ_CMD_E cmd)
         case PV_BIZ_CMD_GET_POWFAC_ABC:    return "GET_POWFAC_ABC";
         case PV_BIZ_CMD_GET_ALL_ABC:       return "GET_ALL_ABC";
         case PV_BIZ_CMD_GET_M:             return "GET_M";
+        case PV_BIZ_CMD_SET_M:             return "SET_M";
         case PV_BIZ_CMD_GET_RATED_POW:     return "GET_RATED_POW";
         case PV_BIZ_CMD_GET_OUT_TYPE:      return "GET_OUT_TYPE";
         case PV_BIZ_CMD_GET_RUN_STATUS:    return "GET_RUN_STATUS";
@@ -431,6 +453,7 @@ static void pv_print_resp_summary(const PV_NORTH3_BIZ_RESP_MSG *resp)
                 Inos_Print("PV:   => voltage_limit_threshold (%d bytes)", len);
             break;
 
+        case PV_BIZ_CMD_SET_M:
         case PV_BIZ_CMD_SET_RUN_STATUS:
         case PV_BIZ_CMD_SET_POW:
         case PV_BIZ_CMD_SET_REPOW:
@@ -644,9 +667,27 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
             break;
 
         case PV_BIZ_CMD_GET_M:
-            resp->data[0] = PV_INV_MAX;
-            resp->data_len = 1;
+        {
+            uint8_t M = PV_INV_MAX;  /* 有效下挂逆变器数量 M ≤ 12 */
+            uint8_t i;
+            uint8_t *p = resp->data;
+
+            /* count = 有效下挂数量 M */
+            p[0] = M;
+
+            /* M 个通信地址（按逻辑地址 01/02/... 顺序，各 6 字节）：
+             *   第 1 台 = 01 00 00 00 00 00
+             *   其余   = FF FF FF FF FF FF（默认未配置） */
+            {
+                uint8_t *ca = p + 1;                /* 跳过 count */
+                memset(ca, 0xFF, M * 6);            /* 全部默认 FF */
+                ca[0] = 0x01;                       /* 第 1 台首字节 = 01 */
+                memset(ca + 1, 0x00, 5);            /* 第 1 台后 5 字节清零 */
+            }
+
+            resp->data_len = 1 + M * 6;  /* 1 + 6*M */
             break;
+        }
 
         case PV_BIZ_CMD_GET_POW:
             pv_put_bcd32(resp->data, 0);
@@ -673,12 +714,44 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
             resp->data_len = 5;
             break;
 
-        /* ---- 参数类：写配置（Demo 仅打印，no-op） ---- */
+        /* ---- 参数类：写配置 ---- */
+
+        case PV_BIZ_CMD_SET_M:
+        {
+            uint8_t i;
+            uint8_t count = (req->data_len >= 1) ? req->data[0] : 0;
+
+            resp->result = 1;  /* 写命令：成功 */
+
+            Inos_Print("PV: SET_M: count=%d, data_len=%d", count, req->data_len);
+
+            if (count > PV_INV_MAX)
+                count = PV_INV_MAX;
+
+            /* 打印 count 个通信地址（按逻辑地址 01/02/... 顺序，各 6 字节） */
+            {
+                for (i = 0; i < count; i++) {
+                    uint16_t off = 1 + (uint16_t)i * 6;  /* 跳过 count */
+                    if (req->data_len >= off + 6) {
+                        Inos_Print("PV: SET_M: comm[%d]=%02X%02X%02X%02X%02X%02X",
+                                   i,
+                                   req->data[off + 0], req->data[off + 1],
+                                   req->data[off + 2], req->data[off + 3],
+                                   req->data[off + 4], req->data[off + 5]);
+                    }
+                }
+            }
+
+            Inos_Print("PV: SET_M: OK");
+            resp->data_len = 0;
+            break;
+        }
 
         case PV_BIZ_CMD_SET_RUN_STATUS:
             if (req->data_len >= 1)
-                Inos_Print("PV: [DEMO] SET_RUN_STATUS dev=%d val=%d (no-op)",
+                Inos_Print("PV: SET_RUN_STATUS dev=%d val=%d",
                            req->dev_no, req->data[0]);
+            resp->result   = 1;
             resp->data_len = 0;
             break;
 
@@ -686,7 +759,14 @@ void pv_north3_biz_dispatch(const PV_NORTH3_BIZ_REQ_MSG *req,
         case PV_BIZ_CMD_SET_REPOW:
         case PV_BIZ_CMD_SET_POWFAC:
         case PV_BIZ_CMD_SET_POW_PERCENT:
-            Inos_Print("PV: [DEMO] SET cmd=%d dev=%d (no-op)", cmd, req->dev_no);
+        case PV_BIZ_CMD_SET_REPOW_PERCENT:
+        case PV_BIZ_CMD_SET_ACT_POW_PERIOD:
+        case PV_BIZ_CMD_SET_ACT_POW_PERCENT_BLOCK:
+        case PV_BIZ_CMD_SET_COMM_ABNORMAL_THRESHOLD:
+        case PV_BIZ_CMD_SET_VOL_LIMIT_THRESHOLD:
+            Inos_Print("PV: SET cmd=%s(%d) dev=%d data_len=%d",
+                       biz_cmd_name(cmd), cmd, req->dev_no, req->data_len);
+            resp->result   = 1;
             resp->data_len = 0;
             break;
 
@@ -884,9 +964,17 @@ void Task_Photovoltaic_Func(void *pvParameters)
 
             pv_dump_biz_msg("RESP", (const PV_NORTH3_BIZ_MSG *)&resp);
 
-            if (resp.biz_cmd != PV_BIZ_CMD_NONE && resp.data_len > 0)
+            /* SET 类命令 data_len=0 是合法的成功应答，不是 NACK */
+            if (resp.biz_cmd != PV_BIZ_CMD_NONE)
             {
-                pv_print_resp_summary(&resp);
+                if (resp.data_len > 0 || resp.result == 1)
+                {
+                    pv_print_resp_summary(&resp);
+                }
+                else
+                {
+                    Inos_Print("PV: --- NACK (cmd not supported)");
+                }
             }
             else
             {

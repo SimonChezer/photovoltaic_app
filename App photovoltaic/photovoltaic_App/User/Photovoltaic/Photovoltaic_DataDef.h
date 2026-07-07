@@ -1,11 +1,11 @@
 /**
  ******************************************************************************
  * @file    Photovoltaic_DataDef.h
- * @brief   å…‰ä¼æ•°æ®æ ‡è¯†(DI) â€” æ•°æ®ç»“æ„ç›´æ¥æ˜ å°„ (ä¾æ®åè®®é™„å½•E)
+ * @brief   ¹â·üÊı¾İ±êÊ¶(DI) ¡ª Êı¾İ½á¹¹Ö±½ÓÓ³Éä (ÒÀ¾İĞ­Òé¸½Â¼E)
  *
- * ç”¨æ³•:
- *   Photovoltaic.c é‡Œæ”¶åˆ° DI, ç›´æ¥ switch(DI) æ‰¾åˆ°å¯¹åº”ç»“æ„ä½“, è¯»å†™å³å¯.
- *   ä¸ç”¨æŸ¥è¡¨, ä¸ç”¨è·¯ç”±, ä¸€ä¸ª DI å¯¹åº”ä¸€ä¸ªç»“æ„ä½“.
+ * ÓÃ·¨:
+ *   Photovoltaic.c ÀïÊÕµ½ DI, Ö±½Ó switch(DI) ÕÒµ½¶ÔÓ¦½á¹¹Ìå, ¶ÁĞ´¼´¿É.
+ *   ²»ÓÃ²é±í, ²»ÓÃÂ·ÓÉ, Ò»¸ö DI ¶ÔÓ¦Ò»¸ö½á¹¹Ìå.
  ******************************************************************************
  */
 
@@ -14,152 +14,152 @@
 
 #include "Inos_Types.h"
 
-#define PV_INV_MAX   12   /* æœ€å¤š12å°é€†å˜å™¨ */
-#define PV_EVT_MAX   50   /* äº‹ä»¶æœ€å¤šå­˜50æ¡ */
-#define PV_SLOT_MAX  2    /* æ—¶æ®µè°ƒèŠ‚æœ€å¤š2ä¸ªæ—¶æ®µ */
+#define PV_INV_MAX   12   /* ×î¶à12Ì¨Äæ±äÆ÷ */
+#define PV_EVT_MAX   50   /* ÊÂ¼ş×î¶à´æ50Ìõ */
+#define PV_SLOT_MAX  2    /* Ê±¶Îµ÷½Ú×î¶à2¸öÊ±¶Î */
 
 /* ============================================================================
- *  å…¬å…±å°ç±»å‹
+ *  ¹«¹²Ğ¡ÀàĞÍ
  * ============================================================================ */
 
-/* BCDæ—¶é—´: YYMMDDhhmmss, 6å­—èŠ‚ */
+/* BCDÊ±¼ä: YYMMDDhhmmss, 6×Ö½Ú */
 typedef struct {
     uint8_t sec, min, hour, day, month, year;
 } PvTime_t;
 
-/* BCDæ—¶æ®µ: hhmm, 2å­—èŠ‚ */
+/* BCDÊ±¶Î: hhmm, 2×Ö½Ú */
 typedef struct {
     uint8_t min, hour;
 } PvSlot_t;
 
 /* ============================================================================
- *  02E6 å˜é‡ç±» â€” ä¸€ä¸ªç»“æ„ä½“å°±æ˜¯åè®®é‡Œä¸€ä¸ªæ•°æ®å—çš„å…¨éƒ¨å†…å®¹
+ *  02E6 ±äÁ¿Àà ¡ª Ò»¸ö½á¹¹Ìå¾ÍÊÇĞ­ÒéÀïÒ»¸öÊı¾İ¿éµÄÈ«²¿ÄÚÈİ
  * ============================================================================ */
 
-/* DI 02E60101~02E6010C: é€†å˜å™¨1~12 ç”µå‹æ•°æ®å— (6å­—èŠ‚) */
+/* DI 02E60101~02E6010C: Äæ±äÆ÷1~12 µçÑ¹Êı¾İ¿é (6×Ö½Ú) */
 typedef struct {
-    uint16_t Va;  /* Aç›¸ç”µå‹ XXX.X V */
-    uint16_t Vb;  /* Bç›¸ç”µå‹ XXX.X V */
-    uint16_t Vc;  /* Cç›¸ç”µå‹ XXX.X V */
+    uint16_t Va;  /* AÏàµçÑ¹ XXX.X V */
+    uint16_t Vb;  /* BÏàµçÑ¹ XXX.X V */
+    uint16_t Vc;  /* CÏàµçÑ¹ XXX.X V */
 } Di_02E601_Voltage_t;
 
-/* DI 02E60201~02E6020C: é€†å˜å™¨1~12 ç”µæµæ•°æ®å— (9å­—èŠ‚) */
+/* DI 02E60201~02E6020C: Äæ±äÆ÷1~12 µçÁ÷Êı¾İ¿é (9×Ö½Ú) */
 typedef struct {
-    uint8_t Ia[3];  /* Aç›¸ç”µæµ XXX.XXXX A */
-    uint8_t Ib[3];  /* Bç›¸ç”µæµ XXX.XXXX A */
-    uint8_t Ic[3];  /* Cç›¸ç”µæµ XXX.XXXX A */
+    uint8_t Ia[3];  /* AÏàµçÁ÷ XXX.XXXX A */
+    uint8_t Ib[3];  /* BÏàµçÁ÷ XXX.XXXX A */
+    uint8_t Ic[3];  /* CÏàµçÁ÷ XXX.XXXX A */
 } Di_02E602_Current_t;
 
-/* DI 02E60301~02E6030C: é€†å˜å™¨1~12 ç¬æ—¶æœ‰åŠŸåŠŸç‡ (16å­—èŠ‚) */
+/* DI 02E60301~02E6030C: Äæ±äÆ÷1~12 Ë²Ê±ÓĞ¹¦¹¦ÂÊ (16×Ö½Ú) */
 typedef struct {
-    uint32_t P_total;  /* ç¬æ—¶æ€»æœ‰åŠŸ XXX.XXXX kW, æœ€é«˜ä½æ­£è´Ÿ */
-    uint32_t Pa;       /* ç¬æ—¶Aæœ‰åŠŸ   XXX.XXXX kW */
-    uint32_t Pb;       /* ç¬æ—¶Bæœ‰åŠŸ   XXX.XXXX kW */
-    uint32_t Pc;       /* ç¬æ—¶Cæœ‰åŠŸ   XXX.XXXX kW */
+    uint32_t P_total;  /* Ë²Ê±×ÜÓĞ¹¦ XXX.XXXX kW, ×î¸ßÎ»Õı¸º */
+    uint32_t Pa;       /* Ë²Ê±AÓĞ¹¦   XXX.XXXX kW */
+    uint32_t Pb;       /* Ë²Ê±BÓĞ¹¦   XXX.XXXX kW */
+    uint32_t Pc;       /* Ë²Ê±CÓĞ¹¦   XXX.XXXX kW */
 } Di_02E603_ActivePower_t;
 
-/* DI 02E60401~02E6040C: é€†å˜å™¨1~12 ç¬æ—¶æ— åŠŸåŠŸç‡ (16å­—èŠ‚) */
+/* DI 02E60401~02E6040C: Äæ±äÆ÷1~12 Ë²Ê±ÎŞ¹¦¹¦ÂÊ (16×Ö½Ú) */
 typedef struct {
-    uint32_t Q_total;  /* ç¬æ—¶æ€»æ— åŠŸ XXX.XXXX kvar */
-    uint32_t Qa;       /* ç¬æ—¶Aæ— åŠŸ   XXX.XXXX kvar */
-    uint32_t Qb;       /* ç¬æ—¶Bæ— åŠŸ   XXX.XXXX kvar */
-    uint32_t Qc;       /* ç¬æ—¶Cæ— åŠŸ   XXX.XXXX kvar */
+    uint32_t Q_total;  /* Ë²Ê±×ÜÎŞ¹¦ XXX.XXXX kvar */
+    uint32_t Qa;       /* Ë²Ê±AÎŞ¹¦   XXX.XXXX kvar */
+    uint32_t Qb;       /* Ë²Ê±BÎŞ¹¦   XXX.XXXX kvar */
+    uint32_t Qc;       /* Ë²Ê±CÎŞ¹¦   XXX.XXXX kvar */
 } Di_02E604_ReactivePower_t;
 
-/* DI 02E60501~02E6050C: é€†å˜å™¨1~12 åŠŸç‡å› æ•° (8å­—èŠ‚) */
+/* DI 02E60501~02E6050C: Äæ±äÆ÷1~12 ¹¦ÂÊÒòÊı (8×Ö½Ú) */
 typedef struct {
-    uint16_t PF_total;  /* æ€»åŠŸç‡å› æ•° X.XXX */
-    uint16_t PFa;       /* Aç›¸åŠŸç‡å› æ•° X.XXX */
-    uint16_t PFb;       /* Bç›¸åŠŸç‡å› æ•° X.XXX */
-    uint16_t PFc;       /* Cç›¸åŠŸç‡å› æ•° X.XXX */
+    uint16_t PF_total;  /* ×Ü¹¦ÂÊÒòÊı X.XXX */
+    uint16_t PFa;       /* AÏà¹¦ÂÊÒòÊı X.XXX */
+    uint16_t PFb;       /* BÏà¹¦ÂÊÒòÊı X.XXX */
+    uint16_t PFc;       /* CÏà¹¦ÂÊÒòÊı X.XXX */
 } Di_02E605_PowerFactor_t;
 
-/* DI 02E60F01~02E60F0C: é€†å˜å™¨1~12 æ‰€æœ‰å˜é‡ (55å­—èŠ‚) */
+/* DI 02E60F01~02E60F0C: Äæ±äÆ÷1~12 ËùÓĞ±äÁ¿ (55×Ö½Ú) */
 typedef struct {
-    Di_02E601_Voltage_t      voltage;       /*  6 å­—èŠ‚ */
-    Di_02E602_Current_t      current;       /*  9 å­—èŠ‚ */
-    Di_02E603_ActivePower_t  active_power;  /* 16 å­—èŠ‚ */
-    Di_02E604_ReactivePower_t reactive_power; /* 16 å­—èŠ‚ */
-    Di_02E605_PowerFactor_t  power_factor;  /*  8 å­—èŠ‚ */
+    Di_02E601_Voltage_t      voltage;       /*  6 ×Ö½Ú */
+    Di_02E602_Current_t      current;       /*  9 ×Ö½Ú */
+    Di_02E603_ActivePower_t  active_power;  /* 16 ×Ö½Ú */
+    Di_02E604_ReactivePower_t reactive_power; /* 16 ×Ö½Ú */
+    Di_02E605_PowerFactor_t  power_factor;  /*  8 ×Ö½Ú */
 } Di_02E60F_AllVar_t;
 
-/* å†…å­˜é‡Œå­˜12å°é€†å˜å™¨çš„å®æ—¶æ•°æ®, åŒ—å‘æ¥è¯»ç›´æ¥ä»è¿™é‡Œå– */
+/* ÄÚ´æÀï´æ12Ì¨Äæ±äÆ÷µÄÊµÊ±Êı¾İ, ±±ÏòÀ´¶ÁÖ±½Ó´ÓÕâÀïÈ¡ */
 typedef struct {
-    uint8_t               valid_count;              /* å®é™…åœ¨çº¿çš„é€†å˜å™¨æ•° */
-    Di_02E60F_AllVar_t    inv[PV_INV_MAX];          /* é€†å˜å™¨1~12çš„æ‰€æœ‰å˜é‡ */
-    uint8_t               data_valid[PV_INV_MAX];   /* æ¯å°æ•°æ®æ˜¯å¦æœ‰æ•ˆ 1=æœ‰æ•ˆ */
+    uint8_t               valid_count;              /* Êµ¼ÊÔÚÏßµÄÄæ±äÆ÷Êı */
+    Di_02E60F_AllVar_t    inv[PV_INV_MAX];          /* Äæ±äÆ÷1~12µÄËùÓĞ±äÁ¿ */
+    uint8_t               data_valid[PV_INV_MAX];   /* Ã¿Ì¨Êı¾İÊÇ·ñÓĞĞ§ 1=ÓĞĞ§ */
 } PvRuntime_t;
 
 /* ============================================================================
- *  04E6 å‚æ•°ç±»
+ *  04E6 ²ÎÊıÀà
  * ============================================================================ */
 
-/* DI 04E60001: é€†å˜å™¨ç™½åå• (16å­—èŠ‚, æŒ‰åè®®åŸå§‹æ ¼å¼) */
+/* DI 04E60001: Äæ±äÆ÷°×Ãûµ¥
+ *   count(1) + comm_addr[M][6]£¨°´Âß¼­µØÖ·01/02/...Ë³ĞòÅÅÁĞ£¬M=count£© */
 typedef struct {
-    uint8_t  count;                            /* æœ‰æ•ˆä¸‹æŒ‚æ•°é‡ M */
-    uint8_t  logic_addr[PV_INV_MAX];           /* é€»è¾‘åœ°å€ 01~0C */
-    uint8_t  comm_addr[PV_INV_MAX][6];         /* 645æ ¼å¼é€šä¿¡åœ°å€ */
+    uint8_t  count;                            /* ÓĞĞ§ÏÂ¹ÒÊıÁ¿ M */
+    uint8_t  comm_addr[PV_INV_MAX][6];         /* 645¸ñÊ½Í¨ĞÅµØÖ· */
 } Di_04E600_WhiteList_t;
 
-/* DI 04E60101~04E601FF: é¢å®šæœ‰åŠŸåŠŸç‡ (4å­—èŠ‚), æ•°ç»„[12]å­˜12å° */
+/* DI 04E60101~04E601FF: ¶î¶¨ÓĞ¹¦¹¦ÂÊ (4×Ö½Ú), Êı×é[12]´æ12Ì¨ */
 typedef uint32_t Di_04E601_RatedActivePower_t;   /* XXXX.XXXX kW */
 
-/* DI 04E60201~04E602FF: é¢å®šæ— åŠŸåŠŸç‡ (4å­—èŠ‚) */
+/* DI 04E60201~04E602FF: ¶î¶¨ÎŞ¹¦¹¦ÂÊ (4×Ö½Ú) */
 typedef uint32_t Di_04E602_RatedReactivePower_t;  /* XXXX.XXXX kvar */
 
-/* DI 04E60301~04E603FF: è¾“å‡ºç±»å‹ (1å­—èŠ‚) */
-typedef uint8_t  Di_04E603_OutputType_t;          /* 0=å•ç›¸ 1=ä¸‰ç›¸ */
+/* DI 04E60301~04E603FF: Êä³öÀàĞÍ (1×Ö½Ú) */
+typedef uint8_t  Di_04E603_OutputType_t;          /* 0=µ¥Ïà 1=ÈıÏà */
 
-/* DI 04E60401~04E604FF: è¿è¡ŒçŠ¶æ€ (1å­—èŠ‚) */
-typedef uint8_t  Di_04E604_RunState_t;            /* 0=å¼€æœº 1=å…³æœº */
+/* DI 04E60401~04E604FF: ÔËĞĞ×´Ì¬ (1×Ö½Ú) */
+typedef uint8_t  Di_04E604_RunState_t;            /* 0=¿ª»ú 1=¹Ø»ú */
 
-/* DI 04E60501~04E605FF: æœ‰åŠŸåŠŸç‡è°ƒèŠ‚å€¼ (4å­—èŠ‚) */
+/* DI 04E60501~04E605FF: ÓĞ¹¦¹¦ÂÊµ÷½ÚÖµ (4×Ö½Ú) */
 typedef uint32_t Di_04E605_ActivePowerSet_t;      /* XXXX.XXXX kW */
 
-/* DI 04E60601~04E606FF: æ— åŠŸåŠŸç‡è°ƒèŠ‚å€¼ (4å­—èŠ‚) */
+/* DI 04E60601~04E606FF: ÎŞ¹¦¹¦ÂÊµ÷½ÚÖµ (4×Ö½Ú) */
 typedef uint32_t Di_04E606_ReactivePowerSet_t;    /* XXXX.XXXX kvar */
 
-/* DI 04E60701~04E607FF: åŠŸç‡å› æ•°è°ƒèŠ‚å€¼ (2å­—èŠ‚) */
+/* DI 04E60701~04E607FF: ¹¦ÂÊÒòÊıµ÷½ÚÖµ (2×Ö½Ú) */
 typedef uint16_t Di_04E607_PFSet_t;               /* X.XXX */
 
-/* DI 04E60801~04E608FF: æœ‰åŠŸç™¾åˆ†æ¯”è°ƒèŠ‚ (2å­—èŠ‚) */
+/* DI 04E60801~04E608FF: ÓĞ¹¦°Ù·Ö±Èµ÷½Ú (2×Ö½Ú) */
 typedef uint16_t Di_04E608_ActivePctSet_t;        /* XXX.X % */
 
-/* DI 04E60901~04E609FF: æ— åŠŸç™¾åˆ†æ¯”è°ƒèŠ‚ (2å­—èŠ‚) */
+/* DI 04E60901~04E609FF: ÎŞ¹¦°Ù·Ö±Èµ÷½Ú (2×Ö½Ú) */
 typedef uint16_t Di_04E609_ReactivePctSet_t;       /* XXX.X % */
 
-/* DI 04E60A01~04E60AFF: æ—¥å‘ç”µé‡ (4å­—èŠ‚) */
+/* DI 04E60A01~04E60AFF: ÈÕ·¢µçÁ¿ (4×Ö½Ú) */
 typedef uint32_t Di_04E60A_DailyGen_t;             /* XXXXXX.XX kWh */
 
-/* DI 04E60B01~04E60BFF: æœ‰åŠŸåŠŸç‡æ—¶æ®µè°ƒèŠ‚ (16å­—èŠ‚) */
+/* DI 04E60B01~04E60BFF: ÓĞ¹¦¹¦ÂÊÊ±¶Îµ÷½Ú (16×Ö½Ú) */
 typedef struct {
-    PvSlot_t  start[PV_SLOT_MAX];  /* æ—¶æ®µå¼€å§‹ hhmm */
-    PvSlot_t  end[PV_SLOT_MAX];    /* æ—¶æ®µç»“æŸ hhmm */
-    uint32_t  value[PV_SLOT_MAX];  /* è°ƒæ§å€¼ XXXX.XXXX kW */
+    PvSlot_t  start[PV_SLOT_MAX];  /* Ê±¶Î¿ªÊ¼ hhmm */
+    PvSlot_t  end[PV_SLOT_MAX];    /* Ê±¶Î½áÊø hhmm */
+    uint32_t  value[PV_SLOT_MAX];  /* µ÷¿ØÖµ XXXX.XXXX kW */
 } Di_04E60B_TimeSlotActive_t;
 
-/* DI 04E60C01~04E60CFF: æœ‰åŠŸç™¾åˆ†æ¯”æ—¶æ®µè°ƒèŠ‚ (12å­—èŠ‚) */
+/* DI 04E60C01~04E60CFF: ÓĞ¹¦°Ù·Ö±ÈÊ±¶Îµ÷½Ú (12×Ö½Ú) */
 typedef struct {
-    PvSlot_t  start[PV_SLOT_MAX];  /* æ—¶æ®µå¼€å§‹ hhmm */
-    PvSlot_t  end[PV_SLOT_MAX];    /* æ—¶æ®µç»“æŸ hhmm */
-    uint16_t  pct[PV_SLOT_MAX];    /* ç™¾åˆ†æ¯” XXX.X % */
+    PvSlot_t  start[PV_SLOT_MAX];  /* Ê±¶Î¿ªÊ¼ hhmm */
+    PvSlot_t  end[PV_SLOT_MAX];    /* Ê±¶Î½áÊø hhmm */
+    uint16_t  pct[PV_SLOT_MAX];    /* °Ù·Ö±È XXX.X % */
 } Di_04E60C_TimeSlotPct_t;
 
-/* DI 04E63001: é€šä¿¡å¼‚å¸¸äº‹ä»¶è§¦å‘é˜ˆå€¼ (9å­—èŠ‚) */
+/* DI 04E63001: Í¨ĞÅÒì³£ÊÂ¼ş´¥·¢ãĞÖµ (9×Ö½Ú) */
 typedef struct {
-    uint8_t  start[3];     /* ç›‘æµ‹èµ·å§‹ hhmmss BCD */
-    uint8_t  end[3];       /* ç›‘æµ‹ç»“æŸ hhmmss BCD */
-    uint16_t interval;     /* ç›‘æµ‹é—´éš” åˆ†é’Ÿ */
-    uint8_t  max_per_day;  /* æ—¥æœ€å¤§æ¬¡æ•° */
+    uint8_t  start[3];     /* ¼à²âÆğÊ¼ hhmmss BCD */
+    uint8_t  end[3];       /* ¼à²â½áÊø hhmmss BCD */
+    uint16_t interval;     /* ¼à²â¼ä¸ô ·ÖÖÓ */
+    uint8_t  max_per_day;  /* ÈÕ×î´ó´ÎÊı */
 } Di_04E630_CommThreshold_t;
 
-/* DI 04E63002: ç”µå‹è¶Šé™äº‹ä»¶è§¦å‘é˜ˆå€¼ (5å­—èŠ‚) */
+/* DI 04E63002: µçÑ¹Ô½ÏŞÊÂ¼ş´¥·¢ãĞÖµ (5×Ö½Ú) */
 typedef struct {
-    uint16_t threshold;    /* é˜ˆå€¼ NNN.N V */
-    uint8_t  duration[3];  /* æŒç»­æ—¶é—´ NNNNN ç§’ BCD */
+    uint16_t threshold;    /* ãĞÖµ NNN.N V */
+    uint8_t  duration[3];  /* ³ÖĞøÊ±¼ä NNNNN Ãë BCD */
 } Di_04E630_VoltThreshold_t;
 
-/* å‚æ•°å­˜ EEPROM, å…¨éƒ¨å‚æ•°æ”¾ä¸€èµ·æ–¹ä¾¿è¯»å†™ */
+/* ²ÎÊı´æ EEPROM, È«²¿²ÎÊı·ÅÒ»Æğ·½±ã¶ÁĞ´ */
 typedef struct {
     Di_04E600_WhiteList_t        whitelist;
     Di_04E601_RatedActivePower_t rated_active[PV_INV_MAX];
@@ -179,42 +179,42 @@ typedef struct {
 } PvParam_t;
 
 /* ============================================================================
- *  03E6 äº‹ä»¶ç±» â€” æ¯ç§äº‹ä»¶ä¸€ä¸ªç»“æ„ä½“
+ *  03E6 ÊÂ¼şÀà ¡ª Ã¿ÖÖÊÂ¼şÒ»¸ö½á¹¹Ìå
  * ============================================================================ */
 
-/* DI 03E60001~03E600FF: å¼€å…³æœºæ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•° (3å­—èŠ‚) */
+/* DI 03E60001~03E600FF: ¿ª¹Ø»ú¿ØÖÆÊÂ¼ş×Ü´ÎÊı (3×Ö½Ú) */
 typedef uint8_t Di_03E600_SwitchCount_t[3];
 
-/* DI 03E60101~03E60132: å¼€å…³æœºæ§åˆ¶äº‹ä»¶è®°å½• (ä¸Š1~50æ¬¡) */
+/* DI 03E60101~03E60132: ¿ª¹Ø»ú¿ØÖÆÊÂ¼ş¼ÇÂ¼ (ÉÏ1~50´Î) */
 typedef struct {
-    PvTime_t  occur_time;    /* å‘ç”Ÿæ—¶åˆ» */
-    PvTime_t  end_time;      /* ç»“æŸæ—¶åˆ» */
-    uint8_t   evt_type;      /* 0=å¼€æœº 1=å…³æœº */
-    uint8_t   result[PV_INV_MAX]; /* æ¯å°è°ƒæ§ç»“æœ 00æˆåŠŸ 01æœªè°ƒ 02å¤±è´¥ 03ä¸æ”¯æŒ 04å…¶ä»– */
+    PvTime_t  occur_time;    /* ·¢ÉúÊ±¿Ì */
+    PvTime_t  end_time;      /* ½áÊøÊ±¿Ì */
+    uint8_t   evt_type;      /* 0=¿ª»ú 1=¹Ø»ú */
+    uint8_t   result[PV_INV_MAX]; /* Ã¿Ì¨µ÷¿Ø½á¹û 00³É¹¦ 01Î´µ÷ 02Ê§°Ü 03²»Ö§³Ö 04ÆäËû */
 } Di_03E601_SwitchEvent_t;
 
-/* DI 03E60201~03E602FF: æœ‰åŠŸåŠŸç‡æ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•° (3å­—èŠ‚) */
+/* DI 03E60201~03E602FF: ÓĞ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼ş×Ü´ÎÊı (3×Ö½Ú) */
 typedef uint8_t Di_03E602_ActiveRegCount_t[3];
 
-/* DI 03E60301~03E60332: æœ‰åŠŸåŠŸç‡æ§åˆ¶äº‹ä»¶è®°å½• */
+/* DI 03E60301~03E60332: ÓĞ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼ş¼ÇÂ¼ */
 typedef struct {
     PvTime_t  occur_time;
     PvTime_t  end_time;
-    uint8_t   evt_type;      /* 0=åŠŸç‡å€¼ 1=ç™¾åˆ†æ¯” */
+    uint8_t   evt_type;      /* 0=¹¦ÂÊÖµ 1=°Ù·Ö±È */
     uint8_t   result[PV_INV_MAX];
-    uint32_t  value[PV_INV_MAX]; /* è°ƒæ§å€¼ kW æˆ– % */
+    uint32_t  value[PV_INV_MAX]; /* µ÷¿ØÖµ kW »ò % */
 } Di_03E603_ActiveRegEvent_t;
 
-/* DI 03E60401~03E604FF: æ— åŠŸåŠŸç‡æ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•° (3å­—èŠ‚) */
+/* DI 03E60401~03E604FF: ÎŞ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼ş×Ü´ÎÊı (3×Ö½Ú) */
 typedef uint8_t Di_03E604_ReactiveRegCount_t[3];
 
-/* DI 03E60501~03E60532: æ— åŠŸåŠŸç‡æ§åˆ¶äº‹ä»¶è®°å½• (åŒä¸Šç»“æ„, å¤ç”¨) */
+/* DI 03E60501~03E60532: ÎŞ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼ş¼ÇÂ¼ (Í¬ÉÏ½á¹¹, ¸´ÓÃ) */
 typedef Di_03E603_ActiveRegEvent_t Di_03E605_ReactiveRegEvent_t;
 
-/* DI 03E60601~03E606FF: åŠŸç‡å› æ•°æ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•° (3å­—èŠ‚) */
+/* DI 03E60601~03E606FF: ¹¦ÂÊÒòÊı¿ØÖÆÊÂ¼ş×Ü´ÎÊı (3×Ö½Ú) */
 typedef uint8_t Di_03E606_PFRegCount_t[3];
 
-/* DI 03E60701~03E60732: åŠŸç‡å› æ•°æ§åˆ¶äº‹ä»¶è®°å½• */
+/* DI 03E60701~03E60732: ¹¦ÂÊÒòÊı¿ØÖÆÊÂ¼ş¼ÇÂ¼ */
 typedef struct {
     PvTime_t  occur_time;
     PvTime_t  end_time;
@@ -223,53 +223,53 @@ typedef struct {
     uint16_t  pf_value[PV_INV_MAX];  /* X.XXX */
 } Di_03E607_PFRegEvent_t;
 
-/* DI 03E60801~03E608FF: æ—¶æ®µæ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•° (3å­—èŠ‚) */
+/* DI 03E60801~03E608FF: Ê±¶Î¿ØÖÆÊÂ¼ş×Ü´ÎÊı (3×Ö½Ú) */
 typedef uint8_t Di_03E608_TimeSlotRegCount_t[3];
 
-/* DI 03E60901~03E60932: æ—¶æ®µæ§åˆ¶äº‹ä»¶è®°å½• */
+/* DI 03E60901~03E60932: Ê±¶Î¿ØÖÆÊÂ¼ş¼ÇÂ¼ */
 typedef Di_03E603_ActiveRegEvent_t Di_03E609_TimeSlotRegEvent_t;
 
-/* DI 03E61100: ç”µå‹è¶Šé™äº‹ä»¶æ€»æ¬¡æ•° (3å­—èŠ‚) */
+/* DI 03E61100: µçÑ¹Ô½ÏŞÊÂ¼ş×Ü´ÎÊı (3×Ö½Ú) */
 typedef uint8_t Di_03E611_VoltLimitCount_t[3];
 
-/* DI 03E61101~03E61132: ç”µå‹è¶Šé™äº‹ä»¶è®°å½• */
+/* DI 03E61101~03E61132: µçÑ¹Ô½ÏŞÊÂ¼ş¼ÇÂ¼ */
 typedef struct {
     PvTime_t  occur_time;
     PvTime_t  end_time;
-    uint16_t  exceed_Va, exceed_Vb, exceed_Vc;   /* è¶Šé™ç”µå‹ XXX.X V */
-    uint16_t  recover_Va, recover_Vb, recover_Vc; /* æ¢å¤ç”µå‹ XXX.X V */
+    uint16_t  exceed_Va, exceed_Vb, exceed_Vc;   /* Ô½ÏŞµçÑ¹ XXX.X V */
+    uint16_t  recover_Va, recover_Vb, recover_Vc; /* »Ö¸´µçÑ¹ XXX.X V */
 } Di_03E611_VoltLimitEvent_t;
 
-/* DI 03E61201~03E612FF: é€šä¿¡å¼‚å¸¸äº‹ä»¶æ€»æ¬¡æ•° (3å­—èŠ‚) */
+/* DI 03E61201~03E612FF: Í¨ĞÅÒì³£ÊÂ¼ş×Ü´ÎÊı (3×Ö½Ú) */
 typedef uint8_t Di_03E612_CommLostCount_t[3];
 
-/* DI 03E61301~03E61332: é€šä¿¡å¼‚å¸¸äº‹ä»¶è®°å½• */
+/* DI 03E61301~03E61332: Í¨ĞÅÒì³£ÊÂ¼ş¼ÇÂ¼ */
 typedef struct {
     PvTime_t  occur_time;
     PvTime_t  end_time;
-    uint8_t   inv_no;       /* é€†å˜å™¨å· BCD 1-12 */
+    uint8_t   inv_no;       /* Äæ±äÆ÷ºÅ BCD 1-12 */
 } Di_03E613_CommLostEvent_t;
 
 /* ============================================================================
- *  02E601FF~02E605FF: "æ‰€æœ‰é€†å˜å™¨"èšåˆæ•°æ®å—
+ *  02E601FF~02E605FF: "ËùÓĞÄæ±äÆ÷"¾ÛºÏÊı¾İ¿é
  *
- *  åè®®ä¸­ DIä½å­—èŠ‚=FF è¡¨ç¤ºè¯»å–æ‰€æœ‰é€†å˜å™¨å¯¹åº”æ•°æ®
- *  ç›´æ¥ç”¨ä¸€ä¸ª12å•å…ƒæ•°ç»„å­˜æ”¾
+ *  Ğ­ÒéÖĞ DIµÍ×Ö½Ú=FF ±íÊ¾¶ÁÈ¡ËùÓĞÄæ±äÆ÷¶ÔÓ¦Êı¾İ
+ *  Ö±½ÓÓÃÒ»¸ö12µ¥ÔªÊı×é´æ·Å
  * ============================================================================ */
 
-/* DI 02E601FF: æ‰€æœ‰é€†å˜å™¨ç”µå‹ */
+/* DI 02E601FF: ËùÓĞÄæ±äÆ÷µçÑ¹ */
 typedef Di_02E601_Voltage_t     Di_02E601FF_AllVoltage_t[PV_INV_MAX];
 
-/* DI 02E602FF: æ‰€æœ‰é€†å˜å™¨ç”µæµ */
+/* DI 02E602FF: ËùÓĞÄæ±äÆ÷µçÁ÷ */
 typedef Di_02E602_Current_t     Di_02E602FF_AllCurrent_t[PV_INV_MAX];
 
-/* DI 02E603FF: æ‰€æœ‰é€†å˜å™¨ç¬æ—¶æœ‰åŠŸ */
+/* DI 02E603FF: ËùÓĞÄæ±äÆ÷Ë²Ê±ÓĞ¹¦ */
 typedef Di_02E603_ActivePower_t Di_02E603FF_AllActivePower_t[PV_INV_MAX];
 
-/* DI 02E604FF: æ‰€æœ‰é€†å˜å™¨ç¬æ—¶æ— åŠŸ */
+/* DI 02E604FF: ËùÓĞÄæ±äÆ÷Ë²Ê±ÎŞ¹¦ */
 typedef Di_02E604_ReactivePower_t Di_02E604FF_AllReactivePower_t[PV_INV_MAX];
 
-/* DI 02E605FF: æ‰€æœ‰é€†å˜å™¨åŠŸç‡å› æ•° */
+/* DI 02E605FF: ËùÓĞÄæ±äÆ÷¹¦ÂÊÒòÊı */
 typedef Di_02E605_PowerFactor_t Di_02E605FF_AllPF_t[PV_INV_MAX];
 
 #endif /* PHOTOVOLTAIC_DATA_DEF_H */

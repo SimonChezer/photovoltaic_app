@@ -8,12 +8,12 @@
 #include "DLT645.h"
 
 /*
- * æ–‡ä»¶ä½œç”¨ï¼š
- *   å®šä¹‰ Pv_North3 åˆ†å±‚æ¨¡å—å…±ç”¨çš„å¸¸é‡å’Œæ•°æ®ç±»åž‹ã€‚
+ * ÎÄ¼þ×÷ÓÃ£º
+ *   ¶¨Òå Pv_North3 ·Ö²ãÄ£¿é¹²ÓÃµÄ³£Á¿ºÍÊý¾ÝÀàÐÍ¡£
  *
- * ä½¿ç”¨è¯´æ˜Žï¼š
- *   åè®®å¸§å±‚ã€DI æŸ¥è¡¨å±‚ã€æ¶ˆæ¯é€šé“å±‚å’Œä¸šåŠ¡é€‚é…å±‚éƒ½åŒ…å«æœ¬æ–‡ä»¶ï¼Œ
- *   ä¸å†ç›´æŽ¥ä¾èµ– User/Pv_North3.hã€‚
+ * Ê¹ÓÃËµÃ÷£º
+ *   Ð­ÒéÖ¡²ã¡¢DI ²é±í²ã¡¢ÏûÏ¢Í¨µÀ²ãºÍÒµÎñÊÊÅä²ã¶¼°üº¬±¾ÎÄ¼þ£¬
+ *   ²»ÔÙÖ±½ÓÒÀÀµ User/Pv_North3.h¡£
  */
 
 #define PV_NORTH3_PROTOCOL_645          1u
@@ -23,9 +23,9 @@
 #define PV_NORTH3_BIZ_MSG_SEQ_REPORT    0u
 
 #define PV_NORTH3_WRITE_PASSWORD_OPERATOR_DEFAULT    0x0000000000000000u
-#define PV_NORTH3_WRITE_PASSWORD_LEN    4u       //å¯†ç é•¿åº¦
-#define PV_NORTH3_WRITE_OPERATOR_LEN    4u       //æ“ä½œè€…ä»£ç é•¿åº¦
-#define PV_NORTH3_WRITE_AUTH_LEN        (PV_NORTH3_WRITE_PASSWORD_LEN + PV_NORTH3_WRITE_OPERATOR_LEN)//å†™å¯†ç é•¿åº¦
+#define PV_NORTH3_WRITE_PASSWORD_LEN    4u       //ÃÜÂë³¤¶È
+#define PV_NORTH3_WRITE_OPERATOR_LEN    4u       //²Ù×÷Õß´úÂë³¤¶È
+#define PV_NORTH3_WRITE_AUTH_LEN        (PV_NORTH3_WRITE_PASSWORD_LEN + PV_NORTH3_WRITE_OPERATOR_LEN)//Ð´ÃÜÂë³¤¶È
 
 #define PV_NORTH3_APP_MSG_HEAD_LEN      4u
 #define PV_NORTH3_MAX_APP_DATA_LEN      512u
@@ -43,103 +43,103 @@
 
 typedef enum
 {
-    PV_NORTH3_OK = 0,                    // å¤„ç†æˆåŠŸ
-    PV_NORTH3_ERR_PARAM = 1,             // å…¥å‚é”™è¯¯
-    PV_NORTH3_ERR_FRAME = 2,             // åè®®å¸§æ ¼å¼é”™è¯¯ã€æ ¡éªŒé”™è¯¯ã€é•¿åº¦é”™è¯¯ç­‰
-    PV_NORTH3_ERR_NOT_SUPPORT = 3,       // ä¸æ”¯æŒçš„ DIã€æŽ§åˆ¶ç ã€åè®®ç±»åž‹æˆ–ä¸šåŠ¡å‘½ä»¤
-    PV_NORTH3_ERR_QUEUE = 4,             // æ¶ˆæ¯é˜Ÿåˆ—å‘é€/æŽ¥æ”¶å¤±è´¥
-    PV_NORTH3_ERR_TIMEOUT = 5,           // ç­‰å¾…è¶…æ—¶
-    PV_NORTH3_ERR_BUF = 6,               // ç¼“å†²åŒºä¸è¶³æˆ–æ•°æ®é•¿åº¦è¶…è¿‡ä¸Šé™
-    PV_NORTH3_ERR_PASSWORD = 7,          // å¯†ç é”™è¯¯æˆ–æœªæŽˆæƒ
-    PV_NORTH3_ERR_NO_DATA = 8            // æ— è¯·æ±‚æ•°æ®
+    PV_NORTH3_OK = 0,                    // ´¦Àí³É¹¦
+    PV_NORTH3_ERR_PARAM = 1,             // Èë²Î´íÎó
+    PV_NORTH3_ERR_FRAME = 2,             // Ð­ÒéÖ¡¸ñÊ½´íÎó¡¢Ð£Ñé´íÎó¡¢³¤¶È´íÎóµÈ
+    PV_NORTH3_ERR_NOT_SUPPORT = 3,       // ²»Ö§³ÖµÄ DI¡¢¿ØÖÆÂë¡¢Ð­ÒéÀàÐÍ»òÒµÎñÃüÁî
+    PV_NORTH3_ERR_QUEUE = 4,             // ÏûÏ¢¶ÓÁÐ·¢ËÍ/½ÓÊÕÊ§°Ü
+    PV_NORTH3_ERR_TIMEOUT = 5,           // µÈ´ý³¬Ê±
+    PV_NORTH3_ERR_BUF = 6,               // »º³åÇø²»×ã»òÊý¾Ý³¤¶È³¬¹ýÉÏÏÞ
+    PV_NORTH3_ERR_PASSWORD = 7,          // ÃÜÂë´íÎó»òÎ´ÊÚÈ¨
+    PV_NORTH3_ERR_NO_DATA = 8            // ÎÞÇëÇóÊý¾Ý
 } PV_NORTH3_RESULT_E;
 
-//645å¼‚å¸¸åº”ç­”é”™è¯¯å­—
-#define PV_NORTH3_645_ERR_OTHER       0x01u  // Bit0ï¼šå…¶ä»–é”™è¯¯
-#define PV_NORTH3_645_ERR_NO_DATA     0x02u  // Bit1ï¼šæ— è¯·æ±‚æ•°æ®
-#define PV_NORTH3_645_ERR_PASSWORD    0x04u  // Bit2ï¼šå¯†ç é”™/æœªæŽˆæƒ
-#define PV_NORTH3_645_ERR_BAUD        0x08u  // Bit3ï¼šé€šä¿¡é€ŸçŽ‡ä¸èƒ½æ›´æ”¹
-#define PV_NORTH3_645_ERR_YEAR_ZONE   0x10u  // Bit4ï¼šå¹´æ—¶åŒºæ•°è¶…é™
-#define PV_NORTH3_645_ERR_DAY_PERIOD  0x20u  // Bit5ï¼šæ—¥æ—¶æ®µæ•°è¶…é™
-#define PV_NORTH3_645_ERR_RATE        0x40u  // Bit6ï¼šè´¹çŽ‡æ•°è¶…é™
+//645Òì³£Ó¦´ð´íÎó×Ö
+#define PV_NORTH3_645_ERR_OTHER       0x01u  // Bit0£ºÆäËû´íÎó
+#define PV_NORTH3_645_ERR_NO_DATA     0x02u  // Bit1£ºÎÞÇëÇóÊý¾Ý
+#define PV_NORTH3_645_ERR_PASSWORD    0x04u  // Bit2£ºÃÜÂë´í/Î´ÊÚÈ¨
+#define PV_NORTH3_645_ERR_BAUD        0x08u  // Bit3£ºÍ¨ÐÅËÙÂÊ²»ÄÜ¸ü¸Ä
+#define PV_NORTH3_645_ERR_YEAR_ZONE   0x10u  // Bit4£ºÄêÊ±ÇøÊý³¬ÏÞ
+#define PV_NORTH3_645_ERR_DAY_PERIOD  0x20u  // Bit5£ºÈÕÊ±¶ÎÊý³¬ÏÞ
+#define PV_NORTH3_645_ERR_RATE        0x40u  // Bit6£º·ÑÂÊÊý³¬ÏÞ
 
 typedef enum
 {
-    PV_BIZ_CMD_NONE = 0,                         // æ— æ•ˆå‘½ä»¤/å ä½
-    PV_BIZ_CMD_GET_VOL_ABC,                      // è¯»å–å…‰ä¼é€†å˜å™¨ A/B/C ç›¸ç”µåŽ‹
-    PV_BIZ_CMD_GET_CUR_ABC,                      // è¯»å–å…‰ä¼é€†å˜å™¨ A/B/C ç›¸ç”µæµ
-    PV_BIZ_CMD_GET_POW_ABC,                      // è¯»å–å…‰ä¼é€†å˜å™¨çž¬æ—¶æœ‰åŠŸåŠŸçŽ‡
-    PV_BIZ_CMD_GET_REPOW_ABC,                    // è¯»å–å…‰ä¼é€†å˜å™¨çž¬æ—¶æ— åŠŸåŠŸçŽ‡
-    PV_BIZ_CMD_GET_POWFAC_ABC,                   // è¯»å–å…‰ä¼é€†å˜å™¨åŠŸçŽ‡å› æ•°
-    PV_BIZ_CMD_GET_ALL_ABC,                      // è¯»å–å…‰ä¼é€†å˜å™¨æ‰€æœ‰å˜é‡æ•°æ®å—
-    PV_BIZ_CMD_GET_M,                            // è¯»å–æœ‰æ•ˆä¸‹æŒ‚å…‰ä¼é€†å˜å™¨æ•°é‡ M
-    PV_BIZ_CMD_SET_M,                            // è®¾ç½®æœ‰æ•ˆä¸‹æŒ‚å…‰ä¼é€†å˜å™¨æ•°é‡ M
-    PV_BIZ_CMD_GET_RATED_POW,                    // è¯»å–å…‰ä¼é€†å˜å™¨é¢å®šæœ‰åŠŸåŠŸçŽ‡
-    PV_BIZ_CMD_GET_RATED_REPOW,                  // è¯»å–å…‰ä¼é€†å˜å™¨é¢å®šæ— åŠŸåŠŸçŽ‡
-    PV_BIZ_CMD_GET_OUT_TYPE,                     // è¯»å–å…‰ä¼é€†å˜å™¨è¾“å‡ºç±»åž‹
-    PV_BIZ_CMD_GET_RUN_STATUS,                   // è¯»å–å…‰ä¼é€†å˜å™¨è¿è¡ŒçŠ¶æ€
-    PV_BIZ_CMD_SET_RUN_STATUS,                   // è®¾ç½®å…‰ä¼é€†å˜å™¨è¿è¡ŒçŠ¶æ€
-    PV_BIZ_CMD_GET_POW,                          // è¯»å–å…‰ä¼é€†å˜å™¨æœ‰åŠŸåŠŸçŽ‡è°ƒèŠ‚å€¼
-    PV_BIZ_CMD_SET_POW,                          // è®¾ç½®å…‰ä¼é€†å˜å™¨æœ‰åŠŸåŠŸçŽ‡è°ƒèŠ‚å€¼
-    PV_BIZ_CMD_GET_REPOW,                        // è¯»å–å…‰ä¼é€†å˜å™¨æ— åŠŸåŠŸçŽ‡è°ƒèŠ‚å€¼
-    PV_BIZ_CMD_SET_REPOW,                        // è®¾ç½®å…‰ä¼é€†å˜å™¨æ— åŠŸåŠŸçŽ‡è°ƒèŠ‚å€¼
-    PV_BIZ_CMD_GET_POWFAC,                       // è¯»å–å…‰ä¼é€†å˜å™¨åŠŸçŽ‡å› æ•°è°ƒèŠ‚å€¼
-    PV_BIZ_CMD_SET_POWFAC,                       // è®¾ç½®å…‰ä¼é€†å˜å™¨åŠŸçŽ‡å› æ•°è°ƒèŠ‚å€¼
-    PV_BIZ_CMD_GET_POW_PERCENT,                  // è¯»å–å…‰ä¼é€†å˜å™¨æœ‰åŠŸåŠŸçŽ‡ç™¾åˆ†æ¯”è°ƒèŠ‚å€¼
-    PV_BIZ_CMD_SET_POW_PERCENT,                  // è®¾ç½®å…‰ä¼é€†å˜å™¨æœ‰åŠŸåŠŸçŽ‡ç™¾åˆ†æ¯”è°ƒèŠ‚å€¼
-    PV_BIZ_CMD_GET_REPOW_PERCENT,                // è¯»å–å…‰ä¼é€†å˜å™¨æ— åŠŸåŠŸçŽ‡ç™¾åˆ†æ¯”è°ƒèŠ‚å€¼
-    PV_BIZ_CMD_SET_REPOW_PERCENT,                // è®¾ç½®å…‰ä¼é€†å˜å™¨æ— åŠŸåŠŸçŽ‡ç™¾åˆ†æ¯”è°ƒèŠ‚å€¼
-    PV_BIZ_CMD_GET_DAY_POWER,                    // è¯»å–å…‰ä¼é€†å˜å™¨æ—¥å‘ç”µé‡
-    PV_BIZ_CMD_GET_ACT_POW_PERIOD,               // è¯»å–å…‰ä¼é€†å˜å™¨æœ‰åŠŸåŠŸçŽ‡æ—¶æ®µè°ƒèŠ‚æ•°æ®
-    PV_BIZ_CMD_SET_ACT_POW_PERIOD,               // è®¾ç½®å…‰ä¼é€†å˜å™¨æœ‰åŠŸåŠŸçŽ‡æ—¶æ®µè°ƒèŠ‚æ•°æ®
-    PV_BIZ_CMD_GET_ACT_POW_PERCENT_BLOCK,        // è¯»å–å…‰ä¼é€†å˜å™¨æœ‰åŠŸåŠŸçŽ‡ç™¾åˆ†æ¯”è°ƒèŠ‚æ•°æ®å—
-    PV_BIZ_CMD_SET_ACT_POW_PERCENT_BLOCK,        // è®¾ç½®å…‰ä¼é€†å˜å™¨æœ‰åŠŸåŠŸçŽ‡ç™¾åˆ†æ¯”è°ƒèŠ‚æ•°æ®å—
-    PV_BIZ_CMD_GET_COMM_ABNORMAL_THRESHOLD,      // è¯»å–å…‰ä¼é€†å˜å™¨é€šä¿¡å¼‚å¸¸äº‹ä»¶è§¦å‘é˜ˆå€¼
-    PV_BIZ_CMD_SET_COMM_ABNORMAL_THRESHOLD,      // è®¾ç½®å…‰ä¼é€†å˜å™¨é€šä¿¡å¼‚å¸¸äº‹ä»¶è§¦å‘é˜ˆå€¼
-    PV_BIZ_CMD_GET_VOL_LIMIT_THRESHOLD,          // è¯»å–ç”µåŽ‹è¶Šé™äº‹ä»¶è§¦å‘é˜ˆå€¼
-    PV_BIZ_CMD_SET_VOL_LIMIT_THRESHOLD,          // è®¾ç½®ç”µåŽ‹è¶Šé™äº‹ä»¶è§¦å‘é˜ˆå€¼
-    PV_BIZ_CMD_GET_SWITCH_EVENT_COUNT,           // è¯»å–å¼€å…³æœºæŽ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•°
-    PV_BIZ_CMD_GET_SWITCH_EVENT_RECORD,          // è¯»å–å¼€å…³æœºæŽ§åˆ¶äº‹ä»¶è®°å½•æ•°æ®å—
-    PV_BIZ_CMD_GET_ACT_POW_EVENT_COUNT,          // è¯»å–æœ‰åŠŸåŠŸçŽ‡æŽ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•°
-    PV_BIZ_CMD_GET_ACT_POW_EVENT_RECORD,         // è¯»å–æœ‰åŠŸåŠŸçŽ‡æŽ§åˆ¶äº‹ä»¶è®°å½•æ•°æ®å—
-    PV_BIZ_CMD_GET_REACT_POW_EVENT_COUNT,        // è¯»å–æ— åŠŸåŠŸçŽ‡æŽ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•°
-    PV_BIZ_CMD_GET_REACT_POW_EVENT_RECORD,       // è¯»å–æ— åŠŸåŠŸçŽ‡æŽ§åˆ¶äº‹ä»¶è®°å½•æ•°æ®å—
-    PV_BIZ_CMD_GET_POW_FACTOR_EVENT_COUNT,       // è¯»å–åŠŸçŽ‡å› æ•°æŽ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•°
-    PV_BIZ_CMD_GET_POW_FACTOR_EVENT_RECORD,      // è¯»å–åŠŸçŽ‡å› æ•°æŽ§åˆ¶äº‹ä»¶è®°å½•æ•°æ®å—
-    PV_BIZ_CMD_GET_ACT_POW_PERIOD_EVENT_COUNT,   // è¯»å–æœ‰åŠŸåŠŸçŽ‡æ—¶æ®µæŽ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•°
-    PV_BIZ_CMD_GET_ACT_POW_PERIOD_EVENT_RECORD,  // è¯»å–æœ‰åŠŸåŠŸçŽ‡æ—¶æ®µæŽ§åˆ¶äº‹ä»¶è®°å½•æ•°æ®å—
-    PV_BIZ_CMD_GET_VOL_LIMIT_EVENT_COUNT,        // è¯»å–ç”µåŽ‹è¶Šé™äº‹ä»¶æ€»æ¬¡æ•°
-    PV_BIZ_CMD_GET_VOL_LIMIT_EVENT_RECORD,       // è¯»å–ç”µåŽ‹è¶Šé™äº‹ä»¶è®°å½•æ•°æ®å—
-    PV_BIZ_CMD_GET_COMM_ABNORMAL_EVENT_COUNT,    // è¯»å–é€šä¿¡å¼‚å¸¸äº‹ä»¶æ€»æ¬¡æ•°
-    PV_BIZ_CMD_GET_COMM_ABNORMAL_EVENT_RECORD    // è¯»å–é€šä¿¡å¼‚å¸¸äº‹ä»¶è®°å½•æ•°æ®å—
+    PV_BIZ_CMD_NONE = 0,                         // ÎÞÐ§ÃüÁî/Õ¼Î»
+    PV_BIZ_CMD_GET_VOL_ABC,                      // ¶ÁÈ¡¹â·üÄæ±äÆ÷ A/B/C ÏàµçÑ¹
+    PV_BIZ_CMD_GET_CUR_ABC,                      // ¶ÁÈ¡¹â·üÄæ±äÆ÷ A/B/C ÏàµçÁ÷
+    PV_BIZ_CMD_GET_POW_ABC,                      // ¶ÁÈ¡¹â·üÄæ±äÆ÷Ë²Ê±ÓÐ¹¦¹¦ÂÊ
+    PV_BIZ_CMD_GET_REPOW_ABC,                    // ¶ÁÈ¡¹â·üÄæ±äÆ÷Ë²Ê±ÎÞ¹¦¹¦ÂÊ
+    PV_BIZ_CMD_GET_POWFAC_ABC,                   // ¶ÁÈ¡¹â·üÄæ±äÆ÷¹¦ÂÊÒòÊý
+    PV_BIZ_CMD_GET_ALL_ABC,                      // ¶ÁÈ¡¹â·üÄæ±äÆ÷ËùÓÐ±äÁ¿Êý¾Ý¿é
+    PV_BIZ_CMD_GET_M,                            // ¶ÁÈ¡ÓÐÐ§ÏÂ¹Ò¹â·üÄæ±äÆ÷ÊýÁ¿ M
+    PV_BIZ_CMD_SET_M,                            // ÉèÖÃÓÐÐ§ÏÂ¹Ò¹â·üÄæ±äÆ÷ÊýÁ¿ M
+    PV_BIZ_CMD_GET_RATED_POW,                    // ¶ÁÈ¡¹â·üÄæ±äÆ÷¶î¶¨ÓÐ¹¦¹¦ÂÊ
+    PV_BIZ_CMD_GET_RATED_REPOW,                  // ¶ÁÈ¡¹â·üÄæ±äÆ÷¶î¶¨ÎÞ¹¦¹¦ÂÊ
+    PV_BIZ_CMD_GET_OUT_TYPE,                     // ¶ÁÈ¡¹â·üÄæ±äÆ÷Êä³öÀàÐÍ
+    PV_BIZ_CMD_GET_RUN_STATUS,                   // ¶ÁÈ¡¹â·üÄæ±äÆ÷ÔËÐÐ×´Ì¬
+    PV_BIZ_CMD_SET_RUN_STATUS,                   // ÉèÖÃ¹â·üÄæ±äÆ÷ÔËÐÐ×´Ì¬
+    PV_BIZ_CMD_GET_POW,                          // ¶ÁÈ¡¹â·üÄæ±äÆ÷ÓÐ¹¦¹¦ÂÊµ÷½ÚÖµ
+    PV_BIZ_CMD_SET_POW,                          // ÉèÖÃ¹â·üÄæ±äÆ÷ÓÐ¹¦¹¦ÂÊµ÷½ÚÖµ
+    PV_BIZ_CMD_GET_REPOW,                        // ¶ÁÈ¡¹â·üÄæ±äÆ÷ÎÞ¹¦¹¦ÂÊµ÷½ÚÖµ
+    PV_BIZ_CMD_SET_REPOW,                        // ÉèÖÃ¹â·üÄæ±äÆ÷ÎÞ¹¦¹¦ÂÊµ÷½ÚÖµ
+    PV_BIZ_CMD_GET_POWFAC,                       // ¶ÁÈ¡¹â·üÄæ±äÆ÷¹¦ÂÊÒòÊýµ÷½ÚÖµ
+    PV_BIZ_CMD_SET_POWFAC,                       // ÉèÖÃ¹â·üÄæ±äÆ÷¹¦ÂÊÒòÊýµ÷½ÚÖµ
+    PV_BIZ_CMD_GET_POW_PERCENT,                  // ¶ÁÈ¡¹â·üÄæ±äÆ÷ÓÐ¹¦¹¦ÂÊ°Ù·Ö±Èµ÷½ÚÖµ
+    PV_BIZ_CMD_SET_POW_PERCENT,                  // ÉèÖÃ¹â·üÄæ±äÆ÷ÓÐ¹¦¹¦ÂÊ°Ù·Ö±Èµ÷½ÚÖµ
+    PV_BIZ_CMD_GET_REPOW_PERCENT,                // ¶ÁÈ¡¹â·üÄæ±äÆ÷ÎÞ¹¦¹¦ÂÊ°Ù·Ö±Èµ÷½ÚÖµ
+    PV_BIZ_CMD_SET_REPOW_PERCENT,                // ÉèÖÃ¹â·üÄæ±äÆ÷ÎÞ¹¦¹¦ÂÊ°Ù·Ö±Èµ÷½ÚÖµ
+    PV_BIZ_CMD_GET_DAY_POWER,                    // ¶ÁÈ¡¹â·üÄæ±äÆ÷ÈÕ·¢µçÁ¿
+    PV_BIZ_CMD_GET_ACT_POW_PERIOD,               // ¶ÁÈ¡¹â·üÄæ±äÆ÷ÓÐ¹¦¹¦ÂÊÊ±¶Îµ÷½ÚÊý¾Ý
+    PV_BIZ_CMD_SET_ACT_POW_PERIOD,               // ÉèÖÃ¹â·üÄæ±äÆ÷ÓÐ¹¦¹¦ÂÊÊ±¶Îµ÷½ÚÊý¾Ý
+    PV_BIZ_CMD_GET_ACT_POW_PERCENT_BLOCK,        // ¶ÁÈ¡¹â·üÄæ±äÆ÷ÓÐ¹¦¹¦ÂÊ°Ù·Ö±Èµ÷½ÚÊý¾Ý¿é
+    PV_BIZ_CMD_SET_ACT_POW_PERCENT_BLOCK,        // ÉèÖÃ¹â·üÄæ±äÆ÷ÓÐ¹¦¹¦ÂÊ°Ù·Ö±Èµ÷½ÚÊý¾Ý¿é
+    PV_BIZ_CMD_GET_COMM_ABNORMAL_THRESHOLD,      // ¶ÁÈ¡¹â·üÄæ±äÆ÷Í¨ÐÅÒì³£ÊÂ¼þ´¥·¢ãÐÖµ
+    PV_BIZ_CMD_SET_COMM_ABNORMAL_THRESHOLD,      // ÉèÖÃ¹â·üÄæ±äÆ÷Í¨ÐÅÒì³£ÊÂ¼þ´¥·¢ãÐÖµ
+    PV_BIZ_CMD_GET_VOL_LIMIT_THRESHOLD,          // ¶ÁÈ¡µçÑ¹Ô½ÏÞÊÂ¼þ´¥·¢ãÐÖµ
+    PV_BIZ_CMD_SET_VOL_LIMIT_THRESHOLD,          // ÉèÖÃµçÑ¹Ô½ÏÞÊÂ¼þ´¥·¢ãÐÖµ
+    PV_BIZ_CMD_GET_SWITCH_EVENT_COUNT,           // ¶ÁÈ¡¿ª¹Ø»ú¿ØÖÆÊÂ¼þ×Ü´ÎÊý
+    PV_BIZ_CMD_GET_SWITCH_EVENT_RECORD,          // ¶ÁÈ¡¿ª¹Ø»ú¿ØÖÆÊÂ¼þ¼ÇÂ¼Êý¾Ý¿é
+    PV_BIZ_CMD_GET_ACT_POW_EVENT_COUNT,          // ¶ÁÈ¡ÓÐ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼þ×Ü´ÎÊý
+    PV_BIZ_CMD_GET_ACT_POW_EVENT_RECORD,         // ¶ÁÈ¡ÓÐ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼þ¼ÇÂ¼Êý¾Ý¿é
+    PV_BIZ_CMD_GET_REACT_POW_EVENT_COUNT,        // ¶ÁÈ¡ÎÞ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼þ×Ü´ÎÊý
+    PV_BIZ_CMD_GET_REACT_POW_EVENT_RECORD,       // ¶ÁÈ¡ÎÞ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼þ¼ÇÂ¼Êý¾Ý¿é
+    PV_BIZ_CMD_GET_POW_FACTOR_EVENT_COUNT,       // ¶ÁÈ¡¹¦ÂÊÒòÊý¿ØÖÆÊÂ¼þ×Ü´ÎÊý
+    PV_BIZ_CMD_GET_POW_FACTOR_EVENT_RECORD,      // ¶ÁÈ¡¹¦ÂÊÒòÊý¿ØÖÆÊÂ¼þ¼ÇÂ¼Êý¾Ý¿é
+    PV_BIZ_CMD_GET_ACT_POW_PERIOD_EVENT_COUNT,   // ¶ÁÈ¡ÓÐ¹¦¹¦ÂÊÊ±¶Î¿ØÖÆÊÂ¼þ×Ü´ÎÊý
+    PV_BIZ_CMD_GET_ACT_POW_PERIOD_EVENT_RECORD,  // ¶ÁÈ¡ÓÐ¹¦¹¦ÂÊÊ±¶Î¿ØÖÆÊÂ¼þ¼ÇÂ¼Êý¾Ý¿é
+    PV_BIZ_CMD_GET_VOL_LIMIT_EVENT_COUNT,        // ¶ÁÈ¡µçÑ¹Ô½ÏÞÊÂ¼þ×Ü´ÎÊý
+    PV_BIZ_CMD_GET_VOL_LIMIT_EVENT_RECORD,       // ¶ÁÈ¡µçÑ¹Ô½ÏÞÊÂ¼þ¼ÇÂ¼Êý¾Ý¿é
+    PV_BIZ_CMD_GET_COMM_ABNORMAL_EVENT_COUNT,    // ¶ÁÈ¡Í¨ÐÅÒì³£ÊÂ¼þ×Ü´ÎÊý
+    PV_BIZ_CMD_GET_COMM_ABNORMAL_EVENT_RECORD    // ¶ÁÈ¡Í¨ÐÅÒì³£ÊÂ¼þ¼ÇÂ¼Êý¾Ý¿é
 
 } PV_NORTH3_BIZ_CMD_E;
 
 typedef struct
 {
-    uint16 msg_seq;                // åŒ—å‘å±‚ç”Ÿæˆçš„æ¶ˆæ¯åºå·ï¼Œç”¨æ¥å…³è”ä¸šåŠ¡è¯·æ±‚å’Œä¸šåŠ¡å“åº”
-    uint8 protocol;                // åè®®ç±»åž‹ï¼šPV_NORTH3_PROTOCOL_645 / PV_NORTH3_PROTOCOL_698
-    uint8 ctrl_code;               // ä¸»ç«™è¯·æ±‚æŽ§åˆ¶ç ï¼Œä¾‹å¦‚ C_READ_DATA / C_SET_DATA
-    uint8 frame_seq;               // è¯»åŽç»­æ•°æ®å¸§åºå·ï¼›æ™®é€šè¯»/å†™è¯·æ±‚ä¸º 0
-    uint8 dev_no;                  // DI æœ€ä½Žå­—èŠ‚ï¼š01~0C è¡¨ç¤ºè®¾å¤‡å·ï¼ŒFF è¡¨ç¤ºæ‰€æœ‰è®¾å¤‡
-    uint8 addr[6];                 // 645 è¡¨åœ°å€ï¼ŒåŒ—å‘å±‚ç»„åº”ç­”æ—¶ä½¿ç”¨ï¼Œä¸å‘ç»™ä¸šåŠ¡å±‚
-    uint32 data_id;                // ä¸»ç«™è¯·æ±‚çš„åŽŸå§‹ DIï¼Œä¾‹å¦‚ 0x02E60101
-    uint32 data_id_mask;           // DI åŸºåœ°å€ï¼Œä¾‹å¦‚ 0x02E60100
-    uint16 payload_len;            // DI åŽé¢çš„åŽŸå§‹æ•°æ®é•¿åº¦
-    uint8 password[PV_NORTH3_WRITE_PASSWORD_LEN]; // å†™å‘½ä»¤å¯†ç ï¼›è¯»å‘½ä»¤æ— æ•ˆ
-    uint8 operator[PV_NORTH3_WRITE_OPERATOR_LEN]; // å†™å‘½ä»¤æ“ä½œè€…ä»£ç ï¼›è¯»å‘½ä»¤æ— æ•ˆ
-    uint8 payload[PV_NORTH3_MAX_PAYLOAD_LEN]; // DI åŽé¢çš„ä¸šåŠ¡æ•°æ®ï¼›å†™å‘½ä»¤ä¸åŒ…å«å¯†ç 
+    uint16 msg_seq;                // ±±Ïò²ãÉú³ÉµÄÏûÏ¢ÐòºÅ£¬ÓÃÀ´¹ØÁªÒµÎñÇëÇóºÍÒµÎñÏìÓ¦
+    uint8 protocol;                // Ð­ÒéÀàÐÍ£ºPV_NORTH3_PROTOCOL_645 / PV_NORTH3_PROTOCOL_698
+    uint8 ctrl_code;               // Ö÷Õ¾ÇëÇó¿ØÖÆÂë£¬ÀýÈç C_READ_DATA / C_SET_DATA
+    uint8 frame_seq;               // ¶ÁºóÐøÊý¾ÝÖ¡ÐòºÅ£»ÆÕÍ¨¶Á/Ð´ÇëÇóÎª 0
+    uint8 dev_no;                  // DI ×îµÍ×Ö½Ú£º01~0C ±íÊ¾Éè±¸ºÅ£¬FF ±íÊ¾ËùÓÐÉè±¸
+    uint8 addr[6];                 // 645 ±íµØÖ·£¬±±Ïò²ã×éÓ¦´ðÊ±Ê¹ÓÃ£¬²»·¢¸øÒµÎñ²ã
+    uint32 data_id;                // Ö÷Õ¾ÇëÇóµÄÔ­Ê¼ DI£¬ÀýÈç 0x02E60101
+    uint32 data_id_mask;           // DI »ùµØÖ·£¬ÀýÈç 0x02E60100
+    uint16 payload_len;            // DI ºóÃæµÄÔ­Ê¼Êý¾Ý³¤¶È
+    uint8 password[PV_NORTH3_WRITE_PASSWORD_LEN]; // Ð´ÃüÁîÃÜÂë£»¶ÁÃüÁîÎÞÐ§
+    uint8 operator[PV_NORTH3_WRITE_OPERATOR_LEN]; // Ð´ÃüÁî²Ù×÷Õß´úÂë£»¶ÁÃüÁîÎÞÐ§
+    uint8 payload[PV_NORTH3_MAX_PAYLOAD_LEN]; // DI ºóÃæµÄÒµÎñÊý¾Ý£»Ð´ÃüÁî²»°üº¬ÃÜÂë
 } PV_NORTH3_MASTER_REQ_MSG;
 
 typedef struct
 {
-    uint16 msg_seq;                // æ¶ˆæ¯åºå·ï¼Œä¸šåŠ¡å±‚å“åº”æ—¶åŽŸæ ·å¸¦å›ž
-    uint8 dev_no;                  // ç›®æ ‡è®¾å¤‡å·ï¼š01~0C è¡¨ç¤ºå•å°è®¾å¤‡ï¼ŒFF è¡¨ç¤ºæ‰€æœ‰è®¾å¤‡
-    PV_NORTH3_BIZ_CMD_E biz_cmd;   // å‘ç»™ä¸šåŠ¡å±‚çš„ä¸šåŠ¡å‘½ä»¤
-    uint8 result;                  // ä¸šåŠ¡å¤„ç†ç»“æžœï¼š1 æˆåŠŸï¼Œ 0 å¤±è´¥
-    uint8 err_code;                // å¤±è´¥æ—¶çš„ 645 ERR å­—ï¼Œå¦‚æ— è¯·æ±‚æ•°æ®/å…¶ä»–é”™è¯¯
-    uint16 data_len;               // ä¸šåŠ¡æ•°æ®é•¿åº¦ï¼›è¯»è¯·æ±‚é€šå¸¸ä¸º 0ï¼Œå†™è¯·æ±‚/è¯»å“åº”ä¸ºå®žé™…æ•°æ®é•¿åº¦
-    uint8 data[PV_NORTH3_MAX_PAYLOAD_LEN]; // ä¸šåŠ¡æ•°æ®ï¼›å†™è¯·æ±‚å·²å‰¥ç¦»å¯†ç å’Œæ“ä½œè€…ä»£ç 
+    uint16 msg_seq;                // ÏûÏ¢ÐòºÅ£¬ÒµÎñ²ãÏìÓ¦Ê±Ô­Ñù´ø»Ø
+    uint8 dev_no;                  // Ä¿±êÉè±¸ºÅ£º01~0C ±íÊ¾µ¥Ì¨Éè±¸£¬FF ±íÊ¾ËùÓÐÉè±¸
+    PV_NORTH3_BIZ_CMD_E biz_cmd;   // ·¢¸øÒµÎñ²ãµÄÒµÎñÃüÁî
+    uint8 result;                  // ÒµÎñ´¦Àí½á¹û£º1 ³É¹¦£¬ 0 Ê§°Ü
+    uint8 err_code;                // Ê§°ÜÊ±µÄ 645 ERR ×Ö£¬ÈçÎÞÇëÇóÊý¾Ý/ÆäËû´íÎó
+    uint16 data_len;               // ÒµÎñÊý¾Ý³¤¶È£»¶ÁÇëÇóÍ¨³£Îª 0£¬Ð´ÇëÇó/¶ÁÏìÓ¦ÎªÊµ¼ÊÊý¾Ý³¤¶È
+    uint8 data[PV_NORTH3_MAX_PAYLOAD_LEN]; // ÒµÎñÊý¾Ý£»Ð´ÇëÇóÒÑ°þÀëÃÜÂëºÍ²Ù×÷Õß´úÂë
 } PV_NORTH3_BIZ_MSG;
 
 typedef PV_NORTH3_BIZ_MSG PV_NORTH3_BIZ_REQ_MSG;
@@ -210,40 +210,40 @@ struct PV_NORTH3_DI_ITEM_S
 // #define Equ_CommAbnormalEventRecord                0x03E61300u
 
 
-////645æ•°æ®æ ‡è¯†
-#define Equ_VolABC                                 0x02E60100u      //å…‰ä¼é€†å˜å™¨çš„ç”µåŽ‹æ•°æ®å—ï¼šABCç›¸ç”µåŽ‹ XXX.X
-#define Equ_CurABC                                 0x02E60200u      //å…‰ä¼é€†å˜å™¨çš„ç”µæµæ•°æ®å—ï¼šABCç›¸ç”µæµ XXXX.XX
-#define Equ_PowABC                                 0x02E60300u      //å…‰ä¼é€†å˜å™¨çš„çž¬æ—¶æœ‰åŠŸåŠŸçŽ‡æ•°æ®å—ï¼šABCç›¸åŠŸçŽ‡ XXXX.XXXX
-#define Equ_RePowABC                               0x02E60400u      //å…‰ä¼é€†å˜å™¨çš„çž¬æ—¶æ— åŠŸåŠŸçŽ‡æ•°æ®å—ï¼šABCç›¸åŠŸçŽ‡ XXXX.XXXX
-#define Equ_PowFacABC                              0x02E60500u      //å…‰ä¼é€†å˜å™¨çš„åŠŸçŽ‡å› æ•°æ•°æ®å—ï¼šæ€»ã€Aã€Bã€Cç›¸åŠŸçŽ‡å› æ•° X.XXX  
-#define Equ_AllABC                                 0x02E60F00u      //å…‰ä¼é€†å˜å™¨çš„æ‰€æœ‰å˜é‡æ•°æ®å—
-#define MABC                                       0x04E60000u      //æœ‰æ•ˆä¸‹æŒ‚å…‰ä¼é€†å˜å™¨æ•°é‡M(M<=12)ï¼Œåè®®è½¬æ¢å•å…ƒâ…¡åž‹æŒ‰é¡ºåºå¯¹åº”åè®®è½¬æ¢å•å…ƒâ…¡åž‹é€»è¾‘åœ°å€ï¼ˆ01ã€02ã€03...ï¼‰   
-#define Equ_Rated_Pow                              0x04E60100u      //å…‰ä¼é€†å˜å™¨çš„é¢å®šæœ‰åŠŸåŠŸçŽ‡:XXXX.XXXX
-#define Equ_Rated_RePow                            0x04E60200u      //å…‰ä¼é€†å˜å™¨çš„é¢å®šæ— åŠŸåŠŸçŽ‡
-#define Equ_OutType                                0x04E60300u      //å…‰ä¼é€†å˜å™¨çš„è¾“å‡ºç±»åž‹
-#define Equ_RunStatus                              0x04E60400u      //å…‰ä¼é€†å˜å™¨çš„è¿è¡ŒçŠ¶æ€ï¼ˆ0ä¸ºå¼€æœºï¼Œ1ä¸ºå…³æœºï¼‰
-#define Equ_PowAdjust                              0x04E60500u      //å…‰ä¼é€†å˜å™¨çš„æœ‰åŠŸåŠŸçŽ‡è°ƒèŠ‚
-#define Equ_RePowAdjust                            0x04E60600u      //å…‰ä¼é€†å˜å™¨çš„æ— åŠŸåŠŸçŽ‡è°ƒèŠ‚ XXXX.XXXX
-#define Equ_PowFacAdjust                           0x04E60700u      //å…‰ä¼é€†å˜å™¨çš„åŠŸçŽ‡å› æ•°è°ƒèŠ‚
-#define Equ_PowPerAdjust                           0x04E60800u      //å…‰ä¼é€†å˜å™¨çš„æœ‰åŠŸåŠŸçŽ‡ç™¾åˆ†æ¯”è°ƒèŠ‚ XX.X%
-#define Equ_RePowPerAdjust                         0x04E60900u      //å…‰ä¼é€†å˜å™¨çš„æ— åŠŸåŠŸçŽ‡ç™¾åˆ†æ¯”è°ƒèŠ‚
-#define Equ_DayPowGeneration                       0x04E60A00u      //å…‰ä¼é€†å˜å™¨çš„æ—¥å‘ç”µé‡
-#define Equ_ActPowPerAdjust                        0x04E60B00u      //å…‰ä¼é€†å˜å™¨çš„æœ‰åŠŸåŠŸçŽ‡æ—¶æ®µè°ƒèŠ‚æ•°æ®å—
-#define Equ_ActPowPerAdjustBlock                   0x04E60C00u      //å…‰ä¼é€†å˜å™¨çš„æœ‰åŠŸåŠŸçŽ‡ç™¾åˆ†æ¯”è°ƒèŠ‚æ•°æ®å—
-#define Equ_CommAbnormalTriggerThreshold           0x04E63001u      //å…‰ä¼é€†å˜å™¨é€šä¿¡å¼‚å¸¸äº‹ä»¶è§¦å‘é˜ˆå€¼
-#define Equ_VolLimitTriggerThreshold               0x04E63002u      //ç”µåŽ‹è¶Šé™äº‹ä»¶è§¦å‘é˜ˆå€¼
-#define Equ_SwitchConlEventTotalCount              0x03E60000u      //å…‰ä¼é€†å˜å™¨çš„å¼€å…³æœºæŽ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•°
-#define Equ_SwitchConlEventRecord                  0x03E60100u      //å…‰ä¼é€†å˜å™¨çš„å¼€å…³æœºæŽ§åˆ¶äº‹ä»¶æ•°æ®å—ï¼ˆ1-50æ¬¡ï¼‰
-#define Equ_ActPowConlEventTotalCount              0x03E60200u      //å…‰ä¼é€†å˜å™¨çš„æœ‰åŠŸåŠŸçŽ‡æŽ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•°
-#define Equ_ActPowConlEventRecord                  0x03E60300u      //å…‰ä¼é€†å˜å™¨çš„æœ‰åŠŸåŠŸçŽ‡æŽ§åˆ¶äº‹ä»¶æ•°æ®å—ï¼ˆ1-50æ¬¡ï¼‰
-#define Equ_ReActPowConlEventTotalCount            0x03E60400u      //å…‰ä¼é€†å˜å™¨çš„æ— åŠŸåŠŸçŽ‡æŽ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•°
-#define Equ_ReActPowConlEventRecord                0x03E60500u      //å…‰ä¼é€†å˜å™¨çš„æ— åŠŸåŠŸçŽ‡æŽ§åˆ¶äº‹ä»¶æ•°æ®å—ï¼ˆ1-50æ¬¡ï¼‰
-#define Equ_PowFactorConlEventTotalCount           0x03E60600u      //å…‰ä¼é€†å˜å™¨çš„åŠŸçŽ‡å› æ•°æŽ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•°
-#define Equ_PowFactorConlEventRecord               0x03E60700u      //å…‰ä¼é€†å˜å™¨çš„åŠŸçŽ‡å› æ•°æŽ§åˆ¶äº‹ä»¶æ•°æ®å—ï¼ˆ1-50æ¬¡ï¼‰
-#define Equ_ActPowPeriodConlEventTotalCount        0x03E60800u      //å…‰ä¼é€†å˜å™¨çš„æœ‰åŠŸåŠŸçŽ‡æ—¶æ®µæŽ§åˆ¶äº‹ä»¶æ€»æ¬¡æ•°
-#define Equ_ActPowPeriodConlEventRecord            0x03E60900u      //å…‰ä¼é€†å˜å™¨çš„æœ‰åŠŸåŠŸçŽ‡æ—¶æ®µæŽ§åˆ¶äº‹ä»¶æ•°æ®å—ï¼ˆ1-50æ¬¡ï¼‰
-#define VoltageLimitEventTotalCount                0x03E61100u      //ç”µåŽ‹è¶Šé™äº‹ä»¶æ€»æ¬¡æ•°
-#define VoltageLimitEventRecord                    0x03E61100u      //ç”µåŽ‹è¶Šé™äº‹ä»¶è®°å½•  ï¼ˆ1-50æ¬¡ï¼‰
-#define Equ_CommAbnormalEventTotalCount            0x03E61200u      //å…‰ä¼é€†å˜å™¨çš„é€šä¿¡å¼‚å¸¸äº‹ä»¶æ€»æ¬¡æ•°
-#define Equ_CommAbnormalEventRecord                0x03E61300u      //å…‰ä¼é€†å˜å™¨çš„é€šä¿¡å¼‚å¸¸äº‹ä»¶è®°å½•1-50æ¬¡ï¼‰
+////645Êý¾Ý±êÊ¶
+#define Equ_VolABC                                 0x02E60100u      //¹â·üÄæ±äÆ÷µÄµçÑ¹Êý¾Ý¿é£ºABCÏàµçÑ¹ XXX.X
+#define Equ_CurABC                                 0x02E60200u      //¹â·üÄæ±äÆ÷µÄµçÁ÷Êý¾Ý¿é£ºABCÏàµçÁ÷ XXXX.XX
+#define Equ_PowABC                                 0x02E60300u      //¹â·üÄæ±äÆ÷µÄË²Ê±ÓÐ¹¦¹¦ÂÊÊý¾Ý¿é£ºABCÏà¹¦ÂÊ XXXX.XXXX
+#define Equ_RePowABC                               0x02E60400u      //¹â·üÄæ±äÆ÷µÄË²Ê±ÎÞ¹¦¹¦ÂÊÊý¾Ý¿é£ºABCÏà¹¦ÂÊ XXXX.XXXX
+#define Equ_PowFacABC                              0x02E60500u      //¹â·üÄæ±äÆ÷µÄ¹¦ÂÊÒòÊýÊý¾Ý¿é£º×Ü¡¢A¡¢B¡¢CÏà¹¦ÂÊÒòÊý X.XXX  
+#define Equ_AllABC                                 0x02E60F00u      //¹â·üÄæ±äÆ÷µÄËùÓÐ±äÁ¿Êý¾Ý¿é
+#define MABC                                       0x04E60000u      //ÓÐÐ§ÏÂ¹Ò¹â·üÄæ±äÆ÷ÊýÁ¿M(M<=12)£¬Ð­Òé×ª»»µ¥Ôª¢òÐÍ°´Ë³Ðò¶ÔÓ¦Ð­Òé×ª»»µ¥Ôª¢òÐÍÂß¼­µØÖ·£¨01¡¢02¡¢03...£©   
+#define Equ_Rated_Pow                              0x04E60100u      //¹â·üÄæ±äÆ÷µÄ¶î¶¨ÓÐ¹¦¹¦ÂÊ:XXXX.XXXX
+#define Equ_Rated_RePow                            0x04E60200u      //¹â·üÄæ±äÆ÷µÄ¶î¶¨ÎÞ¹¦¹¦ÂÊ
+#define Equ_OutType                                0x04E60300u      //¹â·üÄæ±äÆ÷µÄÊä³öÀàÐÍ
+#define Equ_RunStatus                              0x04E60400u      //¹â·üÄæ±äÆ÷µÄÔËÐÐ×´Ì¬£¨0Îª¿ª»ú£¬1Îª¹Ø»ú£©
+#define Equ_PowAdjust                              0x04E60500u      //¹â·üÄæ±äÆ÷µÄÓÐ¹¦¹¦ÂÊµ÷½Ú
+#define Equ_RePowAdjust                            0x04E60600u      //¹â·üÄæ±äÆ÷µÄÎÞ¹¦¹¦ÂÊµ÷½Ú XXXX.XXXX
+#define Equ_PowFacAdjust                           0x04E60700u      //¹â·üÄæ±äÆ÷µÄ¹¦ÂÊÒòÊýµ÷½Ú
+#define Equ_PowPerAdjust                           0x04E60800u      //¹â·üÄæ±äÆ÷µÄÓÐ¹¦¹¦ÂÊ°Ù·Ö±Èµ÷½Ú XX.X%
+#define Equ_RePowPerAdjust                         0x04E60900u      //¹â·üÄæ±äÆ÷µÄÎÞ¹¦¹¦ÂÊ°Ù·Ö±Èµ÷½Ú
+#define Equ_DayPowGeneration                       0x04E60A00u      //¹â·üÄæ±äÆ÷µÄÈÕ·¢µçÁ¿
+#define Equ_ActPowPerAdjust                        0x04E60B00u      //¹â·üÄæ±äÆ÷µÄÓÐ¹¦¹¦ÂÊÊ±¶Îµ÷½ÚÊý¾Ý¿é
+#define Equ_ActPowPerAdjustBlock                   0x04E60C00u      //¹â·üÄæ±äÆ÷µÄÓÐ¹¦¹¦ÂÊ°Ù·Ö±Èµ÷½ÚÊý¾Ý¿é
+#define Equ_CommAbnormalTriggerThreshold           0x04E63001u      //¹â·üÄæ±äÆ÷Í¨ÐÅÒì³£ÊÂ¼þ´¥·¢ãÐÖµ
+#define Equ_VolLimitTriggerThreshold               0x04E63002u      //µçÑ¹Ô½ÏÞÊÂ¼þ´¥·¢ãÐÖµ
+#define Equ_SwitchConlEventTotalCount              0x03E60000u      //¹â·üÄæ±äÆ÷µÄ¿ª¹Ø»ú¿ØÖÆÊÂ¼þ×Ü´ÎÊý
+#define Equ_SwitchConlEventRecord                  0x03E60100u      //¹â·üÄæ±äÆ÷µÄ¿ª¹Ø»ú¿ØÖÆÊÂ¼þÊý¾Ý¿é£¨1-50´Î£©
+#define Equ_ActPowConlEventTotalCount              0x03E60200u      //¹â·üÄæ±äÆ÷µÄÓÐ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼þ×Ü´ÎÊý
+#define Equ_ActPowConlEventRecord                  0x03E60300u      //¹â·üÄæ±äÆ÷µÄÓÐ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼þÊý¾Ý¿é£¨1-50´Î£©
+#define Equ_ReActPowConlEventTotalCount            0x03E60400u      //¹â·üÄæ±äÆ÷µÄÎÞ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼þ×Ü´ÎÊý
+#define Equ_ReActPowConlEventRecord                0x03E60500u      //¹â·üÄæ±äÆ÷µÄÎÞ¹¦¹¦ÂÊ¿ØÖÆÊÂ¼þÊý¾Ý¿é£¨1-50´Î£©
+#define Equ_PowFactorConlEventTotalCount           0x03E60600u      //¹â·üÄæ±äÆ÷µÄ¹¦ÂÊÒòÊý¿ØÖÆÊÂ¼þ×Ü´ÎÊý
+#define Equ_PowFactorConlEventRecord               0x03E60700u      //¹â·üÄæ±äÆ÷µÄ¹¦ÂÊÒòÊý¿ØÖÆÊÂ¼þÊý¾Ý¿é£¨1-50´Î£©
+#define Equ_ActPowPeriodConlEventTotalCount        0x03E60800u      //¹â·üÄæ±äÆ÷µÄÓÐ¹¦¹¦ÂÊÊ±¶Î¿ØÖÆÊÂ¼þ×Ü´ÎÊý
+#define Equ_ActPowPeriodConlEventRecord            0x03E60900u      //¹â·üÄæ±äÆ÷µÄÓÐ¹¦¹¦ÂÊÊ±¶Î¿ØÖÆÊÂ¼þÊý¾Ý¿é£¨1-50´Î£©
+#define VoltageLimitEventTotalCount                0x03E61100u      //µçÑ¹Ô½ÏÞÊÂ¼þ×Ü´ÎÊý
+#define VoltageLimitEventRecord                    0x03E61100u      //µçÑ¹Ô½ÏÞÊÂ¼þ¼ÇÂ¼  £¨1-50´Î£©
+#define Equ_CommAbnormalEventTotalCount            0x03E61200u      //¹â·üÄæ±äÆ÷µÄÍ¨ÐÅÒì³£ÊÂ¼þ×Ü´ÎÊý
+#define Equ_CommAbnormalEventRecord                0x03E61300u      //¹â·üÄæ±äÆ÷µÄÍ¨ÐÅÒì³£ÊÂ¼þ¼ÇÂ¼1-50´Î£©
 #endif
