@@ -2,36 +2,36 @@
 #include <string.h>
 
 /*
- * æ–‡ä»¶ä½œç”¨ï¼š
- *   åè®®å¸§å±‚å®ç°æ–‡ä»¶ã€‚
+ * ÎÄ¼ş×÷ÓÃ£º
+ *   Ğ­ÒéÖ¡²ãÊµÏÖÎÄ¼ş¡£
  *
- * æœ¬æ–‡ä»¶è´Ÿè´£ï¼š
- *   1. æ ¡éªŒå¹¶è§£æ 645 ä¸»ç«™è¯·æ±‚å¸§ã€‚
- *   2. å¤„ç† 645 æ•°æ®åŸŸ +0x33/-0x33ã€‚
- *   3. å¤„ç† 645 DI å­—èŠ‚åº DI0~DI3 ä¸ uint32 DI çš„äº’è½¬ã€‚
- *   4. æ ¡éªŒå†™/è®¾ç½®/è°ƒæ§å‘½ä»¤é‡Œçš„é»˜è®¤å¯†ç ã€‚
- *   5. æ ¹æ®ä¸šåŠ¡å±‚è¿”å›çš„æ•°æ®ç»„ 645 åº”ç­”å¸§ã€‚
+ * ±¾ÎÄ¼ş¸ºÔğ£º
+ *   1. Ğ£Ñé²¢½âÎö 645 Ö÷Õ¾ÇëÇóÖ¡¡£
+ *   2. ´¦Àí 645 Êı¾İÓò +0x33/-0x33¡£
+ *   3. ´¦Àí 645 DI ×Ö½ÚĞò DI0~DI3 Óë uint32 DI µÄ»¥×ª¡£
+ *   4. Ğ£ÑéĞ´/ÉèÖÃ/µ÷¿ØÃüÁîÀïµÄÄ¬ÈÏÃÜÂë¡£
+ *   5. ¸ù¾İÒµÎñ²ã·µ»ØµÄÊı¾İ×é 645 Ó¦´ğÖ¡¡£
  *
- * æœ¬æ–‡ä»¶ä¸è´Ÿè´£ï¼š
- *   1. DI æ˜¯å¦æ”¯æŒçš„æŸ¥è¡¨åˆ¤æ–­ã€‚
- *   2. ç»™ä¸šåŠ¡å±‚å‘æ¶ˆæ¯æˆ–æ”¶æ¶ˆæ¯ã€‚
- *   3. ä¸šåŠ¡å‘½ä»¤å«ä¹‰è§£é‡Šã€‚
+ * ±¾ÎÄ¼ş²»¸ºÔğ£º
+ *   1. DI ÊÇ·ñÖ§³ÖµÄ²é±íÅĞ¶Ï¡£
+ *   2. ¸øÒµÎñ²ã·¢ÏûÏ¢»òÊÕÏûÏ¢¡£
+ *   3. ÒµÎñÃüÁîº¬Òå½âÊÍ¡£
  */
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   æ ¹æ® 645 è¯·æ±‚æ§åˆ¶ç ç”Ÿæˆæ­£å¸¸åº”ç­”æ§åˆ¶ç ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   ¸ù¾İ 645 ÇëÇó¿ØÖÆÂëÉú³ÉÕı³£Ó¦´ğ¿ØÖÆÂë¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   req_ctrl  ä¸»ç«™è¯·æ±‚æ§åˆ¶ç ï¼Œä¾‹å¦‚ C_READ_DATAã€C_SET_DATAã€‚
- *   has_more  æ˜¯å¦è¿˜æœ‰åç»­æ•°æ®å¸§ï¼›0 è¡¨ç¤ºæ²¡æœ‰ï¼Œé 0 è¡¨ç¤ºè¿˜æœ‰ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   req_ctrl  Ö÷Õ¾ÇëÇó¿ØÖÆÂë£¬ÀıÈç C_READ_DATA¡¢C_SET_DATA¡£
+ *   has_more  ÊÇ·ñ»¹ÓĞºóĞøÊı¾İÖ¡£»0 ±íÊ¾Ã»ÓĞ£¬·Ç 0 ±íÊ¾»¹ÓĞ¡£
  *
- * è¿”å›å€¼ï¼š
- *   å¯¹åº”çš„ 645 æ­£å¸¸åº”ç­”æ§åˆ¶ç ã€‚
+ * ·µ»ØÖµ£º
+ *   ¶ÔÓ¦µÄ 645 Õı³£Ó¦´ğ¿ØÖÆÂë¡£
  *
- * è¯´æ˜ï¼š
- *   æœ¬å‡½æ•°åªç”Ÿæˆæ­£å¸¸åº”ç­”æ§åˆ¶ç ã€‚
- *   æœ¬é¡¹ç›®çº¦å®šï¼šä¸šåŠ¡å±‚è¯»ä¸åˆ°è®¾å¤‡æ—¶è¿”å›å…¨ 0 æ•°æ®ï¼ŒåŒ—å‘å±‚ä»æŒ‰æ­£å¸¸è¯»åº”ç­”è¿”å›ã€‚
+ * ËµÃ÷£º
+ *   ±¾º¯ÊıÖ»Éú³ÉÕı³£Ó¦´ğ¿ØÖÆÂë¡£
+ *   ±¾ÏîÄ¿Ô¼¶¨£ºÒµÎñ²ã¶Á²»µ½Éè±¸Ê±·µ»ØÈ« 0 Êı¾İ£¬±±Ïò²ãÈÔ°´Õı³£¶ÁÓ¦´ğ·µ»Ø¡£
  */
 uint8 Pv_North3_Frame_Get_645_Response_Ctrl(uint8 req_ctrl, uint8 has_more)
 {
@@ -54,18 +54,18 @@ uint8 Pv_North3_Frame_Get_645_Response_Ctrl(uint8 req_ctrl, uint8 has_more)
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   ä» 645 æ•°æ®åŸŸ DI0~DI3 è¯»å–æˆç¨‹åºå†…éƒ¨ uint32 DIã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   ´Ó 645 Êı¾İÓò DI0~DI3 ¶ÁÈ¡³É³ÌĞòÄÚ²¿ uint32 DI¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   data_buf  æŒ‡å‘å·²ç»æ‰§è¡Œ Sub_33 åçš„æ•°æ®åŸŸé¦–åœ°å€ï¼Œè‡³å°‘ 4 å­—èŠ‚ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   data_buf  Ö¸ÏòÒÑ¾­Ö´ĞĞ Sub_33 ºóµÄÊı¾İÓòÊ×µØÖ·£¬ÖÁÉÙ 4 ×Ö½Ú¡£
  *
- * è¿”å›å€¼ï¼š
- *   ç¨‹åºå†…éƒ¨ç»Ÿä¸€ä½¿ç”¨çš„ uint32 DIï¼Œä¾‹å¦‚ 0x02E60101ã€‚
+ * ·µ»ØÖµ£º
+ *   ³ÌĞòÄÚ²¿Í³Ò»Ê¹ÓÃµÄ uint32 DI£¬ÀıÈç 0x02E60101¡£
  *
- * å­—èŠ‚åºè¯´æ˜ï¼š
- *   645 æ•°æ®åŸŸä¸­çš„ DI ä¼ è¾“é¡ºåºæ˜¯ DI0ã€DI1ã€DI2ã€DI3ã€‚
- *   ç¨‹åºå†…éƒ¨ä¸ºäº†ä¾¿äºå’Œå®å®šä¹‰æ¯”è¾ƒï¼Œç»Ÿä¸€è¿˜åŸä¸º DI3 DI2 DI1 DI0 çš„ uint32 å†™æ³•ã€‚
+ * ×Ö½ÚĞòËµÃ÷£º
+ *   645 Êı¾İÓòÖĞµÄ DI ´«ÊäË³ĞòÊÇ DI0¡¢DI1¡¢DI2¡¢DI3¡£
+ *   ³ÌĞòÄÚ²¿ÎªÁË±ãÓÚºÍºê¶¨Òå±È½Ï£¬Í³Ò»»¹Ô­Îª DI3 DI2 DI1 DI0 µÄ uint32 Ğ´·¨¡£
  */
 uint32 Pv_North3_Frame_Read_DI_From_645(const uint8 *data_buf)
 {
@@ -76,19 +76,19 @@ uint32 Pv_North3_Frame_Read_DI_From_645(const uint8 *data_buf)
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   æŠŠç¨‹åºå†…éƒ¨ uint32 DI å†™å› 645 æ•°æ®åŸŸ DI0~DI3ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   °Ñ³ÌĞòÄÚ²¿ uint32 DI Ğ´»Ø 645 Êı¾İÓò DI0~DI3¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   data_buf  è¾“å‡ºç¼“å†²åŒºï¼Œè‡³å°‘ 4 å­—èŠ‚ã€‚
- *   data_id   ç¨‹åºå†…éƒ¨ uint32 DIï¼Œä¾‹å¦‚ 0x02E60101ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   data_buf  Êä³ö»º³åÇø£¬ÖÁÉÙ 4 ×Ö½Ú¡£
+ *   data_id   ³ÌĞòÄÚ²¿ uint32 DI£¬ÀıÈç 0x02E60101¡£
  *
- * è¿”å›å€¼ï¼š
- *   æ— ã€‚
+ * ·µ»ØÖµ£º
+ *   ÎŞ¡£
  *
- * è¯´æ˜ï¼š
- *   æœ¬å‡½æ•°åªè´Ÿè´£ DI å­—èŠ‚åºè½¬æ¢ã€‚
- *   åç»­ DLT645_Data_Pack ä¼šè´Ÿè´£æŠŠæ•´ä¸ªæ•°æ®åŸŸæ¯å­—èŠ‚ +0x33ã€‚
+ * ËµÃ÷£º
+ *   ±¾º¯ÊıÖ»¸ºÔğ DI ×Ö½ÚĞò×ª»»¡£
+ *   ºóĞø DLT645_Data_Pack »á¸ºÔğ°ÑÕû¸öÊı¾İÓòÃ¿×Ö½Ú +0x33¡£
  */
 static void Pv_North3_Frame_Write_DI_To_645(uint8 *data_buf, uint32 data_id)
 {
@@ -99,19 +99,19 @@ static void Pv_North3_Frame_Write_DI_To_645(uint8 *data_buf, uint32 data_id)
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   æ ¡éªŒè®¾ç½®/å†™å‘½ä»¤æºå¸¦çš„ 4 å­—èŠ‚å¯†ç æ˜¯å¦ç­‰äºé»˜è®¤å¯†ç ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   Ğ£ÑéÉèÖÃ/Ğ´ÃüÁîĞ¯´øµÄ 4 ×Ö½ÚÃÜÂëÊÇ·ñµÈÓÚÄ¬ÈÏÃÜÂë¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   password  æŒ‡å‘å·²ç»æ‰§è¡Œ Sub_33 åçš„ 4 å­—èŠ‚å¯†ç å­—æ®µã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   password  Ö¸ÏòÒÑ¾­Ö´ĞĞ Sub_33 ºóµÄ 4 ×Ö½ÚÃÜÂë×Ö¶Î¡£
  *
- * è¿”å›å€¼ï¼š
- *   1ï¼šå¯†ç ç­‰äº PV_NORTH3_WRITE_PASSWORD_DEFAULTï¼›
- *   0ï¼špassword ä¸ºç©ºæˆ–å¯†ç ä¸åŒ¹é…ã€‚
+ * ·µ»ØÖµ£º
+ *   1£ºÃÜÂëµÈÓÚ PV_NORTH3_WRITE_PASSWORD_DEFAULT£»
+ *   0£ºpassword Îª¿Õ»òÃÜÂë²»Æ¥Åä¡£
  *
- * è¯´æ˜ï¼š
- *   å½“å‰é»˜è®¤å¯†ç ä¸º PV_NORTH3_WRITE_PASSWORD_DEFAULTï¼Œå³ 8å­—èŠ‚0ã€‚
- *   å¯†ç åªåœ¨åŒ—å‘åè®®å±‚æ ¡éªŒï¼Œä¸ä¼šä¸‹å‘ç»™ä¸šåŠ¡å±‚ã€‚
+ * ËµÃ÷£º
+ *   µ±Ç°Ä¬ÈÏÃÜÂëÎª PV_NORTH3_WRITE_PASSWORD_DEFAULT£¬¼´ 8×Ö½Ú0¡£
+ *   ÃÜÂëÖ»ÔÚ±±ÏòĞ­Òé²ãĞ£Ñé£¬²»»áÏÂ·¢¸øÒµÎñ²ã¡£
  */
 static uint8 Pv_North3_Frame_Is_Default_Write_Password(const uint8 *password)
 {
@@ -135,118 +135,167 @@ static uint8 Pv_North3_Frame_Is_Default_Write_Password(const uint8 *password)
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   æ ¡éªŒå¹¶è§£æä¸€å¸§ 645 ä¸»ç«™è¯·æ±‚ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   ½âÎöÒ»Ö¡ DLT645 Ö÷Õ¾ÇëÇóÖ¡£¬°ÑĞ­Òé×Ö¶ÎÕûÀíµ½ PV_NORTH3_MASTER_REQ_MSG¡£
+ *   ºóĞø DI ²é±í¡¢ÒµÎñ²ãÇëÇóÍ¶µİ¡¢645 Ó¦´ğ×éÖ¡¶¼ÒÀÀµÕâ¸ö req ÉÏÏÂÎÄ¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   frame      ä¸»ç«™å‘æ¥çš„å®Œæ•´ 645 è¯·æ±‚å¸§ã€‚
- *   frame_len  645 è¯·æ±‚å¸§é•¿åº¦ã€‚
- *   req        è¾“å‡ºè§£æç»“æœï¼Œä¿å­˜åŒ—å‘å±‚åç»­æŸ¥è¡¨ã€å‘ä¸šåŠ¡æ¶ˆæ¯ã€ç»„åº”ç­”æ‰€éœ€çš„ä¸Šä¸‹æ–‡ã€‚
+ * ´¦ÀíÄÚÈİ£º
+ *   1. Ğ£ÑéÈë²Î¡¢645 »ù´¡Ö¡¸ñÊ½¡¢Êı¾İÓò³¤¶È¡£
+ *   2. ÌáÈ¡±íµØÖ·ºÍÊı¾İÓò£¬²¢¶ÔÊı¾İÓòÖ´ĞĞ -0x33 »¹Ô­¡£
+ *   3. ½âÎö¹«¹²×Ö¶Î£º¿ØÖÆÂë¡¢DI¡¢DI »ùµØÖ·¡¢Éè±¸ºÅ/¼ÇÂ¼ĞòºÅ¡£
+ *   4. °´¿ØÖÆÂë·Ö±ğ½âÎöÊı¾İÓò£º
+ *      C_READ_DATA        : DI(4)
+ *      C_READ_FOLLOW_DATA : DI(4) + ºóĞøÖ¡ĞòºÅ(1)
+ *      C_SET_DATA         : DI(4) + ÃÜÂë(4) + ²Ù×÷Õß(4) + Ğ´ÈëÊı¾İ(N)
+ *      C_SET_FOLLOW_DATA  : DI(4) + ÃÜÂë(4) + ²Ù×÷Õß(4) + Ğ´ÈëÊı¾İ(N)
  *
- * è¿”å›å€¼ï¼š
- *   PV_NORTH3_OKï¼šè§£ææˆåŠŸï¼›
- *   PV_NORTH3_ERR_PARAMï¼šå…¥å‚ä¸ºç©ºæˆ–é•¿åº¦è¶…å‡º 645 å•å¸§é•¿åº¦èŒƒå›´ï¼›
- *   PV_NORTH3_ERR_FRAMEï¼šå¸§æ ¼å¼é”™è¯¯ã€æ•°æ®åŸŸé•¿åº¦é”™è¯¯ã€è¯»åç»­æ ¼å¼é”™è¯¯æˆ–å¯†ç é”™è¯¯ã€‚
+ * ×¢Òâ£º
+ *   ÉèÖÃ/Ğ´ÃüÁîµÄÃÜÂëºÍ²Ù×÷ÕßÖ»ÔÚĞ­Òé²ãĞ£Ñé²¢±£´æµ½ req->password/operator¡£
+ *   req->payload Ö»±£´æÕæÕıÒªÏÂ·¢¸øÒµÎñ²ãµÄĞ´ÈëÊı¾İ£¬²»ÔÙ°üº¬ÃÜÂëºÍ²Ù×÷Õß¡£
  *
- * è§£æå†…å®¹ï¼š
- *   1. è°ƒç”¨ Check_Frame_Format æ ¡éªŒå¸§å¤´ã€é•¿åº¦ã€æ ¡éªŒå’Œã€ç»“æŸç¬¦ã€‚
- *   2. å¤åˆ¶ 645 æ•°æ®åŸŸå¹¶è°ƒç”¨ Sub_33ï¼ŒæŠŠçº¿ä¸Š +0x33 çš„æ•°æ®è¿˜åŸã€‚
- *   3. å°† DI0~DI3 é€†åºè¿˜åŸæˆ uint32 data_idã€‚
- *   4. è®¾ç½®/å†™å‘½ä»¤æ ¡éªŒ 4 å­—èŠ‚é»˜è®¤å¯†ç ã€‚
- *   5. ä¿å­˜ DI åé¢çš„ payloadï¼Œä¾›ä¸šåŠ¡é€‚é…å±‚å‰¥ç¦»å¯†ç å¹¶ä¸‹å‘å†™å…¥å€¼ã€‚
+ * ·µ»ØÖµ£º
+ *   PV_NORTH3_OK              ½âÎö³É¹¦¡£
+ *   PV_NORTH3_ERR_PARAM       Èë²ÎÎª¿Õ»òÖ¡³¤¶È³¬¹ıµ¥Ö¡³¤¶È·¶Î§¡£
+ *   PV_NORTH3_ERR_FRAME       Ö¡¸ñÊ½´íÎó¡¢Êı¾İÓò³¤¶È´íÎó¡£
+ *   PV_NORTH3_ERR_NO_DATA     ÉèÖÃ/Ğ´ÃüÁîÃ»ÓĞĞ¯´øĞ´ÈëÊı¾İ¡£
+ *   PV_NORTH3_ERR_PASSWORD    ÉèÖÃ/Ğ´ÃüÁîÃÜÂë»ò²Ù×÷ÕßĞ£ÑéÊ§°Ü¡£
+ *   PV_NORTH3_ERR_NOT_SUPPORT µ±Ç°¿ØÖÆÂë²»ÊÇ±¾Ä£¿éÖ§³ÖµÄ¶Á/Ğ´Êı¾İ¿ØÖÆÂë¡£
  */
 uint16 Pv_North3_Frame_Parse_645(const uint8 *frame,
                                  uint16 frame_len,
                                  PV_NORTH3_MASTER_REQ_MSG *req)
 {
     uint8 data_len;
+    uint16 write_data_offset;
     uint8 data_buf[PV_NORTH3_MAX_PAYLOAD_LEN + 5u];
 
+    /* 1. Èë²Î¼ì²é£º645 ³¤¶È×Ö¶ÎÖ»ÓĞ 1 ×Ö½Ú£¬ÕâÀï²»½ÓÊÕ³¬¹ı 255 ×Ö½ÚµÄÖ¡¡£ */
     if((frame == 0) || (req == 0) || (frame_len > 255u))
     {
         return PV_NORTH3_ERR_PARAM;
     }
 
+    /* 2. Ğ£Ñé 645 »ù´¡¸ñÊ½£ºÖ¡Í·¡¢µØÖ·¡¢³¤¶È¡¢Ğ£ÑéºÍ¡¢½áÊø·û¡£ */
     if(Check_Frame_Format((uint8 *)frame, (uint8)frame_len) == 0u)
     {
         return PV_NORTH3_ERR_FRAME;
     }
 
+    /* 3. Êı¾İÓòÖÁÉÙÒª°üº¬ 4 ×Ö½Ú DI£¬ÇÒ²»ÄÜ³¬¹ı±¾µØÁÙÊ±»º³åÇø¡£ */
     data_len = frame[9];
     if((data_len < 4u) || (data_len > sizeof(data_buf)))
     {
         return PV_NORTH3_ERR_FRAME;
     }
 
-    if((frame[8] == C_READ_FOLLOW_DATA) && (data_len != 5u))
-    {
-        return PV_NORTH3_ERR_FRAME;
-    }
-
-    if(((frame[8] == C_SET_DATA) || (frame[8] == C_SET_FOLLOW_DATA)) &&
-       (data_len < (4u + PV_NORTH3_WRITE_AUTH_LEN)+1))
-    {
-        return PV_NORTH3_ERR_NO_DATA;
-    }
-
     memset(req, 0, sizeof(*req));
+
+    /* ±£´æ±íµØÖ·£¬ºóÃæ×éÓ¦´ğÖ¡Ê±ĞèÒªÔ­Ñù´ø»Ø¡£ */
     memcpy(req->addr, frame + 1, sizeof(req->addr));
+
+    /* ¸´ÖÆÊı¾İÓòµ½ÁÙÊ±»º³åÇø£¬±ÜÃâÖ±½ÓĞŞ¸ÄÔ­Ê¼ frame¡£ */
     memcpy(data_buf, frame + 10, data_len);
 
+    /* DLT645 Êı¾İÓòÔÚÏßÂ·ÉÏ´«ÊäÊ±Ã¿×Ö½Ú +0x33£¬½âÎöÇ°ÏÈÖ´ĞĞ -0x33 »¹Ô­¡£ */
     Sub_33(data_buf, data_len);
 
-    if(((frame[8] == C_SET_DATA) || (frame[8] == C_SET_FOLLOW_DATA)) &&
-       (Pv_North3_Frame_Is_Default_Write_Password(data_buf + 4u) == 0u))
-    {
-        return PV_NORTH3_ERR_PASSWORD;
-    }
-
+    /* 4. ½âÎöËùÓĞ¶Á/Ğ´Ö¡¶¼¹²ÓĞµÄ×Ö¶Î¡£ */
     req->protocol = PV_NORTH3_PROTOCOL_645;
     req->ctrl_code = frame[8];
     req->data_id = Pv_North3_Frame_Read_DI_From_645(data_buf);
     req->data_id_mask = req->data_id & PV_NORTH3_DATA_ID_MASK;
 
     /*
-     * è¿™é‡Œä¿ç•™åŸå­—æ®µå dev_noï¼Œä½†è¦æ³¨æ„ï¼š
-     *   æ™®é€šæ•°æ®å—ï¼šæœ€ä½å­—èŠ‚è¡¨ç¤ºè®¾å¤‡å·ï¼›
-     *   äº‹ä»¶è®°å½•æ•°æ®å—ï¼šæœ€ä½å­—èŠ‚è¡¨ç¤ºè®°å½•åºå·ï¼›
-     *   æ€»æ¬¡æ•°ç±» DIï¼šæœ€ä½å­—èŠ‚å¯èƒ½æ˜¯ 00ã€‚
+     * dev_no ±£ÁôÎª DI ×îµÍ×Ö½Ú£º
+     *   ÆÕÍ¨Êı¾İ¿é£º01~0C ±íÊ¾Éè±¸ºÅ£¬FF ±íÊ¾È«²¿Éè±¸¡£
+     *   ÊÂ¼ş¼ÇÂ¼¿é£º01~32 ±íÊ¾¼ÇÂ¼ĞòºÅ¡£
+     *   ¸ö±ğ×Ü´ÎÊıÀà DI£º×îµÍ×Ö½Ú¿ÉÄÜÊÇ 00¡£
      */
     req->dev_no = (uint8)(req->data_id & 0xFFu);
 
-    if(req->ctrl_code == C_READ_FOLLOW_DATA)
+    /* 5. °´¿ØÖÆÂë½âÎö¿ØÖÆÂë×¨Êô×Ö¶Î¡£ */
+    switch(req->ctrl_code)
     {
-        req->frame_seq = data_buf[4];
-    }
+        case C_READ_DATA:
+            /* ÆÕÍ¨¶ÁÊı¾İÇëÇóµÄÊı¾İÓòÖ»ÄÜÊÇ DI(4)¡£ */
+            if(data_len != 4u)
+            {
+                return PV_NORTH3_ERR_FRAME;
+            }
+            break;
 
-    if((data_len > 4u) && (req->ctrl_code != C_READ_FOLLOW_DATA) )
-    {
-        req->payload_len = data_len - 8u;
-        memcpy(req->payload, data_buf + 8, req->payload_len);
+        case C_READ_FOLLOW_DATA:
+            /* ¶ÁºóĞøÊı¾İÇëÇóµÄÊı¾İÓòÊÇ DI(4) + ºóĞøÖ¡ĞòºÅ(1)¡£ */
+            if(data_len != 5u)
+            {
+                return PV_NORTH3_ERR_FRAME;
+            }
+            req->frame_seq = data_buf[4];
+            break;
+
+        case C_SET_DATA:
+        case C_SET_FOLLOW_DATA:
+            /*
+             * Ğ´Êı¾İÇëÇóµÄÊı¾İÓòÊÇ£º
+             *   DI(4) + ÃÜÂë(4) + ²Ù×÷Õß(4) + Ğ´ÈëÊı¾İ(N)
+             * ÕâÀïÒªÇó N ÖÁÉÙÎª 1£¬·ñÔòÒµÎñ²ãÃ»ÓĞÊµ¼Ê¿ÉĞ´ÄÚÈİ¡£
+             */
+            if(data_len <= (4u + PV_NORTH3_WRITE_AUTH_LEN))
+            {
+                return PV_NORTH3_ERR_NO_DATA;
+            }
+
+            /* µ±Ç°Ğ£Ñéº¯Êı°´ ÃÜÂë(4)+²Ù×÷Õß(4) ¹² 8 ×Ö½ÚÅĞ¶ÏÄ¬ÈÏÊÚÈ¨×Ö¶Î¡£ */
+            if(Pv_North3_Frame_Is_Default_Write_Password(data_buf + 4u) == 0u)
+            {
+                return PV_NORTH3_ERR_PASSWORD;
+            }
+
+            /* ±£´æÃÜÂëºÍ²Ù×÷Õß£¬±ãÓÚºóĞøµ÷ÊÔ¡£ */
+            memcpy(req->password, data_buf + 4u, PV_NORTH3_WRITE_PASSWORD_LEN);
+            memcpy(req->operator,
+                   data_buf + 4u + PV_NORTH3_WRITE_PASSWORD_LEN,
+                   PV_NORTH3_WRITE_OPERATOR_LEN);
+
+            /* payload ´ÓĞ´ÈëÊı¾İ¿ªÊ¼£¬²»ÄÜÔÙ°üº¬ DI¡¢ÃÜÂë¡¢²Ù×÷Õß¡£ */
+            write_data_offset = 4u + PV_NORTH3_WRITE_AUTH_LEN;
+            req->payload_len = (uint16)(data_len - write_data_offset);
+            if(req->payload_len > PV_NORTH3_MAX_PAYLOAD_LEN)
+            {
+                return PV_NORTH3_ERR_BUF;
+            }
+
+            memcpy(req->payload, data_buf + write_data_offset, req->payload_len);
+            break;
+
+        default:
+            /* ÆäËü 645 ¿ØÖÆÂëÔİ²»ÔÚ±±Ïò¹â·ü DI ²é±íÁ÷³ÌÄÚ´¦Àí¡£ */
+            Inos_Print("PV_App£ºPv_North3_Frame_Parse_645 ²»Ö§³Ö¿ØÖÆÂë: not support ctrl_code=%d", req->ctrl_code);
+            return PV_NORTH3_ERR_NOT_SUPPORT;
     }
 
     return PV_NORTH3_OK;
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   æ ¹æ®åŸä¸»ç«™è¯·æ±‚å’Œä¸šåŠ¡å±‚å“åº”ï¼Œç»„è£… 645 åº”ç­”å¸§ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   ¸ù¾İÔ­Ö÷Õ¾ÇëÇóºÍÒµÎñ²ãÏìÓ¦£¬×é×° 645 Ó¦´ğÖ¡¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   req       åŸä¸»ç«™è¯·æ±‚ä¸Šä¸‹æ–‡ï¼Œæä¾›è¡¨åœ°å€ã€æ§åˆ¶ç ã€åŸå§‹ DIã€å¸§åºå·ç­‰ä¿¡æ¯ã€‚
- *   resp      ä¸šåŠ¡å±‚å“åº”æ¶ˆæ¯ï¼›è¯»å‘½ä»¤æ—¶ data/data_len ä¸ºåº”ç­”æ•°æ®ã€‚
- *   out_buf   è¾“å‡ºå®Œæ•´ 645 åº”ç­”å¸§ã€‚
- *   out_size  è¾“å‡ºç¼“å†²åŒºé•¿åº¦ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   req       Ô­Ö÷Õ¾ÇëÇóÉÏÏÂÎÄ£¬Ìá¹©±íµØÖ·¡¢¿ØÖÆÂë¡¢Ô­Ê¼ DI¡¢Ö¡ĞòºÅµÈĞÅÏ¢¡£
+ *   resp      ÒµÎñ²ãÏìÓ¦ÏûÏ¢£»¶ÁÃüÁîÊ± data/data_len ÎªÓ¦´ğÊı¾İ¡£
+ *   out_buf   Êä³öÍêÕû 645 Ó¦´ğÖ¡¡£
+ *   out_size  Êä³ö»º³åÇø³¤¶È¡£
  *
- * è¿”å›å€¼ï¼š
- *   å¤§äº 0ï¼šç”Ÿæˆçš„ 645 åº”ç­”å¸§é•¿åº¦ï¼›
- *   0ï¼šå‚æ•°é”™è¯¯ã€msg_seq ä¸åŒ¹é…æˆ– DLT645_Data_Pack ç»„å¸§å¤±è´¥ã€‚
+ * ·µ»ØÖµ£º
+ *   ´óÓÚ 0£ºÉú³ÉµÄ 645 Ó¦´ğÖ¡³¤¶È£»
+ *   0£º²ÎÊı´íÎó¡¢msg_seq ²»Æ¥Åä»ò DLT645_Data_Pack ×éÖ¡Ê§°Ü¡£
  *
- * è¯´æ˜ï¼š
- *   è¯»å‘½ä»¤åº”ç­”æ•°æ®åŸŸä¸º DI + ä¸šåŠ¡æ•°æ®ã€‚
- *   è¯»åç»­å‘½ä»¤åº”ç­”æ•°æ®åŸŸä¸º DI + å¸§åºå· + ä¸šåŠ¡æ•°æ®ã€‚
- *   è®¾ç½®/å†™å‘½ä»¤æˆåŠŸåº”ç­”æ•°æ®åŸŸé•¿åº¦ä¸º 0ã€‚
- *   æœ¬å‡½æ•°ä¸æ‰‹åŠ¨ +0x33ï¼Œäº¤ç»™ DLT645_Data_Pack ç»Ÿä¸€å¤„ç†ã€‚
+ * ËµÃ÷£º
+ *   ¶ÁÃüÁîÓ¦´ğÊı¾İÓòÎª DI + ÒµÎñÊı¾İ¡£
+ *   ¶ÁºóĞøÃüÁîÓ¦´ğÊı¾İÓòÎª DI + Ö¡ĞòºÅ + ÒµÎñÊı¾İ¡£
+ *   ÉèÖÃ/Ğ´ÃüÁî³É¹¦Ó¦´ğÊı¾İÓò³¤¶ÈÎª 0¡£
+ *   ±¾º¯Êı²»ÊÖ¶¯ +0x33£¬½»¸ø DLT645_Data_Pack Í³Ò»´¦Àí¡£
  */
 uint16 Pv_North3_Frame_Build_645_Response(const PV_NORTH3_MASTER_REQ_MSG *req,
                                           const PV_NORTH3_BIZ_RESP_MSG *resp,
@@ -264,7 +313,7 @@ uint16 Pv_North3_Frame_Build_645_Response(const PV_NORTH3_MASTER_REQ_MSG *req,
 
     if(resp->msg_seq != req->msg_seq)
     {
-        Inos_Print("Pv_North3_Frame: seq mismatch, req=%d, resp=%d", req->msg_seq, resp->msg_seq);
+        Inos_Print("PV_App£ºPv_North3_Frame_Build_645_Response seq mismatch, req=%d, resp=%d", req->msg_seq, resp->msg_seq);
         return 0u;
     }
 
@@ -298,7 +347,7 @@ uint16 Pv_North3_Frame_Build_645_Response(const PV_NORTH3_MASTER_REQ_MSG *req,
     }
     else
     {
-        //æ•°æ®æ ‡è¯†æ‹·è´
+        //Êı¾İ±êÊ¶¿½±´
         Pv_North3_Frame_Write_DI_To_645(data_buf, req->data_id);
         data_len = 4u;
 
@@ -314,7 +363,7 @@ uint16 Pv_North3_Frame_Build_645_Response(const PV_NORTH3_MASTER_REQ_MSG *req,
             data_len += resp->data_len;
         }
     }
-    //æ”¾å›ä¸€å¸§æ•°æ®é•¿åº¦
+    //·Å»ØÒ»Ö¡Êı¾İ³¤¶È
     return DLT645_Data_Pack((uint8 *)req->addr,
                             ctrl_code,
                             data_buf,
@@ -325,20 +374,20 @@ uint16 Pv_North3_Frame_Build_645_Response(const PV_NORTH3_MASTER_REQ_MSG *req,
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   698 åè®®å¸§å±‚å…¥å£å ä½ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   698 Ğ­ÒéÖ¡²ãÈë¿ÚÕ¼Î»¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   frame      ä¸»ç«™å‘æ¥çš„å®Œæ•´ 698 è¯·æ±‚å¸§ã€‚
- *   frame_len  698 è¯·æ±‚å¸§é•¿åº¦ã€‚
- *   out_buf    è¾“å‡º 698 åº”ç­”å¸§ç¼“å†²åŒºã€‚
- *   out_size   è¾“å‡ºç¼“å†²åŒºé•¿åº¦ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   frame      Ö÷Õ¾·¢À´µÄÍêÕû 698 ÇëÇóÖ¡¡£
+ *   frame_len  698 ÇëÇóÖ¡³¤¶È¡£
+ *   out_buf    Êä³ö 698 Ó¦´ğÖ¡»º³åÇø¡£
+ *   out_size   Êä³ö»º³åÇø³¤¶È¡£
  *
- * è¿”å›å€¼ï¼š
- *   å½“å‰å›ºå®šè¿”å› 0ï¼Œè¡¨ç¤º 698 åè®®å¸§å±‚å°šæœªå®ç°ã€‚
+ * ·µ»ØÖµ£º
+ *   µ±Ç°¹Ì¶¨·µ»Ø 0£¬±íÊ¾ 698 Ğ­ÒéÖ¡²ãÉĞÎ´ÊµÏÖ¡£
  *
- * è¯´æ˜ï¼š
- *   åç»­å¯åœ¨è¿™é‡Œè¡¥å…… 698 å¸§å¤´æ ¡éªŒã€HCS/FCS æ ¡éªŒã€APDU/OAD è§£æå’Œç»„å¸§ã€‚
+ * ËµÃ÷£º
+ *   ºóĞø¿ÉÔÚÕâÀï²¹³ä 698 Ö¡Í·Ğ£Ñé¡¢HCS/FCS Ğ£Ñé¡¢APDU/OAD ½âÎöºÍ×éÖ¡¡£
  */
 uint16 Pv_North3_Frame_Process_698(const uint8 *frame,
                                    uint16 frame_len,
@@ -353,23 +402,23 @@ uint16 Pv_North3_Frame_Process_698(const uint8 *frame,
     return 0u;
 }
 
-//å†™å‘½ä»¤ä¸­645è§£æå¸§é”™è¯¯åº”ç­”
+//Ğ´ÃüÁîÖĞ645½âÎöÖ¡´íÎóÓ¦´ğ
 static uint8 Pv_North3_Result_To_645_Err(uint16 result)
 {
     switch(result)
     {
         case PV_NORTH3_ERR_PASSWORD:
-            return PV_NORTH3_645_ERR_PASSWORD;//å¯†ç é”™è¯¯
+            return PV_NORTH3_645_ERR_PASSWORD;//ÃÜÂë´íÎó
 
         case PV_NORTH3_ERR_NO_DATA:
         
-            return PV_NORTH3_645_ERR_NO_DATA;//æ— åç»­æ•°æ®
+            return PV_NORTH3_645_ERR_NO_DATA;//ÎŞºóĞøÊı¾İ
 
         default:
             return PV_NORTH3_645_ERR_OTHER;
     }
 }
-//645å¸§å¼‚å¸¸æ„å»ºå›å¤
+//645Ö¡Òì³£¹¹½¨»Ø¸´
 uint16 Pv_North3_Frame_Build_645_Error_Response(const uint8 addr[6],
                                                 uint8 req_ctrl,
                                                 uint8 err,

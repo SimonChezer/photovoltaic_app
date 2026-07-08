@@ -112,7 +112,7 @@ int16 Pv_North3_Channel_App_Message_Rec(uint16 *src_addr,
     }
 
     //打印接收数据
-    Inos_Print("光伏app接收到数据为：");
+    Inos_Print("PV_App：Pv_North3_Channel_App_Message_Rec 接收到数据为：");
     Inos_Print_Hex(app_msg_buf, rec_len,16);
 
     payload_len = (uint16)rec_len - PV_NORTH3_APP_MSG_HEAD_LEN;
@@ -174,7 +174,7 @@ int16 Pv_North3_Channel_App_Message_Send(uint16 dst_addr,
         memcpy(app_msg_buf + PV_NORTH3_APP_MSG_HEAD_LEN, payload_buf, payload_len);
     }
     //增加调试打印
-    Inos_Print("光伏app返回设置帧数据为：");
+    Inos_Print("PV_App：Pv_North3_Channel_App_Message_Send 返回设置帧数据为：");
     Inos_Print_Hex(app_msg_buf, payload_len + PV_NORTH3_APP_MSG_HEAD_LEN,16);
 
 
@@ -247,12 +247,17 @@ uint16 Pv_North3_Channel_Task_SendResponse(void *send_resp_buf,
     }
 
     timeout_ms = (wait_ms > 0xFFFFu) ? 0xFFFFu : (uint16)wait_ms;
+
     result = Common_MsgList_SendResponse(COM_ID_NORTH,
                                          COM_ID_PVFUN,
                                          send_resp_buf,
                                          send_resp_len,
                                          max_len,
                                          timeout_ms);
+
+
+
+                                 
     return (result == COM_MSG_SUCCESS) ? *send_resp_len : 0u;
 }
 
@@ -328,7 +333,7 @@ void Pv_North3_645_Channel_Send_Err(uint16 dst_addr,
     send_len = (uint16)payload_len;
 
     //增加调试打印
-    Inos_Print("光伏app返回错误帧数据为：");
+    Inos_Print("PV_App：Pv_North3_645_Channel_Send_Err 返回错误帧数据为：");
     Inos_Print_Hex(send_buf, send_len,16);
 
     Pv_North3_Channel_App_Message_Send(dst_addr,
@@ -337,7 +342,7 @@ void Pv_North3_645_Channel_Send_Err(uint16 dst_addr,
                                        wait_ms);
 }
 
-static PV_NORTH3_BIZ_RESP_MSG s_north3_biz_msg = {0};   /* North3 receive/response buffer */
+PV_NORTH3_BIZ_RESP_MSG s_north3_biz_msg = {0};   /* North3 receive/response buffer */
 //北向测试（光伏任务调用）
 void test_PV_NorthCommu(void)
 {
@@ -347,27 +352,34 @@ void test_PV_NorthCommu(void)
     uint8 send_status;
     uint16 print_len;
     uint16 addr;
+    memset(&s_north3_biz_msg, 0, sizeof(s_north3_biz_msg));
     while (1)
     {
 
         addr = 0u;
         recv_len = 0u;
-        memset(&s_north3_biz_msg, 0, sizeof(s_north3_biz_msg));
+        
 
         rec_len = Common_MsgList_Receive(&addr,
                                          (void *)&s_north3_biz_msg,
                                          &recv_len,
                                          data_max_len);
+      
 
         /* ---- 第2步: 校验消息 ---- */
         if ((COM_MSG_SUCCESS == rec_len) &&
             (recv_len == (uint16)sizeof(s_north3_biz_msg)))
         {
+          
+                  if(s_north3_biz_msg.msg_seq == 0)
+        { Inos_Print("PV_App：test_PV_NorthCommu error"); }
+        
             print_len = s_north3_biz_msg.data_len;
             if(print_len > PV_NORTH3_MAX_PAYLOAD_LEN)
             {
                 print_len = PV_NORTH3_MAX_PAYLOAD_LEN;
             }
+            Inos_Print("PV_App：test_PV_NorthCommu 业务消息数据如下");
             Inos_Print_Hex(s_north3_biz_msg.data, print_len, 16);
 
             if (s_north3_biz_msg.biz_cmd <= PV_BIZ_CMD_GET_COMM_ABNORMAL_EVENT_RECORD)
@@ -384,21 +396,18 @@ void test_PV_NorthCommu(void)
                 s_north3_biz_msg.result = 0u;
                 s_north3_biz_msg.err_code = PV_NORTH3_645_ERR_NO_DATA;
             }
-
+            Inos_Task_DelayMs(20);
             send_status = Common_MsgList_Send(addr,
                                               (void *)&s_north3_biz_msg,
                                               (uint16)sizeof(s_north3_biz_msg));
+            
             if(send_status != COM_MSG_SUCCESS)
             {
-                Inos_Print("Photo: send response failed, status=0x%x", send_status);
+                Inos_Print("PV_App：test_PV_NorthCommu send response failed, status=0x%x", send_status);
             }
+
         }
-//        else if (rec_len > 0)
-//        {
-//            /* 收到消息但大小不对 — 可能是协议版本不匹配 */
-//            Inos_Print("Photo: <<< RECV unknown size=%d (expected %d)",
-//                       rec_len, sizeof(PvMsg_NorthToPv_t));
-//        }
+
         else
         {
             /* 接收错误 (rec_len = -1, 缓冲区为NULL) */
@@ -406,13 +415,13 @@ void test_PV_NorthCommu(void)
             {
                 if(COM_MSG_SUCCESS == rec_len)
                 {
-                    Inos_Print("Photo: recv size mismatch, len=%u, expected=%u",
+                    Inos_Print("PV_App：test_PV_NorthCommu recv size mismatch, len=%u, expected=%u",
                                recv_len,
                                (uint16)sizeof(s_north3_biz_msg));
                 }
                 else
                 {
-                    Inos_Print("Photo: recv failed, status=0x%x, len=%u", rec_len, recv_len);
+                    Inos_Print("PV_App：test_PV_NorthCommu recv failed, status=0x%x, len=%u", rec_len, recv_len);
                 }
             }
             Inos_Task_DelayMs(50);

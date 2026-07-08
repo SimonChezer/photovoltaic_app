@@ -9,28 +9,28 @@
 #define PV_NORTH3_BIZ_RESP_MAX_PER_PROC   4u
 
 /*
- * æ–‡ä»¶ä½œç”¨ï¼š
- *   åŒ—å‘ä¸šåŠ¡é€‚é…å±‚å®ç°æ–‡ä»¶ã€‚
+ * ÎÄ¼ş×÷ÓÃ£º
+ *   ±±ÏòÒµÎñÊÊÅä²ãÊµÏÖÎÄ¼ş¡£
  *
- * æœ¬æ–‡ä»¶è´Ÿè´£ï¼š
- *   1. ä¸²è”åè®®å¸§å±‚ã€DI æŸ¥è¡¨å±‚ã€æ¶ˆæ¯é€šé“å±‚ï¼Œå½¢æˆå®Œæ•´åŒ—å‘å¤„ç†æµç¨‹ã€‚
- *   2. æŠŠåè®®å±‚è§£æå‡ºçš„ä¸»ç«™è¯·æ±‚è½¬æ¢æˆä¸šåŠ¡å±‚æ¶ˆæ¯ã€‚
- *   3. ä¸»ç«™è¯·æ±‚æŸ¥è¡¨åï¼Œè°ƒç”¨å‘é€å¹¶ç­‰å¾…å“åº”æ¥å£å–å¾—ä¸šåŠ¡å±‚è¿”å›æ•°æ®ï¼Œå†äº¤ç»™åè®®å¸§å±‚ç»„åº”ç­”ã€‚
- *   4. ä¿ç•™ä¸šåŠ¡å±‚æ¶ˆæ¯æ¥æ”¶å…¥å£ï¼Œç”¨äºåç»­å¤„ç†ä¸šåŠ¡å±‚ä¸»åŠ¨ä¸ŠæŠ¥æˆ–å¼‚æ­¥æ¶ˆæ¯ã€‚
- *   5. æä¾› APP ä¸»å¾ªç¯å¤„ç†å‡½æ•°ï¼šæ¥æ”¶ APP æ¶ˆæ¯ã€æœ 645 å¸§ã€é€å¸§å¤„ç†å¹¶å‘é€åº”ç­”ã€‚
+ * ±¾ÎÄ¼ş¸ºÔğ£º
+ *   1. ´®ÁªĞ­ÒéÖ¡²ã¡¢DI ²é±í²ã¡¢ÏûÏ¢Í¨µÀ²ã£¬ĞÎ³ÉÍêÕû±±Ïò´¦ÀíÁ÷³Ì¡£
+ *   2. °ÑĞ­Òé²ã½âÎö³öµÄÖ÷Õ¾ÇëÇó×ª»»³ÉÒµÎñ²ãÏûÏ¢¡£
+ *   3. Ö÷Õ¾ÇëÇó²é±íºó£¬µ÷ÓÃ·¢ËÍ²¢µÈ´ıÏìÓ¦½Ó¿ÚÈ¡µÃÒµÎñ²ã·µ»ØÊı¾İ£¬ÔÙ½»¸øĞ­ÒéÖ¡²ã×éÓ¦´ğ¡£
+ *   4. ±£ÁôÒµÎñ²ãÏûÏ¢½ÓÊÕÈë¿Ú£¬ÓÃÓÚºóĞø´¦ÀíÒµÎñ²ãÖ÷¶¯ÉÏ±¨»òÒì²½ÏûÏ¢¡£
+ *   5. Ìá¹© APP Ö÷Ñ­»·´¦Àíº¯Êı£º½ÓÊÕ APP ÏûÏ¢¡¢ËÑ 645 Ö¡¡¢ÖğÖ¡´¦Àí²¢·¢ËÍÓ¦´ğ¡£
  *
- * æœ¬æ–‡ä»¶ä¸è´Ÿè´£ï¼š
- *   1. 645/698 å¸§æ ¼å¼ç»†èŠ‚è§£æã€‚
- *   2. DI è¡¨çš„å…·ä½“åŒ¹é…è§„åˆ™ã€‚
- *   3. Inos_App_Message çš„ 4 å­—èŠ‚æ¶ˆæ¯å¤´å¤„ç†ã€‚
+ * ±¾ÎÄ¼ş²»¸ºÔğ£º
+ *   1. 645/698 Ö¡¸ñÊ½Ï¸½Ú½âÎö¡£
+ *   2. DI ±íµÄ¾ßÌåÆ¥Åä¹æÔò¡£
+ *   3. Inos_App_Message µÄ 4 ×Ö½ÚÏûÏ¢Í·´¦Àí¡£
  */
 
 #if 0
 typedef struct
 {
-    uint8 used;                    /* 0ï¼šè¯¥è¡¨é¡¹ç©ºé—²ï¼›1ï¼šè¯¥è¡¨é¡¹æ­£åœ¨ç­‰å¾…ä¸šåŠ¡å±‚å“åº”ã€‚ */
-    uint16 src_addr;               /* ä¸»ç«™è¯·æ±‚æ¥æºåœ°å€ï¼Œä¸šåŠ¡å±‚å›æ•°æ®åæŒ‰è¯¥åœ°å€å‘å›ä¸»ç«™ã€‚ */
-    PV_NORTH3_MASTER_REQ_MSG req;  /* åŸå§‹ä¸»ç«™è¯·æ±‚ä¸Šä¸‹æ–‡ï¼Œç”¨äºä¸šåŠ¡å±‚å›åŒ…åé‡æ–°ç»„ 645 åº”ç­”å¸§ã€‚ */
+    uint8 used;                    /* 0£º¸Ã±íÏî¿ÕÏĞ£»1£º¸Ã±íÏîÕıÔÚµÈ´ıÒµÎñ²ãÏìÓ¦¡£ */
+    uint16 src_addr;               /* Ö÷Õ¾ÇëÇóÀ´Ô´µØÖ·£¬ÒµÎñ²ã»ØÊı¾İºó°´¸ÃµØÖ··¢»ØÖ÷Õ¾¡£ */
+    PV_NORTH3_MASTER_REQ_MSG req;  /* Ô­Ê¼Ö÷Õ¾ÇëÇóÉÏÏÂÎÄ£¬ÓÃÓÚÒµÎñ²ã»Ø°üºóÖØĞÂ×é 645 Ó¦´ğÖ¡¡£ */
 } PV_NORTH3_PENDING_REQ;
 
 
@@ -38,15 +38,15 @@ static uint16 PV_North3_Biz_Msg_Seq = 0u;
 static PV_NORTH3_PENDING_REQ PV_North3_Pending_Table[PV_NORTH3_PENDING_MAX];
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   æŒ‰ msg_seq æŸ¥æ‰¾ç­‰å¾…ä¸šåŠ¡å±‚å“åº”çš„è¯»è¯·æ±‚ä¸Šä¸‹æ–‡ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   °´ msg_seq ²éÕÒµÈ´ıÒµÎñ²ãÏìÓ¦µÄ¶ÁÇëÇóÉÏÏÂÎÄ¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   msg_seq  åŒ—å‘å±‚å‘ç»™ä¸šåŠ¡å±‚æ—¶ç”Ÿæˆçš„è¯·æ±‚åºå·ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   msg_seq  ±±Ïò²ã·¢¸øÒµÎñ²ãÊ±Éú³ÉµÄÇëÇóĞòºÅ¡£
  *
- * è¿”å›å€¼ï¼š
- *   é 0ï¼šæ‰¾åˆ°çš„ pending è¡¨é¡¹ï¼›
- *   0ï¼šæ²¡æœ‰æ‰¾åˆ°å¯¹åº”è¯·æ±‚ã€‚
+ * ·µ»ØÖµ£º
+ *   ·Ç 0£ºÕÒµ½µÄ pending ±íÏî£»
+ *   0£ºÃ»ÓĞÕÒµ½¶ÔÓ¦ÇëÇó¡£
  */
 static PV_NORTH3_PENDING_REQ *Pv_North3_Biz_Find_Pending(uint16 msg_seq)
 {
@@ -65,20 +65,20 @@ static PV_NORTH3_PENDING_REQ *Pv_North3_Biz_Find_Pending(uint16 msg_seq)
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   ä¿å­˜è¯»è¯·æ±‚ä¸Šä¸‹æ–‡ï¼Œç­‰å¾…ä¸šåŠ¡å±‚åç»­æŒ‰ msg_seq è¿”å›æ•°æ®ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   ±£´æ¶ÁÇëÇóÉÏÏÂÎÄ£¬µÈ´ıÒµÎñ²ãºóĞø°´ msg_seq ·µ»ØÊı¾İ¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   src_addr  æœ¬æ¬¡ä¸»ç«™æ¶ˆæ¯æ¥æºåœ°å€ï¼Œåº”ç­”æ—¶è¦å‘å›è¯¥åœ°å€ã€‚
- *   req       å·²è§£æå‡ºçš„ 645 ä¸»ç«™è¯·æ±‚ä¸Šä¸‹æ–‡ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   src_addr  ±¾´ÎÖ÷Õ¾ÏûÏ¢À´Ô´µØÖ·£¬Ó¦´ğÊ±Òª·¢»Ø¸ÃµØÖ·¡£
+ *   req       ÒÑ½âÎö³öµÄ 645 Ö÷Õ¾ÇëÇóÉÏÏÂÎÄ¡£
  *
- * è¿”å›å€¼ï¼š
- *   1ï¼šä¿å­˜æˆåŠŸï¼›
- *   0ï¼šå‚æ•°é”™è¯¯æˆ– pending è¡¨å·²æ»¡ã€‚
+ * ·µ»ØÖµ£º
+ *   1£º±£´æ³É¹¦£»
+ *   0£º²ÎÊı´íÎó»ò pending ±íÒÑÂú¡£
  *
- * è¯´æ˜ï¼š
- *   åªæœ‰è¯»å‘½ä»¤éœ€è¦ä¿å­˜ä¸Šä¸‹æ–‡ã€‚
- *   è®¾ç½®/è°ƒæ§å‘½ä»¤å‘ç»™ä¸šåŠ¡å±‚åç«‹å³åº”ç­”ä¸»ç«™ï¼Œä¸éœ€è¦ç­‰å¾…ä¸šåŠ¡å±‚å“åº”ã€‚
+ * ËµÃ÷£º
+ *   Ö»ÓĞ¶ÁÃüÁîĞèÒª±£´æÉÏÏÂÎÄ¡£
+ *   ÉèÖÃ/µ÷¿ØÃüÁî·¢¸øÒµÎñ²ãºóÁ¢¼´Ó¦´ğÖ÷Õ¾£¬²»ĞèÒªµÈ´ıÒµÎñ²ãÏìÓ¦¡£
  */
 static uint8 Pv_North3_Biz_Save_Pending(uint16 src_addr, const PV_NORTH3_MASTER_REQ_MSG *req)
 {
@@ -105,14 +105,14 @@ static uint8 Pv_North3_Biz_Save_Pending(uint16 src_addr, const PV_NORTH3_MASTER_
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   æ¸…é™¤ä¸€ä¸ª pending è¡¨é¡¹ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   Çå³ıÒ»¸ö pending ±íÏî¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   pending  è¦æ¸…é™¤çš„ pending è¡¨é¡¹æŒ‡é’ˆã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   pending  ÒªÇå³ıµÄ pending ±íÏîÖ¸Õë¡£
  *
- * è¿”å›å€¼ï¼š
- *   æ— ã€‚
+ * ·µ»ØÖµ£º
+ *   ÎŞ¡£
  */
 static void Pv_North3_Biz_Clear_Pending(PV_NORTH3_PENDING_REQ *pending)
 {
@@ -123,18 +123,18 @@ static void Pv_North3_Biz_Clear_Pending(PV_NORTH3_PENDING_REQ *pending)
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   ç”ŸæˆåŒ—å‘å±‚å†…éƒ¨æ¶ˆæ¯åºå· msg_seqã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   Éú³É±±Ïò²ãÄÚ²¿ÏûÏ¢ĞòºÅ msg_seq¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   æ— ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   ÎŞ¡£
  *
- * è¿”å›å€¼ï¼š
- *   æ–°çš„æ¶ˆæ¯åºå·ï¼ŒèŒƒå›´ä¸º 1~65535ï¼Œè·³è¿‡ 0ã€‚
+ * ·µ»ØÖµ£º
+ *   ĞÂµÄÏûÏ¢ĞòºÅ£¬·¶Î§Îª 1~65535£¬Ìø¹ı 0¡£
  *
- * è¯´æ˜ï¼š
- *   645 æŠ¥æ–‡æœ¬èº«æ²¡æœ‰ä¸šåŠ¡æ¶ˆæ¯åºå·ã€‚
- *   åŒ—å‘å±‚ç”Ÿæˆ msg_seqï¼Œç”¨æ¥æŠŠâ€œå‘ç»™ä¸šåŠ¡å±‚çš„è¯·æ±‚â€å’Œâ€œä¸šåŠ¡å±‚å›æ¥çš„å“åº”â€å…³è”èµ·æ¥ã€‚
+ * ËµÃ÷£º
+ *   645 ±¨ÎÄ±¾ÉíÃ»ÓĞÒµÎñÏûÏ¢ĞòºÅ¡£
+ *   ±±Ïò²ãÉú³É msg_seq£¬ÓÃÀ´°Ñ¡°·¢¸øÒµÎñ²ãµÄÇëÇó¡±ºÍ¡°ÒµÎñ²ã»ØÀ´µÄÏìÓ¦¡±¹ØÁªÆğÀ´¡£
  */
 #endif
 
@@ -152,19 +152,19 @@ static uint16 Pv_North3_Biz_Next_Msg_Seq(void)
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   åˆ¤æ–­ä¸»ç«™æ§åˆ¶ç æ˜¯å¦å±äºå†™/è®¾ç½®/è°ƒæ§ç±»å‘½ä»¤ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   ÅĞ¶ÏÖ÷Õ¾¿ØÖÆÂëÊÇ·ñÊôÓÚĞ´/ÉèÖÃ/µ÷¿ØÀàÃüÁî¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   ctrl_code  ä¸»ç«™è¯·æ±‚æ§åˆ¶ç ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   ctrl_code  Ö÷Õ¾ÇëÇó¿ØÖÆÂë¡£
  *
- * è¿”å›å€¼ï¼š
- *   1ï¼šå±äº C_SET_DATA æˆ– C_SET_FOLLOW_DATAï¼›
- *   0ï¼šä¸æ˜¯è®¾ç½®ç±»æ§åˆ¶ç ï¼Œé€šå¸¸æŒ‰è¯»å‘½ä»¤å¤„ç†ã€‚
+ * ·µ»ØÖµ£º
+ *   1£ºÊôÓÚ C_SET_DATA »ò C_SET_FOLLOW_DATA£»
+ *   0£º²»ÊÇÉèÖÃÀà¿ØÖÆÂë£¬Í¨³£°´¶ÁÃüÁî´¦Àí¡£
  *
- * è¯´æ˜ï¼š
- *   è®¾ç½®ç±»å‘½ä»¤åªè¦æˆåŠŸæŠ•é€’ç»™ä¸šåŠ¡å±‚ï¼ŒåŒ—å‘å±‚å°±ç›´æ¥ç»™ä¸»ç«™å›æˆåŠŸåº”ç­”ï¼Œ
- *   ä¸ç­‰å¾…ä¸šåŠ¡å±‚æ‰§è¡Œå®Œæˆã€‚
+ * ËµÃ÷£º
+ *   ÉèÖÃÀàÃüÁîÖ»Òª³É¹¦Í¶µİ¸øÒµÎñ²ã£¬±±Ïò²ã¾ÍÖ±½Ó¸øÖ÷Õ¾»Ø³É¹¦Ó¦´ğ£¬
+ *   ²»µÈ´ıÒµÎñ²ãÖ´ĞĞÍê³É¡£
  */
 static uint8 Pv_North3_Biz_Is_Set_Ctrl(uint8 ctrl_code)
 {
@@ -172,21 +172,21 @@ static uint8 Pv_North3_Biz_Is_Set_Ctrl(uint8 ctrl_code)
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   é»˜è®¤ä¸šåŠ¡é€‚é…å¤„ç†å‡½æ•°ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   Ä¬ÈÏÒµÎñÊÊÅä´¦Àíº¯Êı¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   item           DI æŸ¥è¡¨å‘½ä¸­çš„è¡¨é¡¹ï¼ŒåŒ…å« data_idã€control_codeã€biz_cmdã€‚
- *   req            åè®®å¸§å±‚è§£æå‡ºçš„ä¸»ç«™è¯·æ±‚ä¸Šä¸‹æ–‡ã€‚
- *   wait_ms        å†™é˜Ÿåˆ—æ—¶çš„æœ€å¤§ç­‰å¾…æ—¶é—´ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   item           DI ²é±íÃüÖĞµÄ±íÏî£¬°üº¬ data_id¡¢control_code¡¢biz_cmd¡£
+ *   req            Ğ­ÒéÖ¡²ã½âÎö³öµÄÖ÷Õ¾ÇëÇóÉÏÏÂÎÄ¡£
+ *   wait_ms        Ğ´¶ÓÁĞÊ±µÄ×î´óµÈ´ıÊ±¼ä¡£
  *
- * è¿”å›å€¼ï¼š
- *   å¤§äº 0ï¼šä¸šåŠ¡è¯·æ±‚å·²æŠ•é€’åˆ°ä¸šåŠ¡å±‚ï¼›
- *   0ï¼šå‚æ•°é”™è¯¯æˆ–æ¶ˆæ¯é˜Ÿåˆ—æŠ•é€’å¤±è´¥ã€‚
+ * ·µ»ØÖµ£º
+ *   ´óÓÚ 0£ºÒµÎñÇëÇóÒÑÍ¶µİµ½ÒµÎñ²ã£»
+ *   0£º²ÎÊı´íÎó»òÏûÏ¢¶ÓÁĞÍ¶µİÊ§°Ü¡£
  *
- * è¯´æ˜ï¼š
- *   å½“å‰æ‰€æœ‰ DI éƒ½å¯ä»¥å…ˆèµ°é»˜è®¤å¤„ç†å‡½æ•°ã€‚
- *   å¦‚æœå°†æ¥æŸä¸ª DI éœ€è¦ç‰¹æ®Šå¤„ç†ï¼Œå¯ä»¥ç»™è¯¥ DI è¡¨é¡¹ç»‘å®šä¸“ç”¨ handlerã€‚
+ * ËµÃ÷£º
+ *   µ±Ç°ËùÓĞ DI ¶¼¿ÉÒÔÏÈ×ßÄ¬ÈÏ´¦Àíº¯Êı¡£
+ *   Èç¹û½«À´Ä³¸ö DI ĞèÒªÌØÊâ´¦Àí£¬¿ÉÒÔ¸ø¸Ã DI ±íÏî°ó¶¨×¨ÓÃ handler¡£
  */
 uint16 Pv_North3_Biz_Default_Handler(const PV_NORTH3_DI_ITEM *item,
                                      const PV_NORTH3_MASTER_REQ_MSG *req,
@@ -197,25 +197,25 @@ uint16 Pv_North3_Biz_Default_Handler(const PV_NORTH3_DI_ITEM *item,
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   æŠŠåŒ—å‘è¯·æ±‚è½¬æ¢æˆä¸šåŠ¡æ¶ˆæ¯ï¼Œå¹¶å‘ç»™ä¸šåŠ¡å±‚ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   °Ñ±±ÏòÇëÇó×ª»»³ÉÒµÎñÏûÏ¢£¬²¢·¢¸øÒµÎñ²ã¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   item           DI æŸ¥è¡¨å‘½ä¸­çš„è¡¨é¡¹ï¼Œä¸»è¦ä½¿ç”¨å…¶ä¸­çš„ biz_cmdã€‚
- *   req            ä¸»ç«™è¯·æ±‚ä¸Šä¸‹æ–‡ï¼ŒåŒ…å« msg_seqã€dev_noã€ctrl_codeã€payload ç­‰ã€‚
- *   wait_ms        å†™é˜Ÿåˆ—æ—¶çš„æœ€å¤§ç­‰å¾…æ—¶é—´ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   item           DI ²é±íÃüÖĞµÄ±íÏî£¬Ö÷ÒªÊ¹ÓÃÆäÖĞµÄ biz_cmd¡£
+ *   req            Ö÷Õ¾ÇëÇóÉÏÏÂÎÄ£¬°üº¬ msg_seq¡¢dev_no¡¢ctrl_code¡¢payload µÈ¡£
+ *   wait_ms        Ğ´¶ÓÁĞÊ±µÄ×î´óµÈ´ıÊ±¼ä¡£
  *
- * è¿”å›å€¼ï¼š
- *   å¤§äº 0ï¼šå‘é€ç»™ä¸šåŠ¡å±‚çš„æ¶ˆæ¯é•¿åº¦ï¼›
- *   0ï¼šå‚æ•°é”™è¯¯ã€å†™å‘½ä»¤å¯†ç å­—æ®µä¸è¶³æˆ–é˜Ÿåˆ—æŠ•é€’å¤±è´¥ã€‚
+ * ·µ»ØÖµ£º
+ *   ´óÓÚ 0£º·¢ËÍ¸øÒµÎñ²ãµÄÏûÏ¢³¤¶È£»
+ *   0£º²ÎÊı´íÎó¡¢Ğ´ÃüÁîÃÜÂë×Ö¶Î²»×ã»ò¶ÓÁĞÍ¶µİÊ§°Ü¡£
  *
- * è½¬æ¢è§„åˆ™ï¼š
- *   è¯»å‘½ä»¤ï¼šå‘ç»™ä¸šåŠ¡å±‚çš„ data_len ä¸º 0ã€‚
- *   å†™/è®¾ç½®/è°ƒæ§å‘½ä»¤ï¼šreq->payload å‰ 4 å­—èŠ‚æ˜¯å¯†ç ï¼ŒåŒ—å‘å±‚å‰¥ç¦»åï¼Œ
- *                    åªæŠŠçœŸæ­£å†™å…¥å…‰ä¼é€†å˜å™¨çš„æ•°æ®æ”¾è¿› msg.dataã€‚
+ * ×ª»»¹æÔò£º
+ *   ¶ÁÃüÁî£º·¢¸øÒµÎñ²ãµÄ data_len Îª 0¡£
+ *   Ğ´/ÉèÖÃ/µ÷¿ØÃüÁî£ºreq->payload Ç° 4 ×Ö½ÚÊÇÃÜÂë£¬±±Ïò²ã°şÀëºó£¬
+ *                    Ö»°ÑÕæÕıĞ´Èë¹â·üÄæ±äÆ÷µÄÊı¾İ·Å½ø msg.data¡£
  *
- * è¯´æ˜ï¼š
- *   ä¸šåŠ¡å±‚ä¸éœ€è¦çŸ¥é“ 645 åœ°å€ã€æ§åˆ¶ç ã€DIã€å¯†ç ç­‰åè®®å­—æ®µã€‚
+ * ËµÃ÷£º
+ *   ÒµÎñ²ã²»ĞèÒªÖªµÀ 645 µØÖ·¡¢¿ØÖÆÂë¡¢DI¡¢ÃÜÂëµÈĞ­Òé×Ö¶Î¡£
  */
 
 uint16 Pv_North3_Biz_Send_Request(const PV_NORTH3_DI_ITEM *item,
@@ -224,7 +224,6 @@ uint16 Pv_North3_Biz_Send_Request(const PV_NORTH3_DI_ITEM *item,
                                   Os_Ums_t wait_ms)
 {
     PV_NORTH3_BIZ_REQ_MSG msg;
-    uint16 write_data_len;
     uint16 send_len;
     uint16 result;
     uint16 i;
@@ -242,27 +241,21 @@ uint16 Pv_North3_Biz_Send_Request(const PV_NORTH3_DI_ITEM *item,
 
     if(Pv_North3_Biz_Is_Set_Ctrl(req->ctrl_code) != 0u)
     {
-        if(req->payload_len < PV_NORTH3_WRITE_AUTH_LEN)
+        if(req->payload_len == 0u)
         {
             return 0u;
         }
 
-        write_data_len = req->payload_len - PV_NORTH3_WRITE_AUTH_LEN;
-        msg.data_len = write_data_len;
-        //å†™å‘½ä»¤åç§»+4
-        if(write_data_len > 0u)
-        {
-            memcpy(msg.data, req->payload + PV_NORTH3_WRITE_AUTH_LEN, write_data_len);
-        }
-        
+        msg.data_len = req->payload_len;
+        memcpy(msg.data, req->payload, req->payload_len);
     }
 
-    Inos_Print("Pv_North3_Biz: send request, msg_seq=%u, dev_no=0x%x, biz_cmd=%u, data_len=%u",
+    Inos_Print("PV_App£ºPv_North3_Biz_Send_Request send request, msg_seq=%u, dev_no=0x%x, biz_cmd=%u, data_len=%u",
                msg.msg_seq,
                msg.dev_no,
                msg.biz_cmd,
                msg.data_len);
-    Inos_Print("Pv_North3_Biz: req ctrl=0x%x, di=0x%x, di_mask=0x%x, payload_len=%u",
+    Inos_Print("PV_App£ºPv_North3_Biz_Send_Request req ctrl=0x%x, di=0x%x, di_mask=0x%x, payload_len=%u",
                req->ctrl_code,
                req->data_id,
                req->data_id_mask,
@@ -276,7 +269,7 @@ uint16 Pv_North3_Biz_Send_Request(const PV_NORTH3_DI_ITEM *item,
 
     for(i = 0u; i < print_len; i++)
     {
-        Inos_Print("Pv_North3_Biz: data[%u]=0x%02x", i, msg.data[i]);
+        Inos_Print("PV_App£ºPv_North3_Biz_Send_Request data[%u]=0x%02x", i, msg.data[i]);
     }
 
     send_len = (uint16)sizeof(msg);
@@ -284,9 +277,19 @@ uint16 Pv_North3_Biz_Send_Request(const PV_NORTH3_DI_ITEM *item,
                                                  &send_len,
                                                  (uint16)sizeof(msg),
                                                  wait_ms);
+    Inos_Print("PV_App£ºPv_North3_Biz_Send_Request result=%u, resp_len=%u, seq=%u, cmd=%u, result_flag=%u, err=%u, data_len=%u",
+               result,
+               send_len,
+               msg.msg_seq,
+               msg.biz_cmd,
+               msg.result,
+               msg.err_code,
+               msg.data_len);
+    Inos_Print_Hex((uint8 *)&msg.data, msg.data_len, 16);
+
     if(result != (uint16)sizeof(*resp))
     {
-        Inos_Print("Pv_North3_Biz: send request/response failed, di=0x%x, result=%u, resp_len=%u",
+        Inos_Print("PV_App£ºPv_North3_Biz_Send_Request send request/response failed, di=0x%x, result=%u, resp_len=%u",
                    req->data_id,
                    result,
                    send_len);
@@ -296,13 +299,13 @@ uint16 Pv_North3_Biz_Send_Request(const PV_NORTH3_DI_ITEM *item,
     memcpy(resp, &msg, sizeof(*resp));
     if(resp->msg_seq != req->msg_seq)
     {
-        Inos_Print("Pv_North3_Biz: response seq mismatch, req=%u, resp=%u",
+        Inos_Print("PV_App£ºPv_North3_Biz_Send_Request response seq mismatch, req=%u, resp=%u",
                    req->msg_seq,
                    resp->msg_seq);
         return 0u;
     }
 
-    Inos_Print("Pv_North3_Biz: response ok, resp_len=%u, msg_seq=%u, data_len=%u",
+    Inos_Print("PV_App£ºPv_North3_Biz_Send_Request response ok, resp_len=%u, msg_seq=%u, data_len=%u",
                result,
                resp->msg_seq,
                resp->data_len);
@@ -311,19 +314,19 @@ uint16 Pv_North3_Biz_Send_Request(const PV_NORTH3_DI_ITEM *item,
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   ç­‰å¾…ä¸šåŠ¡å±‚è¿”å›æ¶ˆæ¯ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   µÈ´ıÒµÎñ²ã·µ»ØÏûÏ¢¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   resp            è¾“å‡ºä¸šåŠ¡å±‚å“åº”æ¶ˆæ¯ã€‚
- *   wait_ms         è¯»é˜Ÿåˆ—æ—¶çš„æœ€å¤§ç­‰å¾…æ—¶é—´ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   resp            Êä³öÒµÎñ²ãÏìÓ¦ÏûÏ¢¡£
+ *   wait_ms         ¶Á¶ÓÁĞÊ±µÄ×î´óµÈ´ıÊ±¼ä¡£
  *
- * è¿”å›å€¼ï¼š
- *   å¤§äº 0ï¼šæ”¶åˆ°å®Œæ•´ PV_NORTH3_BIZ_RESP_MSGï¼›
- *   0ï¼šå‚æ•°é”™è¯¯ã€è¶…æ—¶æˆ–æ”¶åˆ°çš„æ•°æ®é•¿åº¦ä¸ç¬¦åˆçº¦å®šã€‚
+ * ·µ»ØÖµ£º
+ *   ´óÓÚ 0£ºÊÕµ½ÍêÕû PV_NORTH3_BIZ_RESP_MSG£»
+ *   0£º²ÎÊı´íÎó¡¢³¬Ê±»òÊÕµ½µÄÊı¾İ³¤¶È²»·ûºÏÔ¼¶¨¡£
  *
- * è¯´æ˜ï¼š
- *   è¯¥å‡½æ•°ä¿ç•™ç»™éœ€è¦ç›´æ¥æ¥æ”¶ä¸šåŠ¡å±‚æ¶ˆæ¯çš„åœºæ™¯ï¼Œä¾‹å¦‚ä¸šåŠ¡å±‚ä¸»åŠ¨ä¸ŠæŠ¥ã€‚
+ * ËµÃ÷£º
+ *   ¸Ãº¯Êı±£Áô¸øĞèÒªÖ±½Ó½ÓÊÕÒµÎñ²ãÏûÏ¢µÄ³¡¾°£¬ÀıÈçÒµÎñ²ãÖ÷¶¯ÉÏ±¨¡£
  */
 uint16 Pv_North3_Biz_Wait_Response(PV_NORTH3_BIZ_RESP_MSG *resp,
                                    Os_Ums_t wait_ms)
@@ -341,18 +344,18 @@ uint16 Pv_North3_Biz_Wait_Response(PV_NORTH3_BIZ_RESP_MSG *resp,
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   éé˜»å¡æ¥æ”¶ä¸šåŠ¡å±‚ä¸»åŠ¨ä¸ŠæŠ¥æ¶ˆæ¯ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   ·Ç×èÈû½ÓÊÕÒµÎñ²ãÖ÷¶¯ÉÏ±¨ÏûÏ¢¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   app_wait_ms     é€šè¿‡ APP æ¶ˆæ¯é€šé“å‘åº”ç­”æ—¶çš„ç­‰å¾…æ—¶é—´ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   app_wait_ms     Í¨¹ı APP ÏûÏ¢Í¨µÀ·¢Ó¦´ğÊ±µÄµÈ´ıÊ±¼ä¡£
  *
- * è¿”å›å€¼ï¼š
- *   æœ¬æ¬¡å¤„ç†åˆ°çš„ä¸»åŠ¨ä¸ŠæŠ¥æ¶ˆæ¯æ•°é‡ã€‚
+ * ·µ»ØÖµ£º
+ *   ±¾´Î´¦Àíµ½µÄÖ÷¶¯ÉÏ±¨ÏûÏ¢ÊıÁ¿¡£
  *
- * è¯´æ˜ï¼š
- *   åŒ—å‘ä¸»åŠ¨è¯·æ±‚çš„ msg_seq æ°¸è¿œé 0ã€‚
- *   ä¸šåŠ¡å±‚ä¸»åŠ¨ä¸ŠæŠ¥çº¦å®š msg_seq ä¸º 0ï¼›é 0 æ¶ˆæ¯è®¤ä¸ºæ˜¯è¶…æ—¶åçš„è¿Ÿåˆ°å“åº”ï¼Œç›´æ¥å¿½ç•¥ã€‚
+ * ËµÃ÷£º
+ *   ±±ÏòÖ÷¶¯ÇëÇóµÄ msg_seq ÓÀÔ¶·Ç 0¡£
+ *   ÒµÎñ²ãÖ÷¶¯ÉÏ±¨Ô¼¶¨ msg_seq Îª 0£»·Ç 0 ÏûÏ¢ÈÏÎªÊÇ³¬Ê±ºóµÄ³Ùµ½ÏìÓ¦£¬Ö±½ÓºöÂÔ¡£
  */
 static uint16 Pv_North3_Biz_Process_Biz_Response(Os_Ums_t app_wait_ms)
 {
@@ -372,12 +375,12 @@ static uint16 Pv_North3_Biz_Process_Biz_Response(Os_Ums_t app_wait_ms)
     {
         if(resp.msg_seq != PV_NORTH3_BIZ_MSG_SEQ_REPORT)
         {
-            Inos_Print("Pv_North3_Biz: ignore late response, msg_seq=%u", resp.msg_seq);
+            Inos_Print("PV_App£ºPv_North3_Biz_Process_Biz_Response ignore late response, msg_seq=%u", resp.msg_seq);
         }
         else
         {
             report_count++;
-            Inos_Print("Pv_North3_Biz: active report, dev_no=0x%x, biz_cmd=%u, result=%u, data_len=%u",
+            Inos_Print("PV_App£ºPv_North3_Biz_Process_Biz_Response active report, dev_no=0x%x, biz_cmd=%u, result=%u, data_len=%u",
                        resp.dev_no,
                        resp.biz_cmd,
                        resp.result,
@@ -385,7 +388,7 @@ static uint16 Pv_North3_Biz_Process_Biz_Response(Os_Ums_t app_wait_ms)
         }
 
         resp_count++;
-        //æœ€å¤šè¿ç»­å¤„ç† 4 æ¡ä¸šåŠ¡å±‚åº”ç­”ï¼Œé¿å…ä¸€ç›´å ç”¨ä¸»å¾ªç¯
+        // receive and process message
         if(resp_count >= PV_NORTH3_BIZ_RESP_MAX_PER_PROC)
         {
             break;
@@ -399,22 +402,22 @@ static uint16 Pv_North3_Biz_Process_Biz_Response(Os_Ums_t app_wait_ms)
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   åŒæ­¥å¤„ç†ä¸€å¸§ 645 ä¸»ç«™è¯·æ±‚ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   ´¦ÀíÒ»Ö¡ÍêÕûµÄ 645 Ö÷Õ¾ÇëÇó£¬²¢°Ñ´¦Àí½á¹ûÍ¨¹ı APP ÏûÏ¢»Ø¸øÔ­À´Ô´µØÖ·¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   src_addr       ä¸»ç«™æ¶ˆæ¯æ¥æºåœ°å€ï¼Œåº”ç­”æ—¶å‘å›è¯¥åœ°å€ã€‚
- *   frame          å®Œæ•´ 645 è¯·æ±‚å¸§ã€‚
- *   frame_len      645 è¯·æ±‚å¸§é•¿åº¦ã€‚
- *   app_wait_ms    å‘é€ APP åº”ç­”æ¶ˆæ¯æ—¶çš„ç­‰å¾…æ—¶é—´ã€‚
- *   biz_wait_ms    æŠ•é€’ä¸šåŠ¡è¯·æ±‚æ¶ˆæ¯æ—¶çš„ç­‰å¾…æ—¶é—´ã€‚
+ * Ö÷Á÷³Ì£º
+ *   1. µ÷ÓÃÖ¡²ã½âÎö 645 ÇëÇó£¬µÃµ½ req ÉÏÏÂÎÄ¡£
+ *   2. ½âÎöÊ§°ÜÊ±£¬²»½øÈëÒµÎñ²ã£¬Ö±½Ó°´½âÎö´íÎóÀàĞÍ·µ»Ø 645 Òì³£Ó¦´ğ¡£
+ *   3. ½âÎö³É¹¦ºó£¬¸ù¾İ DI + ¿ØÖÆÂë²é DI ±í¡£
+ *   4. item == 0 ±íÊ¾ DI ±íÎ´ÃüÖĞ£º¿ÉÄÜÊÇ DI ²»Ö§³Ö¡¢¿ØÖÆÂë²»Æ¥Åä¡¢Éè±¸ºÅ/¼ÇÂ¼ºÅ·Ç·¨¡£
+ *      ´ËÊ±²»½øÈëÒµÎñ²ã£¬Ö±½Ó·µ»Ø¡°ÎŞÇëÇóÊı¾İ¡±Òì³£Ó¦´ğ¡£
+ *   5. item != 0 ±íÊ¾ DI ±íÃüÖĞ£ºitem ÖĞ°üº¬ÒµÎñÃüÁî biz_cmd ºÍ¿ÉÑ¡×¨ÓÃ handler¡£
+ *      ÓĞ×¨ÓÃ handler ¾Í×ß×¨ÓÃ handler£»·ñÔò×ßÄ¬ÈÏ handler£¬ÏÂ·¢ÒµÎñ²ã²¢µÈ´ıÒµÎñÏìÓ¦¡£
+ *   6. ÒµÎñ²ãÏìÓ¦³É¹¦ºó£¬ÓÉÖ¡²ã×éÕı³£/Òì³£ 645 Ó¦´ğ£¬ÔÙ·¢ËÍ¸øÖ÷Õ¾¡£
  *
- * è¿”å›å€¼ï¼š
- *   1ï¼šæœ¬å‡½æ•°å·²ç»ç»™ä¸»ç«™å‘é€äº†ä¸€å¸§åº”ç­”ï¼›
- *   0ï¼šå¤„ç†å¤±è´¥ã€ç­‰å¾…ä¸šåŠ¡å±‚å“åº”å¤±è´¥æˆ–å‘é€ä¸»ç«™åº”ç­”å¤±è´¥ã€‚
- *
- * è¯´æ˜ï¼š
- *   ä¸»ç«™è¯·æ±‚æŸ¥è¡¨åï¼Œé€šè¿‡ä¸šåŠ¡å±‚å‘é€å¹¶ç­‰å¾…å“åº”æ¥å£å–å¾—è¿”å›æ•°æ®ï¼Œå†ç»„ 645 åº”ç­”ã€‚
+ * ·µ»ØÖµ£º
+ *   1£ºÒÑ¾­³É¹¦ÏòÖ÷Õ¾·¢ËÍÒ»Ö¡Ó¦´ğ¡£
+ *   0£º½âÎö¡¢²é±í¡¢ÒµÎñ´¦Àí¡¢×éÖ¡»ò·¢ËÍ¹ı³ÌÊ§°Ü£¬ÇÒÃ»ÓĞ³É¹¦·¢³öÓ¦´ğ¡£
  */
 static uint16 Pv_North3_Biz_Process_645_Master_Frame(uint16 src_addr,
                                                      const uint8 *frame,
@@ -429,11 +432,15 @@ static uint16 Pv_North3_Biz_Process_645_Master_Frame(uint16 src_addr,
     uint16 result;
     uint16 send_len;
     uint8 err;
+    uint8 err_ctrl;
 
-    memset(send_buf,0,sizeof(send_buf));
-    //è§£æå¤±è´¥,æ²¡æœ‰ä¿å­˜req
+    memset(send_buf, 0, sizeof(send_buf));
+
+    /*
+     * µÚÒ»²½£º½âÎö 645 Ö¡¡£
+     * ½âÎöÊ§°ÜËµÃ÷Ğ­Òé¸ñÊ½¡¢ÃÜÂë¡¢Êı¾İ³¤¶ÈµÈÒÑ¾­²»ºÏ·¨£¬²»Ó¦¸Ã¼ÌĞø²é DI ±í»ò·¢ÒµÎñ²ã¡£
+     */
     result = Pv_North3_Frame_Parse_645(frame, frame_len, &req);
-    //å†™å‘½ä»¤å¯†ç é”™è¯¯æˆ–è€…æ— åç»­æ•°æ®ï¼Œç›´æ¥è¿”å›åº”ç­”
     if(result != PV_NORTH3_OK)
     {
         if(result == PV_NORTH3_ERR_PASSWORD)
@@ -449,99 +456,104 @@ static uint16 Pv_North3_Biz_Process_645_Master_Frame(uint16 src_addr,
             err = PV_NORTH3_645_ERR_OTHER;
         }
 
-        if(frame[8] == C_SET_DATA)
+        err_ctrl = frame[8];
+        send_len = Pv_North3_Frame_Build_645_Error_Response(frame + 1,
+                                                            err_ctrl,
+                                                            err,
+                                                            send_buf,
+                                                            (uint16)sizeof(send_buf));
+        if(send_len == 0u)
         {
-             //å¯†ç é”™è¯¯æˆ–è€…æ— è¯·æ±‚æ•°æ®ï¼Œç›´æ¥è¿”å›åº”ç­”
-            //è¿”å›é”™è¯¯åº”ç­”
-            send_len = Pv_North3_Frame_Build_645_Error_Response(frame + 1,
-                                                                frame[8],
-                                                                err,
-                                                                send_buf,
-                                                                (uint16)sizeof(send_buf));
-            if(send_len > 0u)
-            {
-                Pv_North3_Channel_App_Message_Send(src_addr,
-                                                   send_buf,
-                                                   send_len,
-                                                   app_wait_ms);
-                return 1u;
-            }
-            else
-            {
-                return 0;
-            }
+            return 0u;
+        }
 
-        }
-        else
-        {
-            send_len = Pv_North3_Frame_Build_645_Error_Response(frame + 1,
-                                                                frame[8],
-                                                                err,
-                                                                send_buf,
-                                                                (uint16)sizeof(send_buf));
-            if(send_len > 0u)
-            {
-                Pv_North3_Channel_App_Message_Send(src_addr,
+        return (Pv_North3_Channel_App_Message_Send(src_addr,
                                                    send_buf,
                                                    send_len,
-                                                   app_wait_ms);
-                return 1u;
-            }
-            else
-            {
-                return 0;
-            }
-        }
-        //å…¶ä»–é”™è¯¯
-        
-        return 0;
+                                                   app_wait_ms) > 0) ? 1u : 0u;
     }
-    
+
+    /*
+     * µÚ¶ş²½£º½âÎö³É¹¦ºóÉú³ÉÄÚ²¿ÏûÏ¢ĞòºÅ¡£
+     * 645 ±¾ÉíÃ»ÓĞÒµÎñÏûÏ¢ĞòºÅ£¬±±Ïò²ãÓÃ msg_seq ¹ØÁªÇëÇóºÍÒµÎñ²ãÏìÓ¦¡£
+     */
     req.msg_seq = Pv_North3_Biz_Next_Msg_Seq();
-    //æŸ¥è¡¨ï¼Œæ‰¾cmd
+
+    /*
+     * µÚÈı²½£º¸ù¾İ DI + ¿ØÖÆÂë²é±í¡£
+     * item == 0 µÄº¬Òå²»ÊÇ¿ÕÖ¸ÕëÒì³££¬¶øÊÇ¡°ÕâÌõÖ÷Õ¾ÇëÇóÃ»ÓĞ¶ÔÓ¦µÄÒµÎñÃüÁî¡±¡£
+     */
     item = Pv_North3_DiTable_Find(req.data_id, req.ctrl_code);
     if(item == 0)
     {
-        Inos_Print("Pv_North3_Biz: unsupported DI, di=0x%x, ctrl=0x%x", req.data_id, req.ctrl_code);
-        return 0u;
-        //æ‰¾è¡¨çš„å†…å®¹æ‰¾ä¸åˆ°å›å¤å¦è®¤åŸå‘½ä»¤ä¸åŠ¨
+        Inos_Print("PV_App£ºPv_North3_Biz_Process_645_Master_Frame unsupported DI, di=0x%x, ctrl=0x%x",
+                   req.data_id,
+                   req.ctrl_code);
+
         send_len = Pv_North3_Frame_Build_645_Error_Response(frame + 1,
-                                                        req.ctrl_code,
-                                                        PV_NORTH3_645_ERR_NO_DATA,
-                                                        send_buf,
-                                                        sizeof(send_buf));
-        
-        if(send_len > 0u)
-        {
-            Pv_North3_Channel_App_Message_Send(src_addr,
-                                               send_buf,
-                                               send_len,
-                                               app_wait_ms);
-            return 1u;
-        }
-        else
+                                                            req.ctrl_code,
+                                                            PV_NORTH3_645_ERR_NO_DATA,
+                                                            send_buf,
+                                                            (uint16)sizeof(send_buf));
+        if(send_len == 0u)
         {
             return 0u;
-        }   
+        }
+
+        return (Pv_North3_Channel_App_Message_Send(src_addr,
+                                                   send_buf,
+                                                   send_len,
+                                                   app_wait_ms) > 0) ? 1u : 0u;
     }
 
+    /*
+     * item != 0 ±íÊ¾ DI ±íÃüÖĞ¡£
+     * Èç¹û±íÏîÅäÖÃÁË×¨ÓÃ handler£¬ËµÃ÷¸Ã DI ÓĞÌØÊâ´¦ÀíÁ÷³Ì£»·ñÔò×ßÄ¬ÈÏÒµÎñÍ¶µİÁ÷³Ì¡£
+     */
     memset(&resp, 0, sizeof(resp));
-
-    //æŠ•é€’ä¸šåŠ¡è¯·æ±‚æ¶ˆæ¯
     if(item->handler != 0)
     {
         result = item->handler(item, &req, &resp, biz_wait_ms);
     }
     else
     {
+        if(item->biz_cmd == PV_BIZ_CMD_NONE)
+        {
+            Inos_Print("PV_App£ºPv_North3_Biz_Process_645_Master_Frame invalid biz_cmd, di=0x%x, ctrl=0x%x",
+                       req.data_id,
+                       req.ctrl_code);
+
+            send_len = Pv_North3_Frame_Build_645_Error_Response(frame + 1,
+                                                                req.ctrl_code,
+                                                                PV_NORTH3_645_ERR_NO_DATA,
+                                                                send_buf,
+                                                                (uint16)sizeof(send_buf));
+            if(send_len == 0u)
+            {
+                return 0u;
+            }
+
+            return (Pv_North3_Channel_App_Message_Send(src_addr,
+                                                       send_buf,
+                                                       send_len,
+                                                       app_wait_ms) > 0) ? 1u : 0u;
+        }
+
+        Inos_Print("PV_App£ºPv_North3_Biz_Process_645_Master_Frame biz_cmd=%u", item->biz_cmd);
         result = Pv_North3_Biz_Default_Handler(item, &req, &resp, biz_wait_ms);
     }
 
+    /* ÒµÎñ²ãÃ»ÓĞ°´Ô¼¶¨·µ»ØÍêÕûÏìÓ¦£¬Ö÷Õ¾²à±¾´Î²»×éÓ¦´ğ¡£ */
     if(result != (uint16)sizeof(resp))
     {
+        Inos_Print("PV_App£ºPv_North3_Biz_Process_645_Master_Frame biz response failed, di=0x%x, ctrl=0x%x, result=%u",
+                   req.data_id,
+                   req.ctrl_code,
+                   result);
         return 0u;
     }
 
+    /* µÚËÄ²½£º¸ù¾İÒµÎñ²ãÏìÓ¦×é 645 Ó¦´ğÖ¡¡£¶ÁÃüÁî´øÊı¾İ£¬Ğ´ÃüÁî°´ result ·µ»Ø³É¹¦/Òì³£¡£ */
     memset(send_buf, 0, sizeof(send_buf));
     send_len = Pv_North3_Frame_Build_645_Response(&req,
                                                   &resp,
@@ -549,6 +561,9 @@ static uint16 Pv_North3_Biz_Process_645_Master_Frame(uint16 src_addr,
                                                   (uint16)sizeof(send_buf));
     if(send_len == 0u)
     {
+        Inos_Print("PV_App£ºPv_North3_Biz_Process_645_Master_Frame build response failed, di=0x%x, ctrl=0x%x",
+                   req.data_id,
+                   req.ctrl_code);
         return 0u;
     }
 
@@ -559,27 +574,27 @@ static uint16 Pv_North3_Biz_Process_645_Master_Frame(uint16 src_addr,
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   APP ä¸»å¾ªç¯å¤„ç†å‡½æ•°ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   APP Ö÷Ñ­»·´¦Àíº¯Êı¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   app_wait_ms     æ¥æ”¶/å‘é€ APP æ¶ˆæ¯é˜Ÿåˆ—æ—¶çš„ç­‰å¾…æ—¶é—´ã€‚
- *   biz_wait_ms     ç­‰å¾…è¯»å‘½ä»¤ä¸šåŠ¡å±‚å“åº”çš„ç­‰å¾…æ—¶é—´ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   app_wait_ms     ½ÓÊÕ/·¢ËÍ APP ÏûÏ¢¶ÓÁĞÊ±µÄµÈ´ıÊ±¼ä¡£
+ *   biz_wait_ms     µÈ´ı¶ÁÃüÁîÒµÎñ²ãÏìÓ¦µÄµÈ´ıÊ±¼ä¡£
  *
- * è¿”å›å€¼ï¼š
- *   å¤§äº 0ï¼šæœ¬æ¬¡å‡½æ•°è°ƒç”¨ä¸­æˆåŠŸå‘é€ç»™ä¸»ç«™çš„åº”ç­”å¸§æ•°é‡ï¼›
- *   0ï¼šæ²¡æœ‰æ”¶åˆ° APP æ¶ˆæ¯ã€æ²¡æœ‰æœåˆ°å®Œæ•´ 645 å¸§ã€å¤„ç†å¤±è´¥æˆ–å‘é€å¤±è´¥ã€‚
+ * ·µ»ØÖµ£º
+ *   ´óÓÚ 0£º±¾´Îº¯Êıµ÷ÓÃÖĞ³É¹¦·¢ËÍ¸øÖ÷Õ¾µÄÓ¦´ğÖ¡ÊıÁ¿£»
+ *   0£ºÃ»ÓĞÊÕµ½ APP ÏûÏ¢¡¢Ã»ÓĞËÑµ½ÍêÕû 645 Ö¡¡¢´¦ÀíÊ§°Ü»ò·¢ËÍÊ§°Ü¡£
  *
- * å¤„ç†æµç¨‹ï¼š
- *   1. é€šè¿‡ Pv_North3_Channel_App_Message_Rec åŸæ ·æ¥æ”¶ APP æ¶ˆæ¯ã€‚
- *   2. åœ¨å®Œæ•´æ¥æ”¶ç¼“å†²åŒºä¸­è°ƒç”¨ Search_Protocol_Frame æœ 645 å¸§ã€‚
- *   3. ä¸€åŒ… APP æ¶ˆæ¯é‡Œå¦‚æœæœ‰å¤šå¸§ 645ï¼Œåˆ™å¾ªç¯é€å¸§å¤„ç†ã€‚
- *   4. æ¯æ‰¾åˆ°ä¸€å¸§å®Œæ•´ 645ï¼Œå°±è°ƒç”¨ 645 è¯·æ±‚å¤„ç†å‡½æ•°ã€‚
- *   5. è¯·æ±‚å¤„ç†å‡½æ•°æŸ¥è¡¨åç­‰å¾…ä¸šåŠ¡å±‚è¿”å›ï¼Œå†ç»„å¸§åº”ç­”ä¸»ç«™ã€‚
+ * ´¦ÀíÁ÷³Ì£º
+ *   1. Í¨¹ı Pv_North3_Channel_App_Message_Rec Ô­Ñù½ÓÊÕ APP ÏûÏ¢¡£
+ *   2. ÔÚÍêÕû½ÓÊÕ»º³åÇøÖĞµ÷ÓÃ Search_Protocol_Frame ËÑ 645 Ö¡¡£
+ *   3. Ò»°ü APP ÏûÏ¢ÀïÈç¹ûÓĞ¶àÖ¡ 645£¬ÔòÑ­»·ÖğÖ¡´¦Àí¡£
+ *   4. Ã¿ÕÒµ½Ò»Ö¡ÍêÕû 645£¬¾Íµ÷ÓÃ 645 ÇëÇó´¦Àíº¯Êı¡£
+ *   5. ÇëÇó´¦Àíº¯Êı²é±íºóµÈ´ıÒµÎñ²ã·µ»Ø£¬ÔÙ×éÖ¡Ó¦´ğÖ÷Õ¾¡£
  *
- * è¯´æ˜ï¼š
- *   è¯¥å‡½æ•°ä¸åˆ¤æ–­æ¶ˆæ¯æ¥æºæ˜¯ä¸æ˜¯ INOS_CH_CARRIER_IDã€‚
- *   è°å‘æ¥çš„ APP æ¶ˆæ¯ï¼Œå°±æŠŠåº”ç­”å‘å›ç»™è°ã€‚
+ * ËµÃ÷£º
+ *   ¸Ãº¯Êı²»ÅĞ¶ÏÏûÏ¢À´Ô´ÊÇ²»ÊÇ INOS_CH_CARRIER_ID¡£
+ *   Ë­·¢À´µÄ APP ÏûÏ¢£¬¾Í°ÑÓ¦´ğ·¢»Ø¸øË­¡£
  */
 uint16 Pv_North3_Biz_Main_Proc(Os_Ums_t app_wait_ms,
                                Os_Ums_t biz_wait_ms)
@@ -597,14 +612,14 @@ uint16 Pv_North3_Biz_Main_Proc(Os_Ums_t app_wait_ms,
 
     src_addr = 0u;
     scan_offset = 0u;
-    send_count = 0u; //ä¸šåŠ¡å±‚åº”ç­”æ¬¡æ•°
+    send_count = 0u; // business response count
 
     memset(rec_buf, 0, sizeof(rec_buf));
 
-    //æ¥æ”¶ä¸šåŠ¡å±‚æ¶ˆæ¯é˜Ÿåˆ—
+    // ½ÓÊÕÒµÎñ²ãÏûÏ¢
     send_count += Pv_North3_Biz_Process_Biz_Response(app_wait_ms);
-    
-    //æ¥æ”¶æŠ¥æ–‡é•¿åº¦
+
+    // ½ÓÊÕÍâ²¿ÏûÏ¢²¢·¢ËÍµ½ÒµÎñ²ã²¢»Ø¸´Íâ²¿
     rec_len = Pv_North3_Channel_App_Message_Rec(&src_addr,
                                                 rec_buf,
                                                 (uint16)sizeof(rec_buf),
@@ -613,7 +628,7 @@ uint16 Pv_North3_Biz_Main_Proc(Os_Ums_t app_wait_ms,
     {
         return send_count;
     }
-    //æ¥æ”¶æŠ¥æ–‡é•¿åº¦
+    // receive and process message
     rec_len_u16 = (uint16)rec_len;
 
     while(scan_offset < rec_len_u16)
@@ -657,37 +672,38 @@ uint16 Pv_North3_Biz_Main_Proc(Os_Ums_t app_wait_ms,
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   645 ä¸»æµç¨‹å…¥å£ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   645 Ö÷Á÷³ÌÈë¿Ú¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   frame           ä¸»ç«™å‘æ¥çš„å®Œæ•´ 645 è¯·æ±‚å¸§ã€‚
- *   frame_len       645 è¯·æ±‚å¸§é•¿åº¦ã€‚
- *   out_buf         è¾“å‡º 645 åº”ç­”å¸§ç¼“å†²åŒºã€‚
- *   out_size        è¾“å‡ºç¼“å†²åŒºé•¿åº¦ã€‚
- *   wait_ms         é˜Ÿåˆ—ç­‰å¾…æ—¶é—´ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   frame           Ö÷Õ¾·¢À´µÄÍêÕû 645 ÇëÇóÖ¡¡£
+ *   frame_len       645 ÇëÇóÖ¡³¤¶È¡£
+ *   out_buf         Êä³ö 645 Ó¦´ğÖ¡»º³åÇø¡£
+ *   out_size        Êä³ö»º³åÇø³¤¶È¡£
+ *   wait_ms         ¶ÓÁĞµÈ´ıÊ±¼ä¡£
  *
- * è¿”å›å€¼ï¼š
- *   å¤§äº 0ï¼šout_buf ä¸­ç”Ÿæˆçš„ 645 åº”ç­”å¸§é•¿åº¦ï¼›
- *   0ï¼šè§£æå¤±è´¥ã€DI ä¸æ”¯æŒã€é˜Ÿåˆ—å¤±è´¥ã€ç­‰å¾…ä¸šåŠ¡å“åº”å¤±è´¥æˆ–ç»„å¸§å¤±è´¥ã€‚
+ * ·µ»ØÖµ£º
+ *   ´óÓÚ 0£ºout_buf ÖĞÉú³ÉµÄ 645 Ó¦´ğÖ¡³¤¶È£»
+ *   0£º½âÎöÊ§°Ü¡¢DI ²»Ö§³Ö¡¢¶ÓÁĞÊ§°Ü¡¢µÈ´ıÒµÎñÏìÓ¦Ê§°Ü»ò×éÖ¡Ê§°Ü¡£
  *
- * æµç¨‹ï¼š
- *   åè®®å¸§å±‚è§£æ -> DI æŸ¥è¡¨å±‚æŸ¥è¡¨ -> ä¸šåŠ¡é€‚é…å±‚å‘ä¸šåŠ¡æ¶ˆæ¯ -> åè®®å¸§å±‚ç»„åº”ç­”ã€‚
+ * Á÷³Ì£º
+ *   Ğ­ÒéÖ¡²ã½âÎö -> DI ²é±í²ã²é±í -> ÒµÎñÊÊÅä²ã·¢ÒµÎñÏûÏ¢ -> Ğ­ÒéÖ¡²ã×éÓ¦´ğ¡£
  *
- * è¯»å‘½ä»¤ï¼š
- *   ä¸‹å‘ä¸šåŠ¡è¯·æ±‚åï¼Œç­‰å¾…ä¸šåŠ¡å±‚è¿”å›æ•°æ®ï¼Œå†ç»„è¯»åº”ç­”å¸§ã€‚
+ * ¶ÁÃüÁî£º
+ *   ÏÂ·¢ÒµÎñÇëÇóºó£¬µÈ´ıÒµÎñ²ã·µ»ØÊı¾İ£¬ÔÙ×é¶ÁÓ¦´ğÖ¡¡£
  *
- * å†™/è®¾ç½®/è°ƒæ§å‘½ä»¤ï¼š
- *   ä¸‹å‘ä¸šåŠ¡è¯·æ±‚ååŒæ ·ç­‰å¾…ä¸šåŠ¡å±‚è¿”å›ï¼Œå†æŒ‰ä¸šåŠ¡ç»“æœç»„åº”ç­”å¸§ç»™ä¸»ç«™ã€‚
+ * Ğ´/ÉèÖÃ/µ÷¿ØÃüÁî£º
+ *   ÏÂ·¢ÒµÎñÇëÇóºóÍ¬ÑùµÈ´ıÒµÎñ²ã·µ»Ø£¬ÔÙ°´ÒµÎñ½á¹û×éÓ¦´ğÖ¡¸øÖ÷Õ¾¡£
  */
+PV_NORTH3_MASTER_REQ_MSG req;   //ÇëÇó
+PV_NORTH3_BIZ_RESP_MSG resp;    //Ó¦´ğ
 uint16 Pv_North3_Biz_Process_645_Frame(const uint8 *frame,
                                        uint16 frame_len,
                                        uint8 *out_buf,
                                        uint16 out_size,
                                        Os_Ums_t wait_ms)
 {
-    PV_NORTH3_MASTER_REQ_MSG req;
-    PV_NORTH3_BIZ_RESP_MSG resp;
+
     const PV_NORTH3_DI_ITEM *item;
     uint16 result;
 
@@ -702,12 +718,12 @@ uint16 Pv_North3_Biz_Process_645_Frame(const uint8 *frame,
     item = Pv_North3_DiTable_Find(req.data_id, req.ctrl_code);
     if(item == 0)
     {
-        Inos_Print("Pv_North3_Biz: unsupported DI, di=0x%x, ctrl=0x%x", req.data_id, req.ctrl_code);
+        Inos_Print("PV_App£ºPv_North3_Biz_Process_645_Frame unsupported DI, di=0x%x, ctrl=0x%x", req.data_id, req.ctrl_code);
         return 0u;
     }
 
     memset(&resp, 0, sizeof(resp));
-
+    //º¯Êı²»Îª0
     if(item->handler != 0)
     {
         result = item->handler(item, &req, &resp, wait_ms);
@@ -726,22 +742,22 @@ uint16 Pv_North3_Biz_Process_645_Frame(const uint8 *frame,
 }
 
 /*
- * å‡½æ•°åŠŸèƒ½ï¼š
- *   698 ä¸»æµç¨‹å…¥å£å ä½ã€‚
+ * º¯Êı¹¦ÄÜ£º
+ *   698 Ö÷Á÷³ÌÈë¿ÚÕ¼Î»¡£
  *
- * å½¢å‚è¯´æ˜ï¼š
- *   frame           ä¸»ç«™å‘æ¥çš„å®Œæ•´ 698 è¯·æ±‚å¸§ã€‚
- *   frame_len       698 è¯·æ±‚å¸§é•¿åº¦ã€‚
- *   out_buf         è¾“å‡º 698 åº”ç­”å¸§ç¼“å†²åŒºã€‚
- *   out_size        è¾“å‡ºç¼“å†²åŒºé•¿åº¦ã€‚
- *   wait_ms         é˜Ÿåˆ—ç­‰å¾…æ—¶é—´ï¼Œå½“å‰å ä½å‡½æ•°æœªä½¿ç”¨ã€‚
+ * ĞÎ²ÎËµÃ÷£º
+ *   frame           Ö÷Õ¾·¢À´µÄÍêÕû 698 ÇëÇóÖ¡¡£
+ *   frame_len       698 ÇëÇóÖ¡³¤¶È¡£
+ *   out_buf         Êä³ö 698 Ó¦´ğÖ¡»º³åÇø¡£
+ *   out_size        Êä³ö»º³åÇø³¤¶È¡£
+ *   wait_ms         ¶ÓÁĞµÈ´ıÊ±¼ä£¬µ±Ç°Õ¼Î»º¯ÊıÎ´Ê¹ÓÃ¡£
  *
- * è¿”å›å€¼ï¼š
- *   å½“å‰å›ºå®šè¿”å› 0ï¼Œè¡¨ç¤º 698 æµç¨‹å°šæœªå®ç°ã€‚
+ * ·µ»ØÖµ£º
+ *   µ±Ç°¹Ì¶¨·µ»Ø 0£¬±íÊ¾ 698 Á÷³ÌÉĞÎ´ÊµÏÖ¡£
  *
- * è¯´æ˜ï¼š
- *   åç»­å®ç° 698 æ—¶ï¼Œå»ºè®®ä»ç„¶ä¿æŒï¼š
- *   å¸§è§£æ -> OAD/DI æŸ¥è¡¨ -> å‘ä¸šåŠ¡æ¶ˆæ¯ -> æ”¶ä¸šåŠ¡å“åº” -> ç»„ 698 åº”ç­”ã€‚
+ * ËµÃ÷£º
+ *   ºóĞøÊµÏÖ 698 Ê±£¬½¨ÒéÈÔÈ»±£³Ö£º
+ *   Ö¡½âÎö -> OAD/DI ²é±í -> ·¢ÒµÎñÏûÏ¢ -> ÊÕÒµÎñÏìÓ¦ -> ×é 698 Ó¦´ğ¡£
  */
 uint16 Pv_North3_Biz_Process_698_Frame(const uint8 *frame,
                                        uint16 frame_len,

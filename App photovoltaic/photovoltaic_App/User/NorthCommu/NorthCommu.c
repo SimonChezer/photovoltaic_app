@@ -47,7 +47,7 @@ void Task_NCommu_Func(void *pvParameters)
 
     Inos_Task_DelayMs(500);
 
-    Inos_Print("PV_App: NorthCommu task started, will send test DIs...");
+    Inos_Print("PV_App：Task_NCommu_Func NorthCommu task started, will send test DIs...");
 
     while (1)
     {
